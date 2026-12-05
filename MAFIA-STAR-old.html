@@ -1,4 +1,4 @@
-<!doctype html>
+<!doctype html>MAFIA-STAR-old.html
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -10,43 +10,43 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1c2a48 0,#0b1020 48%,#070b15 100%);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
 header{padding:22px 18px 16px;text-align:center;border-bottom:1px solid var(--line);background:#0b1020cc;position:sticky;top:0;backdrop-filter:blur(10px);z-index:2}
 .logo{font-size:30px;font-weight:900;letter-spacing:2px;color:var(--gold);text-shadow:0 0 18px #d5a94b55}.tag{color:var(--muted);font-size:12px;margin-top:6px}
-main{max-width:760px;margin:auto;padding:20px 15px 40px}.hero{background:linear-gradient(135deg,#202e4a,#121b30);border:1px solid #53617b;border-radius:22px;padding:24px 18px;text-align:center;box-shadow:0 15px 45px #0005}
-.hero h1{font-size:23px;margin:0 0 10px}.hero p{color:var(--muted);font-size:13px;line-height:2;margin:0 0 18px}
-button,.btn{border:0;border-radius:13px;padding:14px 16px;font:inherit;font-weight:bold;cursor:pointer}
-.primary{background:linear-gradient(135deg,#f0d18a,#bd8d3e);color:#17120a;width:100%;box-shadow:0 7px 22px #c79b4b30}
-.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);width:100%}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
-.tile{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px 13px;text-align:center;cursor:pointer;min-height:90px}
-.tile b{display:block;margin-bottom:7px;color:var(--gold)}.tile small{color:var(--muted);font-size:11px}
-section.view{display:none}.view.active{display:block}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;margin-top:14px}
-h2{font-size:19px;margin:5px 0 15px;color:var(--gold)}
-label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
-input,select,textarea{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#0d1527;color:var(--text);font:inherit}
+
+
+
+
+
+
+
+
+
+
+
+برچسب{نمایش:بلوک؛رنگ:متغیر(--خاموش)؛اندازه-فونت:۱۳px؛حاشیه:۱۲px ۰ ۶px}
+ورودی، انتخاب، ناحیه متن {عرض: ۱۰۰٪؛ حاشیه: ۱۳ پیکسل؛ شعاع حاشیه: ۱۱ پیکسل؛ حاشیه: ۱ پیکسل جامد var(--line); background:#0d1527;color:var(--text);font:inherit}
 .row{display:flex;gap:10px;margin-top:14px}.row>*{flex:1}
 .back{background:transparent;color:var(--blue);padding:8px 0;margin-bottom:8px}
 .item{padding:12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}
-.item:last-child{border:0}.muted{color:var(--muted);font-size:12px;line-height:1.9}
+‎.item:last-child{border:0}.muted{color:var(--muted);font-size:12px;line-height:1.9}‎‏
 .badge{font-size:11px;color:#d9c18c;background:#59472966;border:1px solid #8b7142;padding:5px 8px;border-radius:20px}
-footer{text-align:center;color:#73809a;font-size:11px;padding:20px}
+پاورقی{text-align:center;color:#73809a;font-size:11px;padding:20px}
 @media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
-<body>
+<بدنه>
 <header><div class="logo">✦ MAFIA STAR ✦</div><div class="tag">دنیای سناریوهای اختصاصی مافیا</div></header>
-<main>
+<اصلی>
 <section id="home" class="view active">
- <div class="hero"><h1>به MAFIA STAR خوش آمدید</h1><p>اتاق بازی بساز، سناریوهای اختصاصی خودت را مدیریت کن و دوستانت را دعوت کن.</p><button class="primary" onclick="show('rooms')">شروع بازی</button></div>
- <div class="grid">
+<div class="hero"><h1>به MAFIA STAR خوش آمدید</h1><p>اتاق بازی بساز، سناریوهای اختصاصی خود را مدیریت کن و دوستان را دعوت کن.</p><button class="primary" onclick="show('rooms')">شروع بازی</button></div>
+<div class="grid">
   <div class="tile" onclick="show('scenarios')"><b>سناریوها</b><small>افزودن و مدیریت سناریو</small></div>
   <div class="tile" onclick="show('profile')"><b>پروفایل</b><small>اطلاعات بازیکن</small></div>
   <div class="tile" onclick="show('history')"><b>تاریخچه</b><small>بازی‌های اخیر</small></div>
   <div class="tile" onclick="show('rooms')"><b>اتاق‌های بازی</b><small>ساخت اتاق جدید</small></div>
   <div class="tile" onclick="show('about')"><b>درباره برنامه</b><small>نسخه آزمایشی</small></div>
- </div>
-</section>
+</div>
+</بخش>
 <section id="rooms" class="view">
- <button class="back" onclick="show('home')">← بازگشت به خانه</button><h2>اتاق‌های بازی</h2>
+<button class="back" onclick="show('home')">← بازگشت به خانه</button><h2>اتاق‌های بازی</h2>
  <div class="card"><p class="muted">این نسخه، پیش‌نمایش اولیه رابط کاربری است. ساخت اتاق آنلاین و اتصال بازیکنان در مرحله بعد به سرور اضافه می‌شود.</p><label>نام اتاق</label><input id="roomName" placeholder="مثلاً اتاق دوستانه"><label>ظرفیت بازیکنان</label><select id="capacity"><option>10</option><option>12</option><option>15</option><option>16</option><option>20</option></select><label>سناریو</label><select id="roomScenario"></select><button class="primary" style="margin-top:15px" onclick="createRoom()">ساخت اتاق آزمایشی</button></div>
  <div class="card"><h2>اتاق‌های ساخته‌شده</h2><div id="roomList" class="muted">هنوز اتاقی ساخته نشده است.</div></div>
 </section>
