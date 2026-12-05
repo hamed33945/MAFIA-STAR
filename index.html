@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10172b">
+<title>MAFIA STAR</title>
+<style>
+:root{--bg:#0b1020;--panel:#151e33;--panel2:#1d2942;--gold:#e5bd68;--blue:#6ca7ff;--text:#f4f1e9;--muted:#aab4c8;--line:#34415d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1c2a48 0,#0b1020 48%,#070b15 100%);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+header{padding:22px 18px 16px;text-align:center;border-bottom:1px solid var(--line);background:#0b1020cc;position:sticky;top:0;backdrop-filter:blur(10px);z-index:2}
+.logo{font-size:30px;font-weight:900;letter-spacing:2px;color:var(--gold);text-shadow:0 0 18px #d5a94b55}.tag{color:var(--muted);font-size:12px;margin-top:6px}
+main{max-width:760px;margin:auto;padding:20px 15px 40px}.hero{background:linear-gradient(135deg,#202e4a,#121b30);border:1px solid #53617b;border-radius:22px;padding:24px 18px;text-align:center;box-shadow:0 15px 45px #0005}
+.hero h1{font-size:23px;margin:0 0 10px}.hero p{color:var(--muted);font-size:13px;line-height:2;margin:0 0 18px}
+button,.btn{border:0;border-radius:13px;padding:14px 16px;font:inherit;font-weight:bold;cursor:pointer}
+.primary{background:linear-gradient(135deg,#f0d18a,#bd8d3e);color:#17120a;width:100%;box-shadow:0 7px 22px #c79b4b30}
+.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);width:100%}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px 13px;text-align:center;cursor:pointer;min-height:90px}
+.tile b{display:block;margin-bottom:7px;color:var(--gold)}.tile small{color:var(--muted);font-size:11px}
+section.view{display:none}.view.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;margin-top:14px}
+h2{font-size:19px;margin:5px 0 15px;color:var(--gold)}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#0d1527;color:var(--text);font:inherit}
+.row{display:flex;gap:10px;margin-top:14px}.row>*{flex:1}
+.back{background:transparent;color:var(--blue);padding:8px 0;margin-bottom:8px}
+.item{padding:12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.item:last-child{border:0}.muted{color:var(--muted);font-size:12px;line-height:1.9}
+.badge{font-size:11px;color:#d9c18c;background:#59472966;border:1px solid #8b7142;padding:5px 8px;border-radius:20px}
+footer{text-align:center;color:#73809a;font-size:11px;padding:20px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="logo">✦ MAFIA STAR ✦</div><div class="tag">دنیای سناریوهای اختصاصی مافیا</div></header>
+<main>
+<section id="home" class="view active">
+ <div class="hero"><h1>به MAFIA STAR خوش آمدید</h1><p>اتاق بازی بساز، سناریوهای اختصاصی خودت را مدیریت کن و دوستانت را دعوت کن.</p><button class="primary" onclick="show('rooms')">شروع بازی</button></div>
+ <div class="grid">
+  <div class="tile" onclick="show('scenarios')"><b>سناریوها</b><small>افزودن و مدیریت سناریو</small></div>
+  <div class="tile" onclick="show('profile')"><b>پروفایل</b><small>اطلاعات بازیکن</small></div>
+  <div class="tile" onclick="show('history')"><b>تاریخچه</b><small>بازی‌های اخیر</small></div>
+  <div class="tile" onclick="show('rooms')"><b>اتاق‌های بازی</b><small>ساخت اتاق جدید</small></div>
+  <div class="tile" onclick="show('about')"><b>درباره برنامه</b><small>نسخه آزمایشی</small></div>
+ </div>
+</section>
+<section id="rooms" class="view">
+ <button class="back" onclick="show('home')">← بازگشت به خانه</button><h2>اتاق‌های بازی</h2>
+ <div class="card"><p class="muted">این نسخه، پیش‌نمایش اولیه رابط کاربری است. ساخت اتاق آنلاین و اتصال بازیکنان در مرحله بعد به سرور اضافه می‌شود.</p><label>نام اتاق</label><input id="roomName" placeholder="مثلاً اتاق دوستانه"><label>ظرفیت بازیکنان</label><select id="capacity"><option>10</option><option>12</option><option>15</option><option>16</option><option>20</option></select><label>سناریو</label><select id="roomScenario"></select><button class="primary" style="margin-top:15px" onclick="createRoom()">ساخت اتاق آزمایشی</button></div>
+ <div class="card"><h2>اتاق‌های ساخته‌شده</h2><div id="roomList" class="muted">هنوز اتاقی ساخته نشده است.</div></div>
+</section>
+<section id="scenarios" class="view">
+ <button class="back" onclick="show('home')">← بازگشت به خانه</button><h2>مدیریت سناریوها</h2>
+ <div class="card"><p class="muted">سناریوهای خودت را اینجا ثبت کن. اطلاعات فعلاً فقط در همین مرورگر ذخیره می‌شوند.</p><label>نام سناریو</label><input id="scenarioName" placeholder="نام سناریو را بنویس"><label>توضیحات و قوانین</label><textarea id="scenarioDesc" rows="4" placeholder="قوانین، نقش‌ها و زمان‌بندی سناریو..."></textarea><button class="primary" style="margin-top:14px" onclick="addScenario()">ذخیره سناریو</button></div>
+ <div class="card"><h2>سناریوهای من</h2><div id="scenarioList"></div></div>
+</section>
+<section id="profile" class="view"><button class="back" onclick="show('home')">← بازگشت به خانه</button><h2>پروفایل بازیکن</h2><div class="card"><label>نام نمایشی</label><input id="playerName" placeholder="نام بازیکن"><button class="primary" style="margin-top:14px" onclick="saveProfile()">ذخیره نام</button><p id="profileStatus" class="muted"></p></div></section>
+<section id="history" class="view"><button class="back" onclick="show('home')">← بازگشت به خانه</button><h2>تاریخچه بازی‌ها</h2><div class="card muted">تاریخچه بازی‌ها پس از راه‌اندازی بخش آنلاین در این قسمت نمایش داده می‌شود.</div></section>
+<section id="about" class="view"><button class="back" onclick="show('home')">← بازگشت به خانه</button><h2>درباره MAFIA STAR</h2><div class="card muted">نسخه اولیه طراحی اپلیکیشن MAFIA STAR.<br>این فایل فعلاً ظاهر و چند قابلیت آزمایشی داخل مرورگر را فراهم می‌کند. ورود کاربران، بازی چندنفره آنلاین، همگام‌سازی و چت صوتی هنوز به سرور و سرویس‌های جداگانه نیاز دارند.</div></section>
+</main><footer>MAFIA STAR · نسخه آزمایشی اولیه</footer>
+<script>
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(id).classList.add('active');window.scrollTo(0,0);if(id==='scenarios'||id==='rooms')renderScenarios();if(id==='rooms')renderRooms();}
+function getScenarios(){try{return JSON.parse(localStorage.getItem('ms_scenarios')||'[]')}catch(e){return []}}
+function addScenario(){let name=$('scenarioName').value.trim(),desc=$('scenarioDesc').value.trim();if(!name){alert('لطفاً نام سناریو را بنویس.');return}let a=getScenarios();a.push({name,desc});localStorage.setItem('ms_scenarios',JSON.stringify(a));$('scenarioName').value='';$('scenarioDesc').value='';renderScenarios();alert('سناریو ذخیره شد.');}
+function renderScenarios(){let a=getScenarios();$('scenarioList').innerHTML=a.length?a.map((s,i)=>`<div class="item"><div><b>${esc(s.name)}</b><div class="muted">${esc(s.desc||'بدون توضیحات')}</div></div><button onclick="delScenario(${i})" style="background:#492631;color:#fff;padding:8px 10px">حذف</button></div>`).join(''):'<p class="muted">هنوز سناریویی ثبت نشده است.</p>';$('roomScenario').innerHTML='<option value="">انتخاب سناریو</option>'+a.map(s=>`<option>${esc(s.name)}</option>`).join('')}
+function delScenario(i){let a=getScenarios();a.splice(i,1);localStorage.setItem('ms_scenarios',JSON.stringify(a));renderScenarios()}
+function createRoom(){let n=$('roomName').value.trim();if(!n){alert('نام اتاق را وارد کن.');return}let a=JSON.parse(localStorage.getItem('ms_rooms')||'[]');a.push({name:n,capacity:$('capacity').value,scenario:$('roomScenario').value||'بدون سناریو'});localStorage.setItem('ms_rooms',JSON.stringify(a));$('roomName').value='';renderRooms();alert('اتاق آزمایشی ساخته شد. این اتاق هنوز آنلاین نیست.')}
+function renderRooms(){let a=JSON.parse(localStorage.getItem('ms_rooms')||'[]');$('roomList').innerHTML=a.length?a.map(r=>`<div class="item"><div><b>${esc(r.name)}</b><div class="muted">${r.capacity} نفر · ${esc(r.scenario)}</div></div><span class="badge">آزمایشی</span></div>`).join(''):'هنوز اتاقی ساخته نشده است.'}
+function saveProfile(){localStorage.setItem('ms_player',$('playerName').value);$('profileStatus').textContent='نام در این مرورگر ذخیره شد.'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('playerName').value=localStorage.getItem('ms_player')||'';renderScenarios();
+</script>
+</body></html>
