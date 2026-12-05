@@ -9,3 +9,14 @@
 const $=id=>document.getElementById(id);function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(id).classList.add('active');window.scrollTo(0,0);if(id==='scenarios'||id==='rooms')renderScenarios();if(id==='rooms')renderRooms()}function getScenarios(){try{return JSON.parse(localStorage.getItem('ms_scenarios')||'[]')}catch(e){return []}}function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function addScenario(){let name=$('scenarioName').value.trim(),desc=$('scenarioDesc').value.trim();if(!name){alert('لطفاً نام سناریو را بنویس.');return}let a=getScenarios();a.push({name,desc});localStorage.setItem('ms_scenarios',JSON.stringify(a));$('scenarioName').value='';$('scenarioDesc').value='';renderScenarios();alert('سناریو ذخیره شد.')}function renderScenarios(){let a=getScenarios();$('scenarioList').innerHTML=a.length?a.map((s,i)=>`<div class="item"><div><b>${esc(s.name)}</b><div class="muted">${esc(s.desc||'بدون توضیحات')}</div></div><button class="back" onclick="delScenario(${i})">حذف</button></div>`).join(''):'<p class="muted">هنوز سناریویی ثبت نشده است.</p>';$('roomScenario').innerHTML='<option value="">انتخاب سناریو</option>'+a.map(s=>`<option>${esc(s.name)}</option>`).join('')}function delScenario(i){let a=getScenarios();a.splice(i,1);localStorage.setItem('ms_scenarios',JSON.stringify(a));renderScenarios()}function createRoom(){let n=$('roomName').value.trim();if(!n){alert('نام اتاق را وارد کن.');return}let a=JSON.parse(localStorage.getItem('ms_rooms')||'[]');a.push({name:n,capacity:$('capacity').value,scenario:$('roomScenario').value||'بدون سناریو'});localStorage.setItem('ms_rooms',JSON.stringify(a));$('roomName').value='';renderRooms();alert('اتاق آزمایشی ساخته شد. این اتاق هنوز آنلاین نیست.')}function renderRooms(){let a=JSON.parse(localStorage.getItem('ms_rooms')||'[]');$('roomList').innerHTML=a.length?a.map(r=>`<div class="item"><div><b>${esc(r.name)}</b><div class="muted">${r.capacity} نفر · ${esc(r.scenario)}</div></div><span class="badge">آزمایشی</span></div>`).join(''):'هنوز اتاقی ساخته نشده است.'}function saveProfile(){localStorage.setItem('ms_player',$('playerName').value);$('profileStatus').textContent='نام در این مرورگر ذخیره شد.'}$('playerName').value=localStorage.getItem('ms_player')||'';renderScenarios();
 </script></body></html>
+<audio id="bgMusic" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const music = document.getElementById("bgMusic");
+
+document.addEventListener("click", function() {
+  music.play();
+}, { once: true });
+</script>
