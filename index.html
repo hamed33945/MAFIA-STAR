@@ -117,7 +117,16 @@ $('editPage').onchange=()=>{let id=$('editPage').value,b=get('pageBackgrounds',{
 $('pageBgUpload').onchange=e=>{let f=e.target.files[0];if(!f)return;if(f.size>1500000){alert('تصویر پس‌زمینه باید کمتر از ۱.۵ مگابایت باشد.');e.target.value='';return}let r=new FileReader();r.onload=()=>{window.pendingPageBg=r.result;alert('تصویر انتخاب شد؛ ذخیره پس‌زمینه را بزن.')} ;r.readAsDataURL(f)};
 $('saveBg').onclick=()=>{if(!window.pendingPageBg){alert('ابتدا تصویر انتخاب کن.');return}let id=$('editPage').value,bgs=get('pageBackgrounds',{});bgs[id]={image:window.pendingPageBg,fit:$('bgFit').value,position:$('bgPosition').value};put('pageBackgrounds',bgs);applyPageBg(id);window.pendingPageBg=null;$('pageBgUpload').value='';alert('پس‌زمینه ذخیره شد.')};
 $('removeBg').onclick=()=>{let id=$('editPage').value,bgs=get('pageBackgrounds',{});delete bgs[id];put('pageBackgrounds',bgs);let el=$(id);if(el){el.style.backgroundImage='';el.style.backgroundSize='';el.style.backgroundPosition=''}alert('پس‌زمینه حذف شد.')};
-function applyPageBg(id){let b=get('pageBackgrounds',{})[id],el=$(id);if(!b||!el)return;el.style.backgroundImage=`linear-gradient(#0008,#0008),url("${b.image}")`;el.style.backgroundSize=b.fit;el.style.backgroundPosition=b.position;el.style.backgroundRepeat='no-repeat'}
+function applyPageBg(id){
+let b=get('pageBackgrounds',{})[id],el=$(id);
+if(!el)return;
+if(!b){el.style.backgroundImage='';return}
+el.style.backgroundColor='#101010';
+el.style.backgroundImage=`linear-gradient(#0003,#0003),url("${b.image}")`;
+el.style.backgroundSize=b.fit||'cover';
+el.style.backgroundPosition=b.position||'center';
+el.style.backgroundRepeat='no-repeat';
+}
 function applyAllBackgrounds(){Object.keys(get('pageBackgrounds',{})).forEach(applyPageBg)}
 $('applyStyle').onclick=()=>{let el=$( $('editPage').value );if(!el)return;let target=el.querySelector('.hero,.card,.grid,.lobby,.section-title')||el;target.style.backgroundColor=$('editColor').value;target.style.color=$('editTextColor').value;target.style.fontSize=$('editFont').value+'px';target.style.borderRadius=$('editRadius').value+'px';target.style.width=Number($('editWidth').value)?$('editWidth').value+'px':'';target.style.height=Number($('editHeight').value)?$('editHeight').value+'px':'';target.style.transform=`translate(${$('editX').value}px,${$('editY').value}px)`;let st=get('styles',{});st[el.id]={color:$('editColor').value,textColor:$('editTextColor').value,font:$('editFont').value,radius:$('editRadius').value,width:$('editWidth').value,height:$('editHeight').value,x:$('editX').value,y:$('editY').value};put('styles',st);let txt=$('editText').value.trim(),h=el.querySelector('h1,.section-title');if(txt&&h){h.dataset.originalText=h.dataset.originalText||h.textContent;h.textContent=txt;put('pageTitles',{...get('pageTitles',{}),[el.id]:txt})}alert('تنظیمات صفحه ذخیره شد.')};
 $('resetStyle').onclick=()=>{let el=$( $('editPage').value );if(!el)return;let st=get('styles',{});delete st[el.id];put('styles',st);el.removeAttribute('style');let titles=get('pageTitles',{});delete titles[el.id];put('pageTitles',titles);applyPageBg(el.id);alert('ظاهر صفحه بازنشانی شد.')};
