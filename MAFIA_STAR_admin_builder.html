@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a12"><title>MAFIA STAR</title>
+<style>
+:root{--gold:#d8b15d;--gold2:#f5d98b;--bg:#090a12;--panel:rgba(12,14,24,.92);--text:#f6f0df;--muted:#b9b3a5}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+body{background-image:linear-gradient(135deg,rgba(4,5,10,.88),rgba(8,9,17,.7)),url('file_00000000f26c82109bbfeb4c7b6893b9.png');background-size:cover;background-position:center;background-attachment:fixed}
+button,input,textarea,select{font:inherit}button{cursor:pointer}.app{min-height:100vh;max-width:900px;margin:auto;padding:14px 14px 90px}
+.view{display:none;min-height:calc(100vh - 105px);padding:12px 0}.view.active{display:block}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.brand{font-weight:900;letter-spacing:1px;color:var(--gold2);font-size:clamp(20px,5vw,30px);text-shadow:0 2px 18px #b58b3a66}
+.chip,.card,.panel{background:var(--panel);border:1px solid #d8b15d66;backdrop-filter:blur(12px);border-radius:18px;box-shadow:0 10px 35px #0008}
+.chip{padding:9px 13px;color:var(--gold2)}.profile-chip{display:flex;align-items:center;gap:9px;color:var(--text);padding:7px 12px;border-radius:30px;background:#11131de8;border:1px solid #d8b15d88}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#34313a;border:2px solid var(--gold)}
+.hero{min-height:48vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:20px;padding:20px 5px}
+.hero h1{font-size:clamp(30px,8vw,56px);margin:0;color:var(--gold2);text-shadow:0 4px 25px #000}.hero p{color:#e5ddcb;margin:0;line-height:2}
+.gold-btn,.nav-btn,.small-btn{border:1px solid #e8c879;background:linear-gradient(135deg,#9d742d,#e1bd6c 55%,#89601e);color:#17120a;font-weight:900;border-radius:13px;padding:13px 18px;box-shadow:0 5px 18px #0008}
+.gold-btn{min-width:190px;font-size:19px;padding:16px 25px}.nav-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nav-btn{background:linear-gradient(145deg,#191b28,#090b13);color:var(--gold2);padding:14px 8px;min-height:58px}
+.bottom-row{display:flex;justify-content:space-between;gap:10px;margin-top:18px}h2{color:var(--gold2);margin:8px 0 16px;font-size:23px}h3{color:var(--gold2);margin:5px 0 12px}
+.panel{padding:16px;margin:12px 0}.field{display:flex;flex-direction:column;gap:7px;margin:11px 0;color:#e8dfcb}
+input,textarea,select{width:100%;background:#090b13;color:#fff;border:1px solid #75603b;border-radius:10px;padding:12px;outline:none}textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}.muted{color:var(--muted);font-size:13px;line-height:1.8}
+.list{display:grid;gap:10px}.list-item{background:#121521;border:1px solid #6f5a37;border-radius:12px;padding:12px}
+.back{background:#202330;color:#f5d98b;border:1px solid #887044;border-radius:10px;padding:9px 14px}
+.profile-large{text-align:center}.profile-large .avatar{width:145px;height:145px}.rank{font-size:25px;color:var(--gold2);font-weight:bold}
+.small-btn{padding:9px 12px;font-size:13px}.danger{background:#5b2027;color:white;border:1px solid #b75a5a}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:17px}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.gallery-card{background:#151824;border:1px solid #78613b;border-radius:14px;padding:8px;text-align:center}
+.gallery-card img{width:100%;height:100px;object-fit:contain;border-radius:9px;background:#080a10}.gallery-card button{margin-top:7px;width:100%}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stat{background:#111521;border:1px solid #665331;border-radius:12px;padding:11px;text-align:center}.stat b{display:block;color:var(--gold2);font-size:21px;margin-top:5px}
+#editor{position:fixed;inset:0;background:#080910f7;z-index:1000;overflow:auto;padding:14px;display:none}#editor.open{display:block}
+.editor-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#080910;padding:8px 0;z-index:2}
+#toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#222;color:white;padding:10px 16px;border-radius:10px;z-index:2000;display:none}
+@media(min-width:650px){.nav-grid,.tiles{grid-template-columns:repeat(3,1fr)}.gallery{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body><div class="app" id="app">
+<section id="home" class="view active">
+ <div class="topline"><button class="profile-chip" onclick="showPage('profile')"><img id="homeAvatar" class="avatar"><span><b id="homeName">بازیکن</b><br><small>مشاهده پروفایل</small></span></button><div class="chip">🪙 <span id="coinCount">0</span></div></div>
+ <div class="hero"><div class="brand">✦ MAFIA STAR ✦</div><h1>دنیای سناریوهای اختصاصی مافیا</h1><p>اتاق بازی بساز، سناریو انتخاب کن و دوستانت را دعوت کن.</p><button class="gold-btn" onclick="showPage('game')">▶ شروع بازی</button></div>
+ <div class="nav-grid">
+ <button class="nav-btn" onclick="showPage('rooms')">♟ اتاق‌های بازی</button><button class="nav-btn" onclick="showPage('scenarios')">▣ سناریوها</button><button class="nav-btn" onclick="showPage('settings')">⚙ تنظیمات</button><button class="nav-btn" onclick="showPage('about')">✦ درباره ما</button>
+ </div><div class="bottom-row"><button class="back" onclick="showPage('store')">🛒 فروشگاه</button><button class="back" onclick="openAdmin()">پنل مدیریت</button></div>
+</section>
+<section id="game" class="view"><div class="topline"><button class="back" onclick="showPage('home')">بازگشت</button><div class="brand">شروع بازی</div></div><div class="hero" style="min-height:25vh"><h2>به دنیای مافیا خوش آمدی</h2><p>مسیر بازی را انتخاب کن.</p></div><div class="tiles">
+<button class="nav-btn tile" onclick="showPage('rooms')">بزرگسالان (+۱۸)</button><button class="nav-btn tile" onclick="showPage('rooms')">نوجوانان</button><button class="nav-btn tile" onclick="showPage('rooms')">ستارگان</button><button class="nav-btn tile" onclick="showPage('rooms')">لیگ STAR</button><button class="nav-btn tile" onclick="showPage('about')">پشتیبانی</button><button class="nav-btn tile" onclick="showPage('about')">شکایات</button></div></section>
+<section id="profile" class="view"><div class="topline"><button class="back" onclick="showPage('home')">بازگشت</button><div class="brand">پروفایل بازیکن</div></div>
+<div class="panel profile-large"><img id="profileAvatar" class="avatar"><h2 id="profileName">بازیکن</h2><div class="muted" id="profileUsername">@player</div><div class="rank">رتبه <span id="profileRank">۱</span></div><p id="profileBio" class="muted"></p><div class="stat-grid" id="myStats"></div></div>
+<div class="panel"><h3>ویرایش مشخصات</h3><label class="field">نام نمایشی<input id="nameInput" maxlength="30"></label><label class="field">نام کاربری<input id="usernameInput" maxlength="24"></label><label class="field">درباره من<textarea id="bioInput" maxlength="240"></textarea></label><p class="muted">عکس پروفایل را فقط از آواتارهای فروشگاه انتخاب کن.</p><button class="gold-btn" onclick="showStoreCategory('avatar')">انتخاب آواتار</button><button class="gold-btn" onclick="saveProfile()">ذخیره مشخصات</button></div>
+<div class="panel"><h3>پروفایل بازیکنان</h3><div id="playersList" class="list"></div></div></section>
+<section id="publicProfile" class="view"><div class="topline"><button class="back" onclick="showPage('profile')">بازگشت</button><div class="brand">پرونده بازیکن</div></div><div class="panel profile-large"><img id="publicAvatar" class="avatar"><h2 id="publicName"></h2><div id="publicUsername" class="muted"></div><p id="publicBio" class="muted"></p></div><div class="panel"><h3>آمار و سوابق</h3><div id="publicStats" class="stat-grid"></div><p id="publicGroups" class="muted"></p><p id="publicExtra" class="muted"></p></div></section>
+<section id="rooms" class="view"><div class="topline"><button class="back" onclick="showPage('home')">بازگشت</button><div class="brand">اتاق‌های بازی</div></div><div class="panel"><h3>ساخت اتاق</h3><label class="field">نام اتاق<input id="roomName" placeholder="مثلاً شب مافیا"></label><label class="field">ظرفیت<select id="roomSize"><option>10</option><option>12</option><option>15</option><option>16</option><option>20</option></select></label><button class="gold-btn" onclick="createRoom()">ساخت اتاق آزمایشی</button><p class="muted">این نسخه نمایشی است؛ اتاق‌ها هنوز بین گوشی‌ها همگام نمی‌شوند.</p></div><div id="roomList" class="list"></div></section>
+<section id="moderator" class="view"><div class="topline"><button class="back" onclick="showPage('rooms')">بازگشت</button><div class="brand">پنل گردانندگی</div></div><div class="panel"><h3 id="modRoomTitle">اتاق بازی</h3><div class="row"><button class="small-btn" onclick="setPhase('شب')">🌙 شروع شب</button><button class="small-btn" onclick="setPhase('روز')">☀️ شروع روز</button><button class="small-btn" onclick="setPhase('رأی‌گیری')">🗳 رأی‌گیری</button></div><h2 id="phaseLabel">مرحله: انتظار</h2><label class="field">افزودن بازیکن آزمایشی<input id="playerToAdd" placeholder="نام بازیکن"></label><button class="small-btn" onclick="addRoomPlayer()">افزودن بازیکن</button><div id="modPlayers" class="list"></div><label class="field">نتیجه / یادداشت گرداننده<textarea id="modNote"></textarea></label><button class="small-btn" onclick="saveModNote()">ذخیره یادداشت</button><p class="muted">تقسیم نقش، رأی‌گیری زنده و ارتباط چندنفره برای نسخه واقعی به سرور نیاز دارند.</p></div></section>
+<section id="scenarios" class="view"><div class="topline"><button class="back" onclick="showPage('home')">بازگشت</button><div class="brand">سناریوها</div></div><div class="panel"><h3>افزودن سناریو</h3><label class="field">نام سناریو<input id="scenarioName"></label><label class="field">تعداد بازیکنان<input id="scenarioPlayers" type="number" min="4" max="30" value="10"></label><label class="field">قوانین و نقش‌ها<textarea id="scenarioDesc"></textarea></label><button class="gold-btn" onclick="addScenario()">افزودن سناریو</button></div><div id="scenarioList" class="list"></div></section>
+<section id="store" class="view"><div class="topline"><button class="back" onclick="showPage('home')">بازگشت</button><div class="brand">فروشگاه MAFIA STAR</div></div><div class="panel"><p class="muted">یک بخش را انتخاب کن.</p><div class="tiles" id="storeTiles"></div></div></section>
+<section id="storeCategory" class="view"><div class="topline"><button class="back" onclick="showPage('store')">بازگشت به فروشگاه</button><div class="brand" id="categoryTitle">بخش فروشگاه</div></div><div class="panel"><p id="categoryInfo" class="muted"></p><div id="categoryGallery" class="gallery"></div></div></section>
+<section id="settings" class="view"><div class="topline"><button class="back" onclick="showPage('home')">بازگشت</button><div class="brand">تنظیمات</div></div><div class="panel"><button class="nav-btn" onclick="toggleMusic()">پخش / توقف موسیقی</button><p class="muted">تنظیمات نمایشی</p></div></section>
+<section id="about" class="view"><div class="topline"><button class="back" onclick="showPage('home')">بازگشت</button><div class="brand">درباره ما</div></div><div class="panel"><h2>MAFIA STAR</h2><p>دنیای سناریوهای اختصاصی مافیا</p><p class="muted">راه ارتباطی پشتیبانی در نسخه بعدی اضافه می‌شود.</p></div></section>
+</div>
+<audio id="bgMusic" loop preload="none"><source src="Godfather%20Nino%20Riota.mp3" type="audio/mpeg"></audio>
+<div id="editor" aria-hidden="true">
+<div class="admin-section" style="margin:12px 0;padding:14px;border:1px solid #b99245;border-radius:14px;background:#111522">
+<h3 style="color:#f2d58b;margin:0 0 10px">صفحه‌ساز اختصاصی مدیر</h3>
+<p style="font-size:12px;color:#c9c4b8;line-height:1.8">مدیریت صفحات و دکمه‌ها در این نسخه آزمایشی روی همین مرورگر ذخیره می‌شود.</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<button class="gold" onclick="builderAddPage()">＋ افزودن صفحه</button>
+<button class="ghost" onclick="builderRenamePage()">تغییر نام صفحه</button>
+<button class="ghost" onclick="builderDeletePage()">حذف صفحه انتخابی</button>
+<button class="ghost" onclick="builderAddButton()">＋ افزودن دکمه</button>
+</div>
+<label style="display:block;margin-top:12px">انتخاب صفحه</label>
+<select id="builderPageSelect" onchange="builderLoadPage()" style="width:100%;padding:10px;border-radius:9px;margin:6px 0;background:#202638;color:white"></select>
+<div id="builderButtons"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+<button class="ghost" onclick="builderEditButton()">ویرایش دکمه انتخابی</button>
+<button class="ghost" onclick="builderRemoveButton()">حذف دکمه انتخابی</button>
+</div>
+<button class="gold" style="width:100%;margin-top:12px" onclick="builderSave()">ذخیره تغییرات صفحه‌ساز</button>
+</div>
+<div class="editor-head"><b class="brand">پنل مدیریت MAFIA STAR</b><button class="back" onclick="closeEditor()">خروج</button></div>
+<div class="panel"><h3>مدیریت محتوای فروشگاه</h3><p class="muted">نوع کالا را انتخاب کن و عکس‌های مربوط را بارگذاری کن. بازیکنان فقط از همین تصاویر انتخاب می‌کنند.</p><label class="field">بخش<select id="adminCategory"></select></label><label class="field">بارگذاری چند تصویر<input id="assetUpload" type="file" accept="image/*,image/gif" multiple></label><div id="adminAssets" class="gallery"></div></div>
+<div class="panel"><h3>مدیریت بازیکنان و آمار</h3><label class="field">نام بازیکن<input id="adminPlayerName"></label><label class="field">تعداد بازی<input id="stGames" type="number" min="0"></label><label class="field">برد کل<input id="stWins" type="number" min="0"></label><label class="field">برد مافیا<input id="stMafia" type="number" min="0"></label><label class="field">برد شهروند<input id="stTown" type="number" min="0"></label><label class="field">برد مستقل<input id="stSolo" type="number" min="0"></label><label class="field">کیک‌شدن<input id="stKick" type="number" min="0"></label><label class="field">دیسکانکت<input id="stDc" type="number" min="0"></label><label class="field">گروه‌های عضویت<input id="stGroups" placeholder="با ویرگول جدا کن"></label><label class="field">توضیحات تکمیلی<textarea id="stExtra"></textarea></label><button class="gold-btn" onclick="savePlayerStats()">ثبت آمار بازیکن</button><p class="muted">این آمار در این نمونه فقط در همین مرورگر ذخیره می‌شود.</p></div>
+<div class="panel"><h3>تنظیمات مدیریت</h3><button class="small-btn danger" onclick="changeAdminPin()">تغییر رمز مدیریت</button><p class="muted">رمز این نسخه داخل مرورگر است و امنیت سروری ندارد. برای انتشار عمومی باید ورود امن مدیر راه‌اندازی شود.</p></div></div>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const categories={avatar:'آواتار',frame:'قاب',sticker:'استیکر',gif:'گیف',tomb:'سنگ قبر',hand:'دست',coin:'سکه'};
+let currentCategory='avatar',currentRoom=0;
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
+function showPage(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(id).classList.add('active');window.scrollTo(0,0);if(id==='profile')renderProfile();if(id==='rooms')renderRooms();if(id==='scenarios')renderScenarios();if(id==='store')renderStore();if(id==='storeCategory')renderCategory();if(id==='publicProfile'){}}
+function defaultAvatar(){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#27232a"/><circle cx="80" cy="58" r="30" fill="#b99a61"/><path d="M25 155 Q30 95 80 95 Q130 95 135 155" fill="#b99a61"/></svg>')}
+function me(){return read('ms_profile',{id:'me',name:'بازیکن',username:'player',bio:'',avatar:'',joined:new Date().toLocaleDateString('fa-IR')})}
+function statsDefault(){return {games:0,wins:0,mafia:0,town:0,solo:0,kick:0,dc:0,groups:[],extra:''}}
+function allPlayers(){let p=read('ms_players',[]);let m=me();if(!p.some(x=>x.id==='me'))p.unshift({...m,stats:read('ms_stats',statsDefault())});return p}
+function renderProfile(){let p=me(),s=read('ms_stats',statsDefault());$('homeName').textContent=p.name;$('homeAvatar').src=p.avatar||defaultAvatar();$('profileAvatar').src=p.avatar||defaultAvatar();$('profileName').textContent=p.name;$('profileUsername').textContent='@'+p.username;$('profileBio').textContent=p.bio||'هنوز توضیحی ثبت نشده است.';$('nameInput').value=p.name;$('usernameInput').value=p.username;$('bioInput').value=p.bio||'';$('profileRank').textContent=s.wins>=50?'۵':s.wins>=20?'۴':s.wins>=10?'۳':s.wins>=3?'۲':'۱';$('myStats').innerHTML=statHtml(s);$('playersList').innerHTML=allPlayers().map(x=>`<button class="list-item" onclick="openPublicProfile('${x.id}')">${esc(x.name)} · @${esc(x.username||'player')}</button>`).join('')}
+function statHtml(s){return [['تعداد بازی',s.games],['تعداد برد',s.wins],['برد ساید مافیا',s.mafia],['برد ساید شهروند',s.town],['برد ساید مستقل',s.solo],['کیک‌شدن',s.kick],['دیسکانکت',s.dc]].map(x=>`<div class="stat">${x[0]}<b>${Number(x[1]||0)}</b></div>`).join('')}
+function saveProfile(){let p=me();p.name=$('nameInput').value.trim()||'بازیکن';p.username=$('usernameInput').value.trim().replace(/^@/,'')||'player';p.bio=$('bioInput').value.trim();write('ms_profile',p);let a=allPlayers().filter(x=>x.id!=='me');a.unshift({...p,stats:read('ms_stats',statsDefault())});write('ms_players',a);renderProfile();toast('مشخصات ذخیره شد')}
+function openPublicProfile(id){let p=allPlayers().find(x=>x.id===id)||me(),s=p.stats||statsDefault();$('publicAvatar').src=p.avatar||defaultAvatar();$('publicName').textContent=p.name;$('publicUsername').textContent='@'+(p.username||'player')+' · شروع فعالیت: '+(p.joined||'ثبت نشده');$('publicBio').textContent=p.bio||'توضیحی ثبت نشده است.';$('publicStats').innerHTML=statHtml(s);$('publicGroups').textContent='گروه‌های عضویت: '+((s.groups||[]).join('، ')||'ثبت نشده');$('publicExtra').textContent='توضیحات دیگر: '+(s.extra||'ندارد');showPage('publicProfile')}
+function renderStore(){$('storeTiles').innerHTML=Object.entries(categories).map(([k,v])=>`<button class="nav-btn tile" onclick="showStoreCategory('${k}')">${({avatar:'👤',frame:'🖼️',sticker:'✨',gif:'🎞️',tomb:'🪦',hand:'✋',coin:'🪙'})[k]}<b>${v}</b></button>`).join('')}
+function showStoreCategory(k){currentCategory=k;showPage('storeCategory')}
+function renderCategory(){let k=currentCategory,items=read('ms_assets',{})[k]||[];$('categoryTitle').textContent=categories[k];$('categoryInfo').textContent=k==='avatar'?'فقط آواتارهای بارگذاری‌شده توسط مدیر قابل انتخاب هستند.':k==='frame'?'قاب دلخواهت را از مجموعه مدیر انتخاب کن.':'مجموعه '+categories[k]+'های بارگذاری‌شده توسط مدیر.';$('categoryGallery').innerHTML=items.map((x,i)=>`<div class="gallery-card"><img src="${x.src}" alt=""><small>${esc(x.name)}</small><button class="small-btn" onclick="chooseAsset('${k}',${i})">${k==='avatar'?'انتخاب به‌عنوان آواتار':k==='frame'?'انتخاب قاب':'انتخاب'}</button></div>`).join('')||'<p class="muted">هنوز موردی بارگذاری نشده است.</p>'}
+function chooseAsset(k,i){let a=read('ms_assets',{})[k]||[],x=a[i];if(!x)return;if(k==='avatar'){let p=me();p.avatar=x.src;write('ms_profile',p);renderProfile();toast('آواتار پروفایل انتخاب شد')}else{let p=me();p[k]=x.src;write('ms_profile',p);toast(categories[k]+' انتخاب شد')}}
+function openAdmin(){let h=localStorage.getItem('ms_admin_pin_hash');if(!h){let p=prompt('رمز مدیریت را خودت تعیین کن (حداقل ۴ کاراکتر):');if(!p||p.length<4)return toast('رمز باید حداقل ۴ کاراکتر باشد');localStorage.setItem('ms_admin_pin_hash',btoa(unescape(encodeURIComponent(p))))}else{let p=prompt('رمز مدیریت را وارد کن:');if(!p||btoa(unescape(encodeURIComponent(p)))!==h)return toast('رمز نادرست است')} $('editor').classList.add('open');$('editor').setAttribute('aria-hidden','false');$('adminCategory').innerHTML=Object.entries(categories).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');renderAdminAssets();builderRefresh()}
+function closeEditor(){$('editor').classList.remove('open');$('editor').setAttribute('aria-hidden','true')}
+$('adminCategory').addEventListener('change',renderAdminAssets);
+$('assetUpload').addEventListener('change',e=>{let files=[...e.target.files];if(!files.length)return;let db=read('ms_assets',{});db[currentAdminCategory()]??=[];let done=0;files.forEach(f=>{if(f.size>1500000){toast('هر تصویر باید کمتر از ۱.۵ مگابایت باشد');done++;return}let r=new FileReader();r.onload=()=>{db[currentAdminCategory()].push({name:f.name,src:r.result});done++;if(done===files.length){write('ms_assets',db);renderAdminAssets();toast('تصاویر به گالری این دستگاه اضافه شدند')}};r.readAsDataURL(f)})});
+function currentAdminCategory(){return $('adminCategory').value||'avatar'}
+function renderAdminAssets(){let k=currentAdminCategory(),a=read('ms_assets',{})[k]||[];$('adminAssets').innerHTML=a.map((x,i)=>`<div class="gallery-card"><img src="${x.src}"><small>${esc(x.name)}</small><button class="small-btn danger" onclick="deleteAsset('${k}',${i})">حذف</button></div>`).join('')||'<p class="muted">موردی بارگذاری نشده است.</p>'}
+function deleteAsset(k,i){let db=read('ms_assets',{});db[k].splice(i,1);write('ms_assets',db);renderAdminAssets()}
+function createRoom(){let a=read('ms_rooms',[]),r={id:Date.now(),name:$('roomName').value.trim()||'اتاق جدید',size:+$('roomSize').value,code:Math.random().toString(36).slice(2,8).toUpperCase(),players:[],phase:'انتظار',note:''};a.unshift(r);write('ms_rooms',a);$('roomName').value='';renderRooms();toast('اتاق آزمایشی ساخته شد')}
+function renderRooms(){$('roomList').innerHTML=read('ms_rooms',[]).map((r,i)=>`<div class="list-item"><b>${esc(r.name)}</b><p class="muted">ظرفیت: ${r.size} نفر · کد: ${r.code}</p><button class="small-btn" onclick="openModerator(${i})">ورود به پنل گردانندگی</button></div>`).join('')||'<p class="muted">هنوز اتاقی ساخته نشده است.</p>'}
+function openModerator(i){currentRoom=i;let r=read('ms_rooms',[])[i];$('modRoomTitle').textContent=r.name+' · '+r.code;$('phaseLabel').textContent='مرحله: '+r.phase;$('modNote').value=r.note||'';renderModPlayers();showPage('moderator')}
+function setPhase(p){let a=read('ms_rooms',[]);a[currentRoom].phase=p;write('ms_rooms',a);$('phaseLabel').textContent='مرحله: '+p}
+function addRoomPlayer(){let n=$('playerToAdd').value.trim();if(!n)return;let a=read('ms_rooms',[]),r=a[currentRoom];if(r.players.length>=r.size)return toast('ظرفیت اتاق تکمیل است');r.players.push(n);write('ms_rooms',a);$('playerToAdd').value='';renderModPlayers()}
+function renderModPlayers(){let r=read('ms_rooms',[])[currentRoom];$('modPlayers').innerHTML=(r.players||[]).map((n,i)=>`<div class="list-item">${esc(n)} <button class="small-btn danger" onclick="removeRoomPlayer(${i})">حذف</button></div>`).join('')||'<p class="muted">بازیکنی وارد نشده است.</p>'}
+function removeRoomPlayer(i){let a=read('ms_rooms',[]);a[currentRoom].players.splice(i,1);write('ms_rooms',a);renderModPlayers()}
+function saveModNote(){let a=read('ms_rooms',[]);a[currentRoom].note=$('modNote').value;write('ms_rooms',a);toast('یادداشت ذخیره شد')}
+function addScenario(){let a=read('ms_scenarios',[]),n=$('scenarioName').value.trim();if(!n)return toast('نام سناریو را وارد کن');a.push({name:n,players:$('scenarioPlayers').value,desc:$('scenarioDesc').value});write('ms_scenarios',a);$('scenarioName').value='';$('scenarioDesc').value='';renderScenarios()}
+function renderScenarios(){$('scenarioList').innerHTML=read('ms_scenarios',[]).map((x,i)=>`<div class="list-item"><b>${esc(x.name)}</b><p class="muted">${x.players} بازیکن · ${esc(x.desc||'بدون توضیح')}</p><button class="small-btn danger" onclick="deleteScenario(${i})">حذف</button></div>`).join('')||'<p class="muted">سناریویی ثبت نشده است.</p>'}
+function deleteScenario(i){let a=read('ms_scenarios',[]);a.splice(i,1);write('ms_scenarios',a);renderScenarios()}
+function savePlayerStats(){let s={games:+$('stGames').value||0,wins:+$('stWins').value||0,mafia:+$('stMafia').value||0,town:+$('stTown').value||0,solo:+$('stSolo').value||0,kick:+$('stKick').value||0,dc:+$('stDc').value||0,groups:$('stGroups').value.split(',').map(x=>x.trim()).filter(Boolean),extra:$('stExtra').value};let p=me();if($('adminPlayerName').value.trim())p.name=$('adminPlayerName').value.trim();write('ms_profile',p);write('ms_stats',s);let a=read('ms_players',[]).filter(x=>x.id!=='me');a.unshift({...p,id:'me',stats:s});write('ms_players',a);toast('آمار بازیکن ذخیره شد');renderAdminAssets()}
+function changeAdminPin(){let old=prompt('رمز فعلی:');if(btoa(unescape(encodeURIComponent(old||'')))!==localStorage.getItem('ms_admin_pin_hash'))return toast('رمز فعلی اشتباه است');let n=prompt('رمز جدید (حداقل ۴ کاراکتر):');if(!n||n.length<4)return toast('رمز جدید معتبر نیست');localStorage.setItem('ms_admin_pin_hash',btoa(unescape(encodeURIComponent(n))));toast('رمز تغییر کرد')}
+function toggleMusic(){let m=$('bgMusic');if(m.paused)m.play().then(()=>toast('موسیقی پخش شد')).catch(()=>toast('برای پخش، دوباره لمس کن'));else m.pause()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+renderProfile();renderStore();renderRooms();renderScenarios();
+
+// MAFIA STAR Page Builder (local prototype)
+const BUILDER_KEY='ms_custom_pages_v1';
+function builderRead(){try{return JSON.parse(localStorage.getItem(BUILDER_KEY)||'[]')}catch(e){return []}}
+function builderWrite(x){localStorage.setItem(BUILDER_KEY,JSON.stringify(x))}
+function builderRefresh(){
+ const s=$('builderPageSelect'); if(!s)return;
+ const pages=builderRead();
+ s.innerHTML=pages.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');
+ builderLoadPage();
+}
+function builderLoadPage(){
+ const pages=builderRead(), idx=Number($('builderPageSelect')?.value||0), box=$('builderButtons');
+ if(!box)return;
+ const p=pages[idx];
+ box.innerHTML=p?'<div style="margin-top:10px;font-weight:bold">دکمه‌های صفحه انتخابی</div>'+p.buttons.map((b,i)=>`<label style="display:flex;gap:8px;align-items:center;padding:8px;border-bottom:1px solid #34394a"><input type="radio" name="builderBtn" value="${i}" ${i===0?'checked':''}><span>${esc(b.label)} ← ${esc(b.target||'بدون مقصد')}</span></label>`).join(''):'<p>هنوز صفحه‌ای ساخته نشده است.</p>';
+}
+function builderAddPage(){
+ const n=prompt('نام صفحه جدید:');if(!n)return;
+ const a=builderRead();a.push({name:n,buttons:[]});builderWrite(a);builderRefresh();$('builderPageSelect').value=String(a.length-1);builderLoadPage();toast('صفحه جدید اضافه شد');
+}
+function builderRenamePage(){
+ const a=builderRead(),i=Number($('builderPageSelect').value||0);if(!a[i])return toast('صفحه‌ای انتخاب نشده');
+ const n=prompt('نام جدید صفحه:',a[i].name);if(!n)return;a[i].name=n;builderWrite(a);builderRefresh();$('builderPageSelect').value=String(i);toast('نام صفحه تغییر کرد');
+}
+function builderDeletePage(){
+ const a=builderRead(),i=Number($('builderPageSelect').value||0);if(!a[i])return toast('صفحه‌ای انتخاب نشده');
+ if(!confirm('این صفحه حذف شود؟'))return;a.splice(i,1);builderWrite(a);builderRefresh();toast('صفحه حذف شد');
+}
+function builderAddButton(){
+ const a=builderRead(),i=Number($('builderPageSelect').value||0);if(!a[i])return toast('اول یک صفحه بساز');
+ const label=prompt('متن دکمه:');if(!label)return;const target=prompt('نام صفحه مقصد (اختیاری):')||'';
+ a[i].buttons.push({label,target});builderWrite(a);builderLoadPage();toast('دکمه اضافه شد');
+}
+function builderSelectedButton(){const r=document.querySelector('input[name="builderBtn"]:checked');return r?Number(r.value):-1}
+function builderEditButton(){
+ const a=builderRead(),i=Number($('builderPageSelect').value||0),j=builderSelectedButton();if(!a[i]||!a[i].buttons[j])return toast('یک دکمه انتخاب کن');
+ const b=a[i].buttons[j],label=prompt('متن دکمه:',b.label);if(label===null)return;const target=prompt('نام صفحه مقصد:',b.target||'')??b.target;b.label=label;b.target=target;builderWrite(a);builderLoadPage();toast('دکمه ویرایش شد');
+}
+function builderRemoveButton(){
+ const a=builderRead(),i=Number($('builderPageSelect').value||0),j=builderSelectedButton();if(!a[i]||j<0)return toast('یک دکمه انتخاب کن');
+ a[i].buttons.splice(j,1);builderWrite(a);builderLoadPage();toast('دکمه حذف شد');
+}
+function builderSave(){builderWrite(builderRead());toast('تغییرات صفحه‌ساز ذخیره شد')}
+
+</script></body></html>
