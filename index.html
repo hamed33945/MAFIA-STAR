@@ -620,19 +620,44 @@ function deleteAvatar(index){
 /* آماده‌سازی برنامه */
 document.addEventListener('DOMContentLoaded',()=>{
   loadData();
-
-  document.querySelectorAll('.view').forEach(page=>{
-    restorePageImages(page.id);
-  });
-
-  renderProfile();
+  restorePageImages();
   renderRooms();
   renderScenarios();
+  renderProfile();
+  renderLeague();
+  renderStars();
+  renderHistory();
   renderAvatars();
 
   const first=document.querySelector('.view');
   if(first)first.classList.add('active');
 });
+
+/* فعال‌سازی دکمه‌های منوی اصلی */
+document.querySelectorAll('[data-go]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    showPage(button.dataset.go);
+  });
+});
+
+/* فعال‌سازی دکمه موسیقی */
+const music=document.getElementById('bgMusic');
+const musicButton=document.getElementById('musicToggle');
+
+if(music && musicButton){
+  musicButton.addEventListener('click',()=>{
+    if(music.paused){
+      music.play().then(()=>{
+        musicButton.textContent='♫ توقف موسیقی';
+      }).catch(()=>{
+        alert('پخش موسیقی ممکن نشد. دوباره امتحان کن.');
+      });
+    }else{
+      music.pause();
+      musicButton.textContent='♫ موسیقی';
+    }
+  });
+}
 </script>
 </body>
 </html>
