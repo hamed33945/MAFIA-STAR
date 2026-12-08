@@ -15,7 +15,7 @@
 body{
 margin:0;
 background:radial-gradient(circle,#382819,#090807 75%);
-color:#fff;
+color:white;
 font-family:Tahoma,Arial;
 min-height:100vh;
 }
@@ -29,30 +29,28 @@ border-bottom:1px solid var(--gold);
 padding:12px;
 display:flex;align-items:center;
 justify-content:space-between;
+gap:8px;
 }
 .brand{font-size:22px;color:var(--gold);font-weight:bold}
 .sub{font-size:10px;color:#c5b28e;margin-top:5px}
 .coins{color:var(--gold)}
 .view{
 display:none;position:relative;
-min-height:85vh;padding:18px;
-overflow:hidden;
+min-height:85vh;padding:18px;overflow:hidden;
 }
 .view.active{display:block}
-.view>*:not(.page-bg){position:relative;z-index:2}
 .page-bg{
 position:absolute;inset:0;
 background-position:center;
 background-size:cover;
 z-index:0;opacity:.5;
 }
+.view>*:not(.page-bg){position:relative;z-index:2}
 .hero{
 min-height:350px;
 border:1px solid var(--gold);
-border-radius:22px;
-padding:25px;
-display:flex;
-flex-direction:column;
+border-radius:22px;padding:25px;
+display:flex;flex-direction:column;
 justify-content:flex-end;
 background:linear-gradient(0deg,#080706 5%,#080706aa 55%,#0002);
 }
@@ -61,82 +59,65 @@ background:linear-gradient(0deg,#080706 5%,#080706aa 55%,#0002);
 .btn{
 border:1px solid var(--gold);
 background:linear-gradient(135deg,#49351b,#17120c);
-color:#f5dda8;
-border-radius:12px;
-padding:12px;
-font-weight:bold;
+color:#f5dda8;border-radius:12px;
+padding:12px;font-weight:bold;
 }
 .primary{
 background:linear-gradient(135deg,#e7c879,#956b2c);
 color:#171009;border:0;
 }
 .grid{
-display:grid;
-grid-template-columns:repeat(2,1fr);
+display:grid;grid-template-columns:repeat(2,1fr);
 gap:12px;margin-top:18px;
 }
 .tile{
 min-height:110px;
 border:1px solid #80602d;
-border-radius:17px;
-padding:15px;
+border-radius:17px;padding:15px;
 background:linear-gradient(145deg,#302317,#100d0b);
-color:#f5d994;
-text-align:center;
+color:#f5d994;text-align:center;
 }
 .tile b{display:block;margin:10px}
 .tile span{font-size:27px}
 .card{
 background:#17130ff0;
 border:1px solid #72552b;
-border-radius:16px;
-padding:15px;margin:12px 0;
+border-radius:16px;padding:15px;margin:12px 0;
 }
 h2,h3{color:var(--gold)}
 label{display:block;color:#e5cc96;font-size:12px;margin-top:12px}
 input,textarea,select{
 width:100%;padding:12px;
 border:1px solid #72552b;
-border-radius:10px;
-background:#090807;color:white;
-margin:7px 0;
+border-radius:10px;background:#090807;
+color:white;margin:7px 0;
 }
 textarea{min-height:90px}
 .gold-btn,.back-btn{
-width:100%;padding:13px;
-border-radius:12px;margin:6px 0;
-border:1px solid var(--gold);
+width:100%;padding:13px;border-radius:12px;
+margin:6px 0;border:1px solid var(--gold);
 background:linear-gradient(135deg,#d9b866,#76501f);
 color:#160f07;font-weight:bold;
 }
-.back-btn{
-background:#21180e;color:#f5d994;
-}
+.back-btn{background:#21180e;color:#f5d994}
 .game-grid{
-display:grid;
-grid-template-columns:1fr 1fr;
+display:grid;grid-template-columns:1fr 1fr;
 gap:12px;margin-top:25px;
 }
 .game-grid button{
-min-height:130px;
-border-radius:18px;
-font-size:17px;
+min-height:130px;border-radius:18px;font-size:17px;
 }
 .profile-head{
 position:absolute;top:15px;right:15px;
 z-index:5;text-align:center;width:75px;
 }
 .profile-circle{
-width:65px;height:65px;
-border:2px solid var(--gold);
-border-radius:50%;
-overflow:hidden;background:#21180e;
-display:grid;place-items:center;
+width:65px;height:65px;border:2px solid var(--gold);
+border-radius:50%;overflow:hidden;
+background:#21180e;display:grid;place-items:center;
 font-size:27px;cursor:pointer;
 }
-.profile-circle img{
-width:100%;height:100%;object-fit:contain;
-}
+.profile-circle img{width:100%;height:100%;object-fit:contain}
 .profile-head b{font-size:11px;color:var(--gold)}
 .home-hero{padding-top:110px}
 .modal,.editor{
@@ -144,11 +125,12 @@ display:none;position:fixed;inset:0;
 background:#000e;z-index:100;
 overflow:auto;padding:15px;
 }
-.modal.open,.editor.open{display:flex;align-items:center;justify-content:center}
+.modal.open,.editor.open{
+display:flex;align-items:center;justify-content:center;
+}
 .modal-box,.editor-box{
-width:min(600px,100%);
-max-height:90vh;overflow:auto;
-background:#17130f;
+width:min(650px,100%);max-height:92vh;
+overflow:auto;background:#17130f;
 border:1px solid var(--gold);
 border-radius:20px;padding:18px;
 }
@@ -157,13 +139,25 @@ border-radius:20px;padding:18px;
 .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .gallery img{width:100%;aspect-ratio:1;object-fit:contain}
 .music{
-position:fixed;bottom:15px;left:12px;
-z-index:50;background:#21180e;
-color:var(--gold);border:1px solid var(--gold);
-padding:10px;border-radius:30px;
+position:fixed;bottom:15px;left:12px;z-index:50;
+background:#21180e;color:var(--gold);
+border:1px solid var(--gold);padding:10px;border-radius:30px;
 }
 .small{padding:7px;font-size:11px}
 .notice{color:#bdeacb;font-size:12px;line-height:2}
+.admin-tools{border:1px solid #80602d;padding:12px;border-radius:12px;margin:10px 0}
+.selected-item{
+outline:3px dashed #e6bd64!important;
+outline-offset:3px;
+}
+.editing-text{
+outline:2px dashed #e6bd64;
+background:#362817!important;
+}
+.admin-action{
+display:flex;gap:6px;flex-wrap:wrap;
+}
+.admin-action button{flex:1;min-width:100px}
 @media(min-width:700px){
 .grid{grid-template-columns:repeat(3,1fr)}
 .game-grid{grid-template-columns:repeat(2,1fr)}
@@ -187,7 +181,6 @@ padding:10px;border-radius:30px;
 <div class="coins">🪙 <b id="coinCount">250</b></div>
 </header>
 
-<!-- صفحه اصلی -->
 <section class="view active" id="home">
 
 <div class="profile-head" onclick="openProfileModal()">
@@ -202,17 +195,15 @@ padding:10px;border-radius:30px;
 </div>
 
 <div class="grid" id="homeButtons">
-<button class="tile" onclick="showPage('rooms')"><span>🚪</span><b>اتاق‌های بازی</b></button>
-<button class="tile" onclick="showPage('scenarios')"><span>🎭</span><b>سناریوها</b></button>
-<button class="tile" onclick="showPage('profile')"><span>👤</span><b>پروفایل</b></button>
-<button class="tile" onclick="showPage('league')"><span>🏆</span><b>لیگ STAR</b></button>
-<button class="tile" onclick="showPage('shop')"><span>🛍️</span><b>فروشگاه</b></button>
-<button class="tile" onclick="showPage('support')"><span>🎧</span><b>پشتیبانی</b></button>
+<button class="tile" data-layout="true" onclick="showPage('rooms')"><span>🚪</span><b>اتاق‌های بازی</b></button>
+<button class="tile" data-layout="true" onclick="showPage('scenarios')"><span>🎭</span><b>سناریوها</b></button>
+<button class="tile" data-layout="true" onclick="showPage('profile')"><span>👤</span><b>پروفایل</b></button>
+<button class="tile" data-layout="true" onclick="showPage('league')"><span>🏆</span><b>لیگ STAR</b></button>
+<button class="tile" data-layout="true" onclick="showPage('shop')"><span>🛍️</span><b>فروشگاه</b></button>
+<button class="tile" data-layout="true" onclick="showPage('support')"><span>🎧</span><b>پشتیبانی</b></button>
 </div>
-
 </section>
 
-<!-- شروع بازی -->
 <section class="view" id="start">
 <h2>✦ شروع بازی ✦</h2>
 <div class="game-grid">
@@ -249,7 +240,6 @@ padding:10px;border-radius:30px;
 <button class="back-btn" onclick="showPage('start')">بازگشت</button>
 </section>
 
-<!-- اتاق ها -->
 <section class="view" id="rooms">
 <h2>اتاق‌های بازی</h2>
 <div class="card">
@@ -299,7 +289,6 @@ padding:10px;border-radius:30px;
 <button class="back-btn" onclick="showPage('lobby')">بازگشت</button>
 </section>
 
-<!-- سناریوها -->
 <section class="view" id="scenarios">
 <h2>سناریوهای اختصاصی</h2>
 <div class="card">
@@ -315,7 +304,6 @@ padding:10px;border-radius:30px;
 <button class="back-btn" onclick="showPage('home')">بازگشت</button>
 </section>
 
-<!-- پروفایل -->
 <section class="view" id="profile">
 <h2>پروفایل بازیکن</h2>
 <div class="card">
@@ -338,7 +326,6 @@ padding:10px;border-radius:30px;
 <button class="back-btn" onclick="showPage('start')">بازگشت</button>
 </section>
 
-<!-- فروشگاه -->
 <section class="view" id="shop">
 <h2>فروشگاه MAFIA STAR</h2>
 <div class="card">
@@ -384,7 +371,6 @@ padding:10px;border-radius:30px;
 
 </div>
 
-<!-- پنل پروفایل -->
 <div class="modal" id="profileModal">
 <div class="modal-box">
 <h2>پروفایل بازیکن</h2>
@@ -396,35 +382,71 @@ padding:10px;border-radius:30px;
 </div>
 </div>
 
-<!-- پنل مدیریت -->
 <div class="editor" id="editorPanel">
 <div class="editor-box">
-<h2>⚙ پنل مدیریت MAFIA STAR</h2>
-<div class="notice">
-پنل مدیریت و ابزارهای ویرایش برنامه
-</div>
 
+<h2>⚙ پنل مدیریت MAFIA STAR</h2>
+<div class="notice">تمام ابزارهای ویرایش فقط در اختیار مدیر اصلی هستند.</div>
 <button class="back-btn" onclick="closeAdmin()">بستن پنل</button>
 
 <div class="card">
-<h3>مدیریت دکمه‌ها</h3>
+<h3>۱. ویرایش اندازه و موقعیت دکمه‌ها</h3>
+<p class="notice">ابتدا دکمه موردنظر را انتخاب کن. سپس اندازه و موقعیت آن را تنظیم کن.</p>
+<button class="gold-btn" onclick="startLayoutMode()">انتخاب دکمه برای ویرایش</button>
+<div id="layoutEditor" class="admin-tools" style="display:none">
+<label>عرض دکمه</label>
+<input type="range" id="btnWidth" min="60" max="100" value="100">
+<label>ارتفاع دکمه</label>
+<input type="range" id="btnHeight" min="50" max="300" value="110">
+<label>اندازه نوشته دکمه</label>
+<input type="range" id="btnFont" min="9" max="35" value="16">
+<label>جابجایی افقی</label>
+<input type="range" id="btnX" min="-100" max="100" value="0">
+<label>جابجایی عمودی</label>
+<input type="range" id="btnY" min="-100" max="100" value="0">
+<div class="admin-action">
+<button class="gold-btn" onclick="saveLayout()">ذخیره تغییرات</button>
+<button class="back-btn" onclick="resetLayout()">بازگرداندن اندازه</button>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h3>۲. مدیریت دکمه‌ها</h3>
 <label>نام دکمه جدید</label>
 <input id="newButtonName" placeholder="نام دکمه">
 <label>صفحه مقصد</label>
 <select id="newButtonTarget"></select>
-<button class="gold-btn" onclick="addHomeButton()">افزودن دکمه</button>
+<button class="gold-btn" onclick="addHomeButton()">افزودن دکمه جدید</button>
 <div id="adminButtonsList"></div>
 </div>
 
 <div class="card">
-<h3>ساخت صفحه جدید</h3>
+<h3>۳. ویرایش نوشته‌های برنامه</h3>
+<p class="notice">با فعال کردن این گزینه روی نوشته موردنظر در صفحه برنامه بزن و متن جدید را وارد کن.</p>
+<button class="gold-btn" id="textEditToggle" onclick="toggleTextEdit()">فعال کردن ویرایش نوشته‌ها</button>
+<div id="textEditBox" style="display:none">
+<label>متن جدید</label>
+<textarea id="newTextValue"></textarea>
+<label>اندازه نوشته</label>
+<input type="range" id="textFontSize" min="9" max="40" value="16">
+<label>رنگ نوشته</label>
+<input type="color" id="textColor" value="#ffffff">
+<button class="gold-btn" onclick="saveTextEdit()">ذخیره نوشته و اندازه</button>
+<button class="back-btn" onclick="cancelTextEdit()">لغو انتخاب</button>
+</div>
+</div>
+
+<div class="card">
+<h3>۴. ساخت صفحه جدید</h3>
 <input id="newPageName" placeholder="نام صفحه">
 <button class="gold-btn" onclick="createPage()">ساخت صفحه</button>
 <div id="adminPagesList"></div>
 </div>
 
 <div class="card">
-<h3>مدیریت تصاویر صفحات</h3>
+<h3>۵. مدیریت تصاویر صفحات</h3>
+<p class="notice">تصاویر در حافظه اختصاصی مرورگر ذخیره می‌شوند، نه LocalStorage.</p>
 <label>انتخاب صفحه</label>
 <select id="imagePage"></select>
 <label>انتخاب تصویر</label>
@@ -434,44 +456,92 @@ padding:10px;border-radius:30px;
 </div>
 
 <div class="card">
-<h3>مدیریت آواتارها</h3>
-<p>فقط مدیر اصلی امکان افزودن و حذف آواتار را دارد.</p>
+<h3>۶. مدیریت آواتارها</h3>
 <input type="file" id="avatarFile" accept="image/*">
 <button class="gold-btn" onclick="uploadAvatar()">افزودن آواتار</button>
 <div id="adminAvatars"></div>
 </div>
 
 <div class="card">
-<h3>پیام‌های کاربران</h3>
+<h3>۷. پیام‌های کاربران</h3>
 <div id="adminMessages"></div>
 </div>
 
 <div class="card">
-<h3>تنظیمات مدیریت</h3>
-<button class="back-btn" onclick="showPage('about')">درباره برنامه</button>
+<h3>۸. ذخیره و بازیابی اطلاعات</h3>
+<button class="gold-btn" onclick="exportData()">دریافت نسخه پشتیبان</button>
+<label>بازیابی نسخه پشتیبان</label>
+<input type="file" id="backupFile" accept=".json">
+<button class="back-btn" onclick="importData()">بازیابی اطلاعات</button>
 </div>
 
 </div>
 </div>
 
 <script>
-const KEY='mafiaStarDataV2';
+const KEY='mafiaStarDataV3';
+const DB_NAME='MafiaStarImages';
+const DB_STORE='images';
 
 let data={
 profile:{name:'بازیکن',avatar:'',games:0,wins:0,losses:0},
-coins:250,
-rooms:[],
-scenarios:[],
-avatars:[],
-history:[],
-messages:[],
-images:{},
-customButtons:[],
-customPages:[],
+coins:250,rooms:[],scenarios:[],avatars:[],
+history:[],messages:[],images:{},
+customButtons:[],customPages:[],layouts:{},texts:{},
 currentRoom:null
 };
 
+let db=null;
+let selectedButton=null;
+let selectedText=null;
+let textEditActive=false;
+
 const $=id=>document.getElementById(id);
+
+function safe(t){
+return String(t??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+function openDB(){
+return new Promise((resolve,reject)=>{
+let request=indexedDB.open(DB_NAME,1);
+request.onupgradeneeded=()=>{
+let d=request.result;
+if(!d.objectStoreNames.contains(DB_STORE)){
+d.createObjectStore(DB_STORE);
+}
+};
+request.onsuccess=()=>{db=request.result;resolve(db)};
+request.onerror=()=>reject(request.error);
+});
+}
+
+function imageDB(action,key,value){
+return new Promise((resolve,reject)=>{
+if(!db)return reject('حافظه تصاویر در دسترس نیست.');
+let tx=db.transaction(DB_STORE,action==='get'?'readonly':'readwrite');
+let store=tx.objectStore(DB_STORE);
+let request;
+if(action==='put')request=store.put(value,key);
+if(action==='get')request=store.get(key);
+if(action==='delete')request=store.delete(key);
+request.onsuccess=()=>resolve(request.result);
+request.onerror=()=>reject(request.error);
+});
+}
+
+function save(){
+try{
+let copy={...data,avatars:[],images:{}};
+localStorage.setItem(KEY,JSON.stringify(copy));
+return true;
+}catch(e){
+alert('ذخیره اطلاعات ناموفق بود. حافظه مرورگر را بررسی کن.');
+return false;
+}
+}
 
 function loadData(){
 try{
@@ -483,20 +553,38 @@ data.profile={...data.profile,...(saved.profile||{})};
 }catch(e){}
 }
 
-function save(){
+async function restoreImages(){
+if(!db)return;
+let keys=['page:home','page:start','page:adults','page:teens',
+'page:stars','page:rooms','page:profile','page:shop',
+'page:support','page:complaints','page:league','page:about',
+'avatar:0'];
+for(let key of keys){
 try{
-localStorage.setItem(KEY,JSON.stringify(data));
-return true;
-}catch(e){
-alert('حافظه مرورگر پر شده است.');
-return false;
+let value=await imageDB('get',key);
+if(value){
+if(key.startsWith('page:')){
+let id=key.slice(5);
+data.images[id]=value;
+applyPageImage(id,value);
 }
 }
-
-function safe(t){
-return String(t??'').replace(/[&<>"']/g,c=>({
-'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[c]));
+}catch(e){}
+}
+try{
+let tx=db.transaction(DB_STORE,'readonly');
+let request=tx.objectStore(DB_STORE).getAllKeys();
+request.onsuccess=async()=>{
+for(let key of request.result){
+if(String(key).startsWith('avatar:')){
+let value=await imageDB('get',key);
+let index=Number(String(key).split(':')[1]);
+data.avatars[index]=value;
+}
+}
+renderAvatars();
+};
+}catch(e){}
 }
 
 function showPage(id){
@@ -525,19 +613,16 @@ $('profileRank').textContent=p.rank||'ثبت نشده';
 $('profileGames').textContent=p.games||0;
 $('profileWins').textContent=p.wins||0;
 $('profileLosses').textContent=p.losses||0;
-
-$('homeAvatar').innerHTML=p.avatar?
+let avatar=p.avatar?
 `<img src="${p.avatar}">`:'👤';
-
-$('profileAvatar').innerHTML=p.avatar?
-`<img src="${p.avatar}" style="width:100%;height:100%;object-fit:contain">`:'👤';
+$('homeAvatar').innerHTML=avatar;
+$('profileAvatar').innerHTML=avatar;
 }
 
 function saveProfile(){
 let n=$('playerName').value.trim();
 if(n)data.profile.name=n;
-save();
-renderProfile();
+save();renderProfile();
 alert('پروفایل ذخیره شد.');
 }
 
@@ -557,8 +642,7 @@ function createRoom(){
 let name=$('roomName').value.trim();
 if(!name)return alert('نام اتاق را وارد کن.');
 let room={
-id:Date.now(),
-name,
+id:Date.now(),name,
 capacity:Number($('roomCapacity').value),
 code:Math.random().toString(36).substring(2,8).toUpperCase(),
 players:[data.profile.name]
@@ -566,8 +650,7 @@ players:[data.profile.name]
 data.rooms.push(room);
 if(save()){
 $('roomName').value='';
-renderRooms();
-openRoom(room.id);
+renderRooms();openRoom(room.id);
 }
 }
 
@@ -580,8 +663,7 @@ data.rooms.map(r=>`
 <p>ظرفیت: ${r.capacity}</p>
 <button class="gold-btn" onclick="openRoom(${r.id})">ورود</button>
 <button class="back-btn" onclick="deleteRoom(${r.id})">حذف</button>
-</div>`).join(''):
-'هنوز اتاقی ساخته نشده است.';
+</div>`).join(''):'هنوز اتاقی ساخته نشده است.';
 }
 
 function openRoom(id){
@@ -628,8 +710,7 @@ data.scenarios.map(s=>`
 <h3>${safe(s.name)}</h3>
 <p>${safe(s.desc)}</p>
 <button class="back-btn" onclick="deleteScenario(${s.id})">حذف سناریو</button>
-</div>`).join(''):
-'هنوز سناریویی ثبت نشده است.';
+</div>`).join(''):'هنوز سناریویی ثبت نشده است.';
 }
 
 function deleteScenario(id){
@@ -643,7 +724,7 @@ $('coinCount').textContent=data.coins;
 $('shopCoins').textContent=data.coins;
 $('avatarGallery').innerHTML=data.avatars.map((a,i)=>`
 <div class="card">
-<img src="${a}">
+<img src="${a}" style="width:100%;aspect-ratio:1;object-fit:contain">
 <button class="gold-btn" onclick="chooseAvatar(${i})">انتخاب آواتار</button>
 </div>`).join('');
 }
@@ -671,46 +752,65 @@ $('historyList').innerHTML=data.history.map(h=>`<div class="card">${safe(h)}</di
 function sendMessage(id,type){
 let t=$(id).value.trim();
 if(!t)return alert('متن پیام را وارد کن.');
-data.messages.push({type,text:t,name:data.profile.name,date:new Date().toLocaleString('fa-IR')});
+data.messages.push({
+type,text:t,name:data.profile.name,
+date:new Date().toLocaleString('fa-IR')
+});
 if(save()){
 $(id).value='';
 alert('پیام ثبت شد.');
 }
 }
 
-/* تصاویر */
+/* بارگذاری تصاویر با IndexedDB */
 
 function readImage(file,callback){
-if(!file||!file.type.startsWith('image/'))return alert('تصویر انتخاب کن.');
+if(!file||!file.type.startsWith('image/'))
+return alert('تصویر انتخاب کن.');
+
 let reader=new FileReader();
 reader.onload=()=>{
 let img=new Image();
 img.onload=()=>{
-let scale=Math.min(1,1000/Math.max(img.width,img.height));
+let scale=Math.min(1,1200/Math.max(img.width,img.height));
 let canvas=document.createElement('canvas');
-canvas.width=img.width*scale;
-canvas.height=img.height*scale;
+canvas.width=Math.round(img.width*scale);
+canvas.height=Math.round(img.height*scale);
 canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-callback(canvas.toDataURL('image/jpeg',.65));
+canvas.toBlob(blob=>{
+if(!blob)return alert('تبدیل تصویر ناموفق بود.');
+callback(blob);
+},'image/jpeg',.78);
 };
+img.onerror=()=>alert('تصویر قابل خواندن نیست.');
 img.src=reader.result;
 };
 reader.readAsDataURL(file);
 }
 
-function uploadPageImage(){
+function blobURL(blob){
+return URL.createObjectURL(blob);
+}
+
+async function uploadPageImage(){
 let id=$('imagePage').value;
 let file=$('pageImageFile').files[0];
 if(!id||!file)return alert('صفحه و تصویر را انتخاب کن.');
-readImage(file,img=>{
-data.images[id]=img;
-save();
-applyPageImage(id);
-alert('تصویر صفحه ذخیره شد.');
+
+readImage(file,async blob=>{
+try{
+await imageDB('put','page:'+id,blob);
+data.images[id]=blobURL(blob);
+applyPageImage(id,data.images[id]);
+$('pageImageFile').value='';
+alert('تصویر ذخیره شد.');
+}catch(e){
+alert('ذخیره تصویر ناموفق بود.');
+}
 });
 }
 
-function applyPageImage(id){
+function applyPageImage(id,value){
 let page=$(id);
 if(!page)return;
 let bg=page.querySelector('.page-bg');
@@ -719,43 +819,64 @@ bg=document.createElement('div');
 bg.className='page-bg';
 page.prepend(bg);
 }
-bg.style.backgroundImage=data.images[id]?`url("${data.images[id]}")`:'none';
+bg.style.backgroundImage=value?`url("${value}")`:'none';
 }
 
-function removePageImage(){
+async function removePageImage(){
 let id=$('imagePage').value;
 if(!id)return;
-delete data.images[id];
-save();
-applyPageImage(id);
+try{
+await imageDB('delete','page:'+id);
+data.images[id]=null;
+applyPageImage(id,'');
+alert('تصویر حذف شد.');
+}catch(e){}
 }
 
-function uploadAvatar(){
+async function uploadAvatar(){
 let file=$('avatarFile').files[0];
 if(!file)return alert('تصویر را انتخاب کن.');
-readImage(file,img=>{
-data.avatars.push(img);
-if(save()){
-renderAvatars();
-renderAdminAvatars();
+readImage(file,async blob=>{
+try{
+let index=data.avatars.length;
+await imageDB('put','avatar:'+index,blob);
+data.avatars[index]=blobURL(blob);
+$('avatarFile').value='';
+renderAvatars();renderAdminAvatars();
+alert('آواتار اضافه شد.');
+}catch(e){
+alert('ذخیره آواتار ناموفق بود.');
 }
 });
 }
 
-function deleteAvatar(i){
+async function deleteAvatar(i){
 if(!confirm('آواتار حذف شود؟'))return;
-data.avatars.splice(i,1);
-save();
-renderAvatars();
-renderAdminAvatars();
+try{
+await imageDB('delete','avatar:'+i);
+data.avatars[i]=null;
+data.avatars=data.avatars.filter(Boolean);
+let keys=await new Promise(resolve=>{
+let tx=db.transaction(DB_STORE,'readonly');
+let req=tx.objectStore(DB_STORE).getAllKeys();
+req.onsuccess=()=>resolve(req.result.filter(k=>String(k).startsWith('avatar:')));
+});
+let values=[];
+for(let key of keys)values.push(await imageDB('get',key));
+let tx=db.transaction(DB_STORE,'readwrite');
+let store=tx.objectStore(DB_STORE);
+keys.forEach(k=>store.delete(k));
+values.forEach((v,n)=>store.put(v,'avatar:'+n));
+renderAvatars();renderAdminAvatars();
+}catch(e){}
 }
 
 function renderAdminAvatars(){
-$('adminAvatars').innerHTML=data.avatars.map((a,i)=>`
+$('adminAvatars').innerHTML=data.avatars.map((a,i)=>a?`
 <div class="card">
 <img src="${a}" style="width:75px;height:75px;object-fit:contain">
 <button class="back-btn" onclick="deleteAvatar(${i})">حذف آواتار</button>
-</div>`).join('');
+</div>`:'').join('');
 }
 
 /* صفحه ساز */
@@ -782,7 +903,10 @@ function addHomeButton(){
 let name=$('newButtonName').value.trim();
 let target=$('newButtonTarget').value;
 if(!name||!target)return alert('نام و مقصد را انتخاب کن.');
-data.customButtons.push({id:Date.now(),name,target});
+data.customButtons.push({
+id:Date.now(),name,target,
+width:100,height:110,font:16,x:0,y:0
+});
 save();
 renderCustomButtons();
 renderAdmin();
@@ -794,16 +918,20 @@ document.querySelectorAll('.custom-home-button').forEach(x=>x.remove());
 data.customButtons.forEach(b=>{
 let button=document.createElement('button');
 button.className='tile custom-home-button';
+button.dataset.customId=b.id;
 button.innerHTML=`<span>✦</span><b>${safe(b.name)}</b>`;
 button.onclick=()=>showPage(b.target);
+applyLayout(button,b);
 $('homeButtons').appendChild(button);
 });
 }
 
 function renderAdmin(){
 let options=[...document.querySelectorAll('.view')];
-$('newButtonTarget').innerHTML=options.map(p=>`<option value="${p.id}">${p.id}</option>`).join('');
-$('imagePage').innerHTML=options.map(p=>`<option value="${p.id}">${p.id}</option>`).join('');
+$('newButtonTarget').innerHTML=options.map(p=>
+`<option value="${p.id}">${p.id}</option>`).join('');
+$('imagePage').innerHTML=options.map(p=>
+`<option value="${p.id}">${p.id}</option>`).join('');
 
 $('adminPagesList').innerHTML=data.customPages.map(p=>`
 <div class="card">
@@ -813,8 +941,11 @@ ${safe(p.name)}
 
 $('adminButtonsList').innerHTML=data.customButtons.map(b=>`
 <div class="card">
-${safe(b.name)}
+<b>${safe(b.name)}</b>
+<div class="admin-action">
+<button class="gold-btn" onclick="editCustomButton(${b.id})">ویرایش</button>
 <button class="back-btn" onclick="deleteCustomButton(${b.id})">حذف دکمه</button>
+</div>
 </div>`).join('');
 
 renderAdminAvatars();
@@ -828,10 +959,21 @@ $('adminMessages').innerHTML=data.messages.map(m=>`
 </div>`).join('')||'پیامی ثبت نشده است.';
 }
 
+function editCustomButton(id){
+let b=data.customButtons.find(x=>x.id===id);
+if(!b)return;
+let name=prompt('نام جدید دکمه:',b.name);
+if(name===null)return;
+let target=prompt('شناسه صفحه مقصد:',b.target);
+b.name=name.trim()||b.name;
+if(target&&$(target))b.target=target;
+save();renderAdmin();renderCustomButtons();
+}
+
 function deleteCustomButton(id){
+if(!confirm('دکمه حذف شود؟'))return;
 data.customButtons=data.customButtons.filter(b=>b.id!==id);
-save();renderAdmin();
-renderCustomButtons();
+save();renderAdmin();renderCustomButtons();
 }
 
 function deleteCustomPage(id){
@@ -839,10 +981,209 @@ if(!confirm('صفحه حذف شود؟'))return;
 data.customPages=data.customPages.filter(p=>p.id!==id);
 $(id)?.remove();
 data.customButtons=data.customButtons.filter(b=>b.target!==id);
-delete data.images[id];
+imageDB('delete','page:'+id);
+save();renderAdmin();renderCustomButtons();
+}
+
+/* تنظیم اندازه و جابجایی دکمه‌ها */
+
+function startLayoutMode(){
+alert('پنل مدیریت را ببند. سپس روی دکمه موردنظر بزن تا انتخاب شود.');
+closeAdmin();
+document.body.classList.add('layout-mode');
+document.querySelectorAll('[data-layout="true"],.custom-home-button').forEach(btn=>{
+btn.onclick=function(e){
+if(!document.body.classList.contains('layout-mode'))return;
+e.preventDefault();
+e.stopPropagation();
+selectLayoutButton(btn);
+};
+});
+}
+
+function selectLayoutButton(btn){
+document.querySelectorAll('.selected-item').forEach(x=>x.classList.remove('selected-item'));
+btn.classList.add('selected-item');
+selectedButton=btn;
+let id=btn.dataset.customId||btn.getAttribute('onclick')||btn.textContent.trim();
+let layout=data.layouts[id]||{};
+$('btnWidth').value=layout.width||100;
+$('btnHeight').value=layout.height||110;
+$('btnFont').value=layout.font||16;
+$('btnX').value=layout.x||0;
+$('btnY').value=layout.y||0;
+$('layoutEditor').style.display='block';
+$('editorPanel').classList.add('open');
+updateLayoutPreview();
+}
+
+['btnWidth','btnHeight','btnFont','btnX','btnY'].forEach(id=>{
+$(id).addEventListener('input',updateLayoutPreview);
+});
+
+function updateLayoutPreview(){
+if(!selectedButton)return;
+selectedButton.style.width=$('btnWidth').value+'%';
+selectedButton.style.minHeight=$('btnHeight').value+'px';
+selectedButton.style.fontSize=$('btnFont').value+'px';
+selectedButton.style.transform=`translate(${$('btnX').value}px,${$('btnY').value}px)`;
+}
+
+function layoutKey(btn){
+return btn.dataset.customId||btn.getAttribute('onclick')||btn.textContent.trim();
+}
+
+function applyLayout(btn,layout){
+if(!layout)return;
+btn.style.width=(layout.width||100)+'%';
+btn.style.minHeight=(layout.height||110)+'px';
+btn.style.fontSize=(layout.font||16)+'px';
+btn.style.transform=`translate(${layout.x||0}px,${layout.y||0}px)`;
+}
+
+function saveLayout(){
+if(!selectedButton)return;
+let key=layoutKey(selectedButton);
+data.layouts[key]={
+width:Number($('btnWidth').value),
+height:Number($('btnHeight').value),
+font:Number($('btnFont').value),
+x:Number($('btnX').value),
+y:Number($('btnY').value)
+};
 save();
-renderAdmin();
+selectedButton.classList.remove('selected-item');
+selectedButton=null;
+$('layoutEditor').style.display='none';
+document.body.classList.remove('layout-mode');
 renderCustomButtons();
+alert('اندازه و موقعیت ذخیره شد.');
+}
+
+function resetLayout(){
+if(!selectedButton)return;
+let key=layoutKey(selectedButton);
+delete data.layouts[key];
+save();
+selectedButton.style.width='';
+selectedButton.style.minHeight='';
+selectedButton.style.fontSize='';
+selectedButton.style.transform='';
+selectedButton.classList.remove('selected-item');
+selectedButton=null;
+$('layoutEditor').style.display='none';
+}
+
+/* ویرایش تمام نوشته‌ها */
+
+function toggleTextEdit(){
+textEditActive=!textEditActive;
+$('textEditBox').style.display=textEditActive?'block':'none';
+$('textEditToggle').textContent=textEditActive?
+'خاموش کردن ویرایش نوشته‌ها':'فعال کردن ویرایش نوشته‌ها';
+
+if(textEditActive){
+closeAdmin();
+document.querySelectorAll('.view h1,.view h2,.view h3,.view p,.view b,.view button,.hero p,.hero h1').forEach(el=>{
+el.dataset.textEdit='1';
+el.addEventListener('click',selectTextForEdit);
+});
+alert('روی نوشته موردنظر در صفحه بازی بزن.');
+}else{
+document.querySelectorAll('[data-text-edit="1"]').forEach(el=>{
+el.classList.remove('editing-text');
+});
+}
+}
+
+function selectTextForEdit(e){
+if(!textEditActive)return;
+e.preventDefault();
+e.stopPropagation();
+if(selectedText)selectedText.classList.remove('editing-text');
+selectedText=e.currentTarget;
+selectedText.classList.add('editing-text');
+$('newTextValue').value=selectedText.textContent.trim();
+$('textFontSize').value=parseInt(getComputedStyle(selectedText).fontSize)||16;
+$('textColor').value=rgbToHex(getComputedStyle(selectedText).color);
+$('editorPanel').classList.add('open');
+$('textEditBox').style.display='block';
+}
+
+function rgbToHex(rgb){
+let m=rgb.match(/\d+/g);
+if(!m)return '#ffffff';
+return '#'+m.slice(0,3).map(x=>Number(x).toString(16).padStart(2,'0')).join('');
+}
+
+function saveTextEdit(){
+if(!selectedText)return alert('ابتدا یک نوشته را انتخاب کن.');
+selectedText.textContent=$('newTextValue').value;
+selectedText.style.fontSize=$('textFontSize').value+'px';
+selectedText.style.color=$('textColor').value;
+
+let key=selectedText.id||'text_'+Math.random().toString(36).slice(2);
+selectedText.id=key;
+data.texts[key]={
+text:selectedText.textContent,
+size:selectedText.style.fontSize,
+color:selectedText.style.color
+};
+save();
+selectedText.classList.remove('editing-text');
+selectedText=null;
+alert('نوشته ذخیره شد.');
+}
+
+function cancelTextEdit(){
+if(selectedText)selectedText.classList.remove('editing-text');
+selectedText=null;
+}
+
+function restoreTexts(){
+Object.keys(data.texts||{}).forEach(id=>{
+let el=$(id);
+if(!el)return;
+let t=data.texts[id];
+el.textContent=t.text;
+el.style.fontSize=t.size;
+el.style.color=t.color;
+});
+
+/* اعمال تنظیمات ذخیره شده دکمه‌ها */
+document.querySelectorAll('[data-layout="true"],.custom-home-button').forEach(btn=>{
+let key=layoutKey(btn);
+if(data.layouts[key])applyLayout(btn,data.layouts[key]);
+});
+}
+
+/* پشتیبان گیری */
+
+function exportData(){
+let payload={
+data,
+note:'تصاویر IndexedDB باید جداگانه در همان مرورگر نگهداری شوند.'
+};
+let blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
+let url=URL.createObjectURL(blob);
+let a=document.createElement('a');
+a.href=url;a.download='MAFIA-STAR-backup.json';a.click();
+URL.revokeObjectURL(url);
+}
+
+function importData(){
+let file=$('backupFile').files[0];
+if(!file)return alert('فایل پشتیبان را انتخاب کن.');
+let reader=new FileReader();
+reader.onload=()=>{
+try{
+let parsed=JSON.parse(reader.result);
+data={...data,...(parsed.data||parsed)};
+save();
+location.reload();
+}catch(e){alert('فایل پشتیبان معتبر نیست.');}
+};
+reader.readAsText(file);
 }
 
 /* ورود مدیریت */
@@ -863,7 +1204,9 @@ $('editorPanel').classList.remove('open');
 $('musicToggle').onclick=()=>{
 let m=$('bgMusic');
 if(m.paused){
-m.play().then(()=>{$('musicToggle').textContent='♫ توقف موسیقی';}).catch(()=>alert('پخش موسیقی ممکن نشد.'));
+m.play().then(()=>{
+$('musicToggle').textContent='♫ توقف موسیقی';
+}).catch(()=>alert('پخش موسیقی ممکن نشد.'));
 }else{
 m.pause();
 $('musicToggle').textContent='♫ موسیقی';
@@ -872,20 +1215,26 @@ $('musicToggle').textContent='♫ موسیقی';
 
 /* راه‌اندازی */
 
-document.addEventListener('DOMContentLoaded',()=>{
+async function init(){
 loadData();
+try{
+await openDB();
+await restoreImages();
+}catch(e){
+console.error(e);
+}
 
 data.customPages.forEach(p=>{
 if(!$(p.id)){
 let section=document.createElement('section');
 section.className='view';
 section.id=p.id;
-section.innerHTML=`<h2>${safe(p.name)}</h2><button class="back-btn" onclick="showPage('home')">بازگشت</button>`;
+section.innerHTML=`
+<h2>${safe(p.name)}</h2>
+<button class="back-btn" onclick="showPage('home')">بازگشت</button>`;
 document.querySelector('.app').appendChild(section);
 }
 });
-
-Object.keys(data.images).forEach(applyPageImage);
 
 renderProfile();
 renderRooms();
@@ -895,7 +1244,11 @@ renderLeague();
 renderStars();
 renderHistory();
 renderCustomButtons();
-});
+restoreTexts();
+renderAdmin();
+}
+
+init();
 </script>
 
 </body>
