@@ -1249,6 +1249,25 @@ renderAdmin();
 }
 
 init();
+  async function testPocketBaseConnection() {
+    const server = 'https://mafia-star-f6sg5f.db.enzonic.com';
+
+    try {
+        const response = await fetch(server + '/api/health');
+
+        if (!response.ok) {
+            throw new Error('Server response: ' + response.status);
+        }
+
+        alert('اتصال MAFIA STAR به سرور برقرار شد! ⭐');
+
+    } catch (error) {
+        alert('اتصال به سرور برقرار نشد. لطفاً اینترنت را بررسی کن.');
+        console.error('PocketBase error:', error);
+    }
+}
+
+testPocketBaseConnection();
 </script>
 
 </body>
