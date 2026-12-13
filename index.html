@@ -1,28 +1,27 @@
-/* MAFIA STAR — اتصال سناریوها، نقش‌ها و قوانین به PocketBase */
+/* کد اتصال سناریوهای MAFIA STAR به PocketBase
+   این کد باید داخل تگ <script> و دقیقاً قبل از خط init(); قرار بگیرد. */
 
 const PB_URL = 'https://mafia-star-f6sg5f.db.enzonic.com';
 
 let serverScenarios = [];
 let serverRoles = [];
 let serverRules = [];
-let serverScenarioError = '';
+let serverScenarioRecords = [];
 
-async function pbGet(collection, query = '') {
-  const url = `${PB_URL}/api/collections/${encodeURIComponent(collection)}/records?${query}`;
-  const response = await fetch(url, {
-    method: 'GET',
-    headers: { 'Accept': 'application/json' }
-  });
+async function pbGet(collection) {
+  const response = await fetch(
+    `${PB_URL}/api/collections/${encodeURIComponent(collection)}/records?perPage=300`,
+    { headers: { Accept: 'application/json' } }
+  );
 
   if (!response.ok) {
-    const message = await response.text().catch(() => '');
-    throw new Error(`${collection}: ${response.status} ${message}`);
+    throw new Error(`${collection}: HTTP ${response.status}`);
   }
 
   return response.json();
 }
 
-function pbValue(record, names, fallback = '') {
+function pbField(record, names, fallback = '') {
   for (const name of names) {
     const value = record?.[name];
     if (value !== undefined && value !== null && value !== '') {
@@ -32,146 +31,96 @@ function pbValue(record, names, fallback = '') {
   return fallback;
 }
 
-function pbRelationId(value) {
-  if (!value) return '';
-  if (Array.isArray(value)) return value.map(pbRelationId);
-  if (typeof value === 'object') return value.id || '';
-  return String(value);
+function pbRelation(value) {
+  if (!value) return [];
+  if (Array.isArray(value)) return value.flatMap(pbRelation);
+  if (typeof value === 'object') return value.id ? [String(value.id)] : [];
+  return [String(value)];
 }
 
-function pbImage(record, collection) {
-  if (!record) return '';
-
-  const file = pbValue(record, [
-    'image',
-    'cover',
-    'photo',
-    'picture',
-    'avatar'
+function pbFile(record, collection) {
+  const value = pbField(record, [
+    'image', 'cover', 'photo', 'picture'
   ]);
 
-  if (!file) return '';
-  if (typeof file === 'string' && /^(https?:|data:|blob:)/i.test(file)) {
-    return file;
-  }
+  if (!value) return '';
 
-  const filename = Array.isArray(file) ? file[0] : file;
-  if (!filename || !record.id) return '';
+  const filename = Array.isArray(value) ? value[0] : value;
+
+  if (typeof filename !== 'string') return '';
+  if (/^(https?:|data:|blob:)/i.test(filename)) return filename;
 
   return `${PB_URL}/api/files/${collection}/${record.id}/${encodeURIComponent(filename)}`;
 }
 
-function normalizeServerRole(role) {
+function normalizePBRole(role) {
   return {
     id: role.id,
-    name: pbValue(role, ['name', 'Title', 'title', 'role_name'], 'نقش بدون نام'),
-    desc: pbValue(role, [
-      'description',
-      'discription',
-      'desc',
-      'ability',
-      'details'
+    name: pbField(role, ['name', 'Title', 'title', 'role_name'], 'نقش'),
+    desc: pbField(role, [
+      'description', 'discription', 'desc', 'ability', 'details'
     ]),
-    image: pbImage(role, 'roles')
+    image: pbFile(role, 'roles')
   };
 }
 
-function normalizeServerScenario(record) {
-  const expandedRoles =
-    record.expand?.roles ||
-    record.expand?.Roles ||
-    record.expand?.role ||
-    [];
-
-  const relatedRoles = serverRoles.filter(role => {
-    const relation = pbValue(role, [
-      'scenario',
-      'scenarios',
-      'scenario_id'
-    ]);
-
-    const ids = Array.isArray(relation)
-      ? relation.map(pbRelationId)
-      : [pbRelationId(relation)];
-
-    return ids.includes(record.id);
+function normalizePBScenario(record) {
+  const relationRoles = serverRoles.filter(role => {
+    const ids = pbRelation(pbField(role, [
+      'scenario', 'scenarios', 'scenario_id'
+    ]));
+    return ids.includes(String(record.id));
   });
 
-  const roles = Array.isArray(expandedRoles)
-    ? expandedRoles
-    : expandedRoles
-      ? [expandedRoles]
-      : [];
-
-  const finalRoles = roles.length
-    ? roles.map(normalizeServerRole)
-    : relatedRoles.map(normalizeServerRole);
+  const expanded = record.expand?.roles || record.expand?.Roles || [];
+  const expandedRoles = Array.isArray(expanded)
+    ? expanded
+    : expanded ? [expanded] : [];
 
   return {
-    id: `server_${record.id}`,
-    serverId: record.id,
-    name: pbValue(record, [
-      'Title',
-      'title',
-      'name',
-      'scenario_name'
-    ], 'سناریوی بدون نام'),
-    desc: pbValue(record, [
-      'description',
-      'discription',
-      'desc',
-      'details'
+    id: 'server_' + record.id,
+    serverId: String(record.id),
+    name: pbField(record, [
+      'Title', 'title', 'name', 'scenario_name'
+    ], 'سناریو'),
+    desc: pbField(record, [
+      'description', 'discription', 'desc', 'details'
     ]),
-    players: pbValue(record, [
-      'players',
-      'playeres',
-      'player_count',
-      'capacity'
+    players: pbField(record, [
+      'players', 'playeres', 'player_count', 'capacity'
     ], 'مشخص نشده'),
-    image: pbImage(record, 'scenarios'),
-    roles: finalRoles
+    image: pbFile(record, 'scenarios'),
+    roles: (expandedRoles.length ? expandedRoles : relationRoles)
+      .map(normalizePBRole)
   };
 }
 
 async function loadPocketBaseScenarios() {
-  const errors = [];
-
   const results = await Promise.allSettled([
-    pbGet('scenarios', 'perPage=200&sort=created'),
-    pbGet('roles', 'perPage=300&sort=created'),
-    pbGet('ScenarioRules', 'perPage=300&sort=sort_order')
+    pbGet('scenarios'),
+    pbGet('roles'),
+    pbGet('ScenarioRules')
   ]);
 
-  if (results[0].status === 'fulfilled') {
-    serverScenarioRecords = results[0].value.items || [];
-  } else {
-    serverScenarioRecords = [];
-    errors.push('سناریوها: ' + results[0].reason.message);
-  }
+  serverScenarioRecords =
+    results[0].status === 'fulfilled'
+      ? results[0].value.items || []
+      : [];
 
-  if (results[1].status === 'fulfilled') {
-    serverRoles = results[1].value.items || [];
-  } else {
-    serverRoles = [];
-    errors.push('نقش‌ها: ' + results[1].reason.message);
-  }
+  serverRoles =
+    results[1].status === 'fulfilled'
+      ? results[1].value.items || []
+      : [];
 
-  if (results[2].status === 'fulfilled') {
-    serverRules = results[2].value.items || [];
-  } else {
-    serverRules = [];
-    errors.push('قوانین: ' + results[2].reason.message);
-  }
+  serverRules =
+    results[2].status === 'fulfilled'
+      ? results[2].value.items || []
+      : [];
 
-  serverScenarios = serverScenarioRecords.map(normalizeServerScenario);
-  serverScenarioError = errors.join('\n');
+  serverScenarios = serverScenarioRecords.map(normalizePBScenario);
 
   renderScenarios();
-
-  return serverScenarios;
 }
-
-let serverScenarioRecords = [];
 
 function renderScenarios() {
   const localScenarios = Array.isArray(data.scenarios)
@@ -187,91 +136,48 @@ function renderScenarios() {
   if (!list) return;
 
   if (!allScenarios.length) {
-    list.innerHTML = serverScenarioError
-      ? `<div class="empty" style="grid-column:1/-1">
-          دریافت سناریوها از سرور ناموفق بود.
-          <br><small>${safe(serverScenarioError)}</small>
-          <br><button class="gold-btn" onclick="loadPocketBaseScenarios()">تلاش دوباره</button>
-        </div>`
-      : '<div class="empty" style="grid-column:1/-1">هنوز سناریویی ثبت نشده است.</div>';
+    list.innerHTML = `
+      <div class="empty" style="grid-column:1/-1">
+        سناریویی دریافت نشد.
+        <br>
+        <button class="gold-btn" onclick="loadPocketBaseScenarios()">
+          تلاش دوباره
+        </button>
+      </div>`;
     return;
   }
 
-  list.innerHTML = allScenarios.map(s => {
-    const id = String(s.id).replace(/'/g, "\\'");
-    return `
-      <button class="scenario-card"
-        onclick="openScenario('${id}')">
-        ${
-          s.image
-            ? `<img class="item-image" src="${safe(s.image)}" alt=""
-                 onerror="this.style.display='none'">`
-            : '<span class="big-ico">🎭</span>'
-        }
-        <strong>${safe(s.name)}</strong>
-        <small>${safe(s.players || 'تعداد بازیکن مشخص نشده')}</small>
-      </button>
-    `;
-  }).join('');
+  list.innerHTML = allScenarios.map(s => `
+    <button class="scenario-card"
+      onclick="openScenario('${String(s.id).replace(/'/g, "\\'")}')">
+      ${
+        s.image
+          ? `<img class="item-image" src="${safe(s.image)}" alt="">`
+          : '<span class="big-ico">🎭</span>'
+      }
+      <strong>${safe(s.name)}</strong>
+      <small>${safe(s.players || 'تعداد بازیکن مشخص نشده')}</small>
+    </button>
+  `).join('');
 }
 
-function getServerRules(scenarioId) {
+function getPBScenarioRules(id) {
   return serverRules.filter(rule => {
-    const relation = pbValue(rule, [
-      'scenario',
-      'scenarios',
-      'scenario_id'
-    ]);
-
-    const ids = Array.isArray(relation)
-      ? relation.map(pbRelationId)
-      : [pbRelationId(relation)];
-
-    return ids.includes(String(scenarioId));
-  }).sort((a, b) => {
-    return Number(pbValue(a, ['sort_order', 'order', 'position'], 0)) -
-           Number(pbValue(b, ['sort_order', 'order', 'position'], 0));
-  });
-}
-
-function formatServerRules(rules) {
-  if (!rules.length) return 'قوانینی برای این سناریو ثبت نشده است.';
-
-  return rules.map((rule, index) => {
-    const title = pbValue(rule, [
-      'section_title',
-      'title',
-      'name',
-      'heading'
-    ]);
-
-    const content = pbValue(rule, [
-      'content',
-      'description',
-      'discription',
-      'text',
-      'rule'
-    ]);
-
-    return `
-      <div class="card" style="margin:10px 0;padding:13px">
-        <h3>${safe(title || `قانون ${index + 1}`)}</h3>
-        <p>${safe(content)}</p>
-      </div>
-    `;
-  }).join('');
+    const ids = pbRelation(pbField(rule, [
+      'scenario', 'scenarios', 'scenario_id'
+    ]));
+    return ids.includes(String(id));
+  }).sort((a, b) =>
+    Number(pbField(a, ['sort_order', 'order', 'position'], 0)) -
+    Number(pbField(b, ['sort_order', 'order', 'position'], 0))
+  );
 }
 
 function openScenario(id) {
-  const serverScenario = serverScenarios.find(
-    scenario => String(scenario.id) === String(id)
-  );
+  const scenario =
+    serverScenarios.find(s => String(s.id) === String(id)) ||
+    (data.scenarios || []).find(s => String(s.id) === String(id));
 
-  const localScenario = (data.scenarios || []).find(
-    scenario => String(scenario.id) === String(id)
-  );
-
-  const scenario = serverScenario || localScenario;
   if (!scenario) return;
 
   currentScenario = scenario.id;
@@ -283,14 +189,26 @@ function openScenario(id) {
     scenario.image ? 'block' : 'none';
 
   $('scenarioDetailDesc').textContent =
-    scenario.desc || 'توضیحاتی برای این سناریو ثبت نشده است.';
+    scenario.desc || 'توضیحی ثبت نشده است.';
 
   $('scenarioPlayers').textContent =
     scenario.players || 'مشخص نشده';
 
-  if (serverScenario) {
-    const rules = getServerRules(serverScenario.serverId);
-    $('scenarioRules').innerHTML = formatServerRules(rules);
+  if (scenario.serverId) {
+    const rules = getPBScenarioRules(scenario.serverId);
+
+    $('scenarioRules').innerHTML = rules.length
+      ? rules.map((rule, index) => `
+          <div class="card" style="margin:10px 0;padding:13px">
+            <h3>${safe(pbField(rule, [
+              'section_title', 'title', 'name'
+            ], `قانون ${index + 1}`))}</h3>
+            <p>${safe(pbField(rule, [
+              'content', 'description', 'discription', 'text', 'rule'
+            ]))}</p>
+          </div>
+        `).join('')
+      : 'قوانینی برای این سناریو ثبت نشده است.';
   } else {
     $('scenarioRules').textContent =
       scenario.rules || 'قوانینی ثبت نشده است.';
@@ -303,25 +221,28 @@ function openScenario(id) {
         <div class="role-row">
           ${
             role.image
-              ? `<img src="${safe(role.image)}" alt=""
-                   onerror="this.style.display='none'">`
+              ? `<img src="${safe(role.image)}" alt="">`
               : ''
           }
           <div>
-            <b>${safe(role.name || 'نقش بدون نام')}</b>
-            <p>${safe(role.desc || 'توضیحی برای این نقش ثبت نشده است.')}</p>
+            <b>${safe(role.name || 'نقش')}</b>
+            <p>${safe(role.desc || 'توضیحی ثبت نشده است.')}</p>
           </div>
         </div>
       `).join('')
-    : '<p>هنوز نقشی برای این سناریو ثبت نشده است.</p>';
+    : '<p>هنوز نقشی ثبت نشده است.</p>';
 
   showPage('scenarioDetail');
 }
 
-/* بارگذاری اولیه اطلاعات سرور */
 const originalMafiaStarInit = init;
 
 init = async function() {
   await originalMafiaStarInit();
-  await loadPocketBaseScenarios();
+
+  try {
+    await loadPocketBaseScenarios();
+  } catch (error) {
+    console.error('PocketBase error:', error);
+  }
 };
