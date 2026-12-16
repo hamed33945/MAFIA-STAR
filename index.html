@@ -759,11 +759,16 @@ async function pbGet(path){
  return result;
 }
 
-function pocketBaseImage(collection,record){
- if(!record||!record.id||!record.image)return '';
- const filename=Array.isArray(record.image)?record.image[0]:record.image;
- if(!filename)return '';
- return `${PB_URL}/api/files/${encodeURIComponent(collection)}/${encodeURIComponent(record.id)}/${encodeURIComponent(filename)}`;
+function normalizeRole(role) {
+  return {
+    id: role.id,
+    name: role.name || role.Name || 'بدون نام',
+    description: role.description || '',
+    team: role.team || '',
+    ability: role.ability || '',
+    image: pocketBaseImage('roles', role),
+    active: role.active !== false
+  };
 }
 
 function normalizeRole(role){
