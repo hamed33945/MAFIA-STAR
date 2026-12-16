@@ -776,10 +776,13 @@ function pocketBaseImage(collection, record) {
 }
 
 function normalizeRole(role) {
+  if (!role) return null;
+
   return {
     id: role.id,
     name: role.name || role.Name || 'بدون نام',
     description: role.description || '',
+    desc: role.description || '',
     team: role.team || '',
     ability: role.ability || '',
     image: pocketBaseImage('roles', role),
@@ -787,25 +790,42 @@ function normalizeRole(role) {
   };
 }
 
-async function fetchScenarioRoles(scenario,expandedRoles){
- const relation=scenario.roles;
- const ids=Array.isArray(relation)?relation:
-  (typeof relation==='string'&&relation?[relation]:[]);
+async function fetchScenarioRoles(scenario, expandedRoles) {
+  const relation = scenario.roles;
 
- if(Array.isArray(expandedRoles)&&expandedRoles.length)return expandedRoles.map(normalizeRole).filter(Boolean);
- if(expandedRoles&&typeof expandedRoles==='object'&&!Array.isArray(expandedRoles))return [normalizeRole(expandedRoles)].filter(Boolean);
- if(!ids.length)return [];
+  let ids = [];
 
- const roles=await Promise.all(ids.map(async id=>{
-  try{
-   const record=await pbGet(`/api/collections/${PB_ROLES}/records/${encodeURIComponent(id)}`);
-   return normalizeRole(record);
-  }catch(error){
-   console.warn('Could not load role:',id,error);
-   return null;
+  if (Array.isArray(relation)) {
+    ids = relation.map(item =>
+      typeof item === 'object' ? item.id : item
+    ).filter(Boolean);
+  } else if (typeof relation === 'string' && relation) {
+    ids = [relation];
   }
- }));
- return roles.filter(Boolean);
+
+  let roles = [];
+
+  if (Array.isArray(expandedRoles) && expandedRoles.length) {
+    roles = expandedRoles;
+  } else if (expandedRoles && typeof expandedRoles === 'object') {
+    roles = [expandedRoles];
+  } else if (ids.length) {
+    roles = await Promise.all(ids.map(async id => {
+      try {
+        return await pbGet(
+          `/api/collections/${PB_ROLES}/records/${encodeURIComponent(id)}`
+        );
+      } catch (error) {
+        console.warn('Role load error:', id, error);
+        return null;
+      }
+    }));
+  }
+
+  return roles
+    .filter(Boolean)
+    .map(normalizeRole)
+    .filter(role => role && role.active);
 }
 
 async function loadRemoteScenarios(force=false){
