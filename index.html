@@ -1074,8 +1074,29 @@ function openScenario(id){
  $('scenarioRules').classList.remove('open');
 
  const roles=s.roles||[];
- const mafia=roles.filter(r=>teamType(r.team)==='mafia');
- const citizen=roles.filter(r=>teamType(r.team)==='citizen');
+ const mafiaOrder = [
+ 'رئیس مافیا',
+ 'ناتو',
+ 'گروگان گیر',
+ 'مافیا ساده'
+];
+
+const citizenOrder = [
+ 'تفنگدار',
+ 'تکاور',
+ 'نگهبان',
+ 'کاراگاه',
+ 'دکتر',
+ 'شهروند ساده'
+];
+
+const mafia=roles
+ .filter(r=>teamType(r.team)==='mafia')
+ .sort((a,b)=>mafiaOrder.indexOf(a.name)-mafiaOrder.indexOf(b.name));
+
+const citizen=roles
+ .filter(r=>teamType(r.team)==='citizen')
+ .sort((a,b)=>citizenOrder.indexOf(a.name)-citizenOrder.indexOf(b.name));
  const other=roles.filter(r=>teamType(r.team)==='other');
 
  $('mafiaScenarioRoles').innerHTML=mafia.map(makeRoleCard).join('')||'<div class="no-roles">نقشی برای تیم مافیا ثبت نشده است.</div>';
