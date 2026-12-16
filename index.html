@@ -26,7 +26,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .view{display:none;position:relative;min-height:100vh;padding:22px 18px 34px;isolation:isolate}
 .view.active{display:block;animation:pageIn .45s ease both}
 @keyframes pageIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
-.page-bg{position:absolute;inset:0;z-index:-2;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:.38}
 #home{min-height:100svh;padding:0;overflow:hidden;background-image:linear-gradient(90deg,#05060944,#0506091c 45%,#05060966),url('file_0000000042808210a6599858c47bc968.png');background-size:cover;background-position:center;background-repeat:no-repeat}
 #home:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#05060942 0%,transparent 42%,#05060938 100%);pointer-events:none}
 .gold-text{color:var(--gold3);text-shadow:0 2px 18px #d6a64b66}
@@ -38,23 +37,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .player-name-line{font-size:clamp(16px,2.5vw,24px);font-weight:900;color:#fff0c1;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .player-rank{font-size:12px;color:#e3c37e;font-weight:800;margin-right:5px}
 .player-group{display:none!important}
-.home-side{position:absolute;right:14px;top:clamp(210px,25vh,245px);transform:none;z-index:4;display:flex;flex-direction:column;align-items:stretch;gap:8px;width:clamp(105px,11vw,120px)}
-.side-btn,.round-btn,.shop-home,.start-home{border:1px solid #e8c77d99;color:#fff0c1;background:linear-gradient(145deg,#292116ee,#090a0ef2 70%);box-shadow:0 8px 22px #0008,inset 0 1px #fff2;backdrop-filter:blur(8px);transition:transform .2s,box-shadow .2s,border-color .2s}
+.home-side{position:absolute;right:14px;top:clamp(210px,25vh,245px);z-index:4;display:flex;flex-direction:column;align-items:stretch;gap:8px;width:clamp(105px,11vw,120px)}
+.side-btn,.round-btn,.shop-home,.start-home{border:1px solid #e8c77d99;color:#fff0c1;background:linear-gradient(145deg,#292116ee,#090a0ef2 70%);box-shadow:0 8px 22px #0008,inset 0 1px #fff2;backdrop-filter:blur(8px);transition:.2s}
 .side-btn{min-height:28px;border-radius:8px;padding:5px 6px;text-align:right;font-size:clamp(9px,1vw,10px);font-weight:800;display:flex;align-items:center;gap:5px}
 .side-btn .ico{font-size:12px;width:16px;text-align:center;color:var(--gold)}
-.side-btn:hover,.round-btn:hover,.shop-home:hover{transform:translateY(-3px);border-color:var(--gold3);box-shadow:0 12px 30px #000a,0 0 18px #d5a74c35,inset 0 1px #fff3}
 .side-rounds{display:flex;flex-direction:column;gap:8px;align-items:center;margin:0 0 7px}
 .round-btn{width:54px;height:54px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:900;font-size:10px;background:radial-gradient(circle at 35% 25%,#49371e,#17120c 62%,#07080c);box-shadow:0 0 0 3px #090a0d99,0 0 0 4px #d3ae6599,0 12px 30px #000a}
 .round-btn span{font-size:17px;color:var(--gold3)}
-.shop-home{position:absolute;right:16px;bottom:max(18px,env(safe-area-inset-bottom));z-index:4;width:54px;min-height:36px;border-radius:9px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.shop-home{position:absolute;right:16px;bottom:max(18px,env(safe-area-inset-bottom));z-index:4;width:54px;min-height:36px;border-radius:9px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .shop-home .shop-ico{font-size:15px;color:var(--gold3);line-height:1.2}
 .shop-home strong{font-size:9px;font-weight:900;line-height:1.3}
-.shop-home small{display:none}
-.start-home{position:absolute;left:50%;bottom:max(25px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;min-width:min(340px,52vw);min-height:72px;padding:13px 42px;border-radius:19px;font-size:clamp(20px,3.2vw,28px);font-weight:900;letter-spacing:.5px;color:#ffe8ad;background:linear-gradient(145deg,#382711 0%,#171109 48%,#503615 100%);border:1px solid #ffe4a0;box-shadow:0 9px 28px #000b,0 0 24px #d9ad5b55,inset 0 2px #fff4;animation:mafiaGoldGlow 2.5s ease-in-out infinite;overflow:hidden}
+.start-home{position:absolute;left:50%;bottom:max(25px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;min-width:min(340px,52vw);min-height:72px;padding:13px 42px;border-radius:19px;font-size:clamp(20px,3.2vw,28px);font-weight:900;color:#ffe8ad;background:linear-gradient(145deg,#382711,#171109 48%,#503615);border:1px solid #ffe4a0;box-shadow:0 9px 28px #000b,0 0 24px #d9ad5b55,inset 0 2px #fff4;animation:mafiaGoldGlow 2.5s ease-in-out infinite;overflow:hidden}
 .start-home:before{content:"";position:absolute;inset:6px;border:1px solid #e9c77b66;border-radius:13px;pointer-events:none}
 .start-home:after{content:"";position:absolute;top:0;left:-75%;width:45%;height:100%;background:linear-gradient(90deg,transparent,#fff5c455,transparent);transform:skewX(-20deg);animation:goldSweep 4s ease-in-out infinite}
-.start-home:hover{transform:translateX(-50%) translateY(-3px);border-color:var(--gold3);box-shadow:0 12px 34px #000a,0 0 28px #e5bd6877,inset 0 1px #fff5}
-.start-home:active{transform:translateX(-50%) scale(.97)}
 @keyframes mafiaGoldGlow{0%,100%{box-shadow:0 9px 28px #000b,0 0 15px #d9ad5b44,inset 0 2px #fff4}50%{box-shadow:0 9px 30px #000b,0 0 34px #f0c66c99,inset 0 2px #fff8}}
 @keyframes goldSweep{0%,55%{left:-75%}85%,100%{left:135%}}
 .view-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 auto 20px;max-width:1050px}
@@ -62,7 +57,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .btn,.gold-btn,.back-btn{border:1px solid var(--line);border-radius:13px;padding:11px 17px;font-weight:800;color:#fff0c1;background:linear-gradient(145deg,#332717,#111116);box-shadow:0 7px 18px #0006,inset 0 1px #fff2;transition:.2s}
 .gold-btn{color:#1b1308;background:linear-gradient(135deg,#f3d994,#b78339);border-color:#ffe8a6}
 .back-btn{background:linear-gradient(145deg,#25232a,#111116);color:#e8d4a9}
-.btn:hover,.gold-btn:hover,.back-btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
 .card{max-width:1050px;margin:13px auto;padding:18px;border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,#17171df2,#0b0c11f5);box-shadow:var(--shadow)}
 .card h3,.card h2{margin:0 0 12px;color:var(--gold);font-weight:900}
 .card p{line-height:2;color:#ded8cd}
@@ -71,10 +65,207 @@ input,textarea,select{width:100%;padding:12px 13px;border:1px solid #8e6d3b88;bo
 textarea{min-height:95px;resize:vertical}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px}
 .tile,.category-card,.scenario-card{border:1px solid #98743e99;border-radius:17px;background:linear-gradient(145deg,#262018,#0d0e13);color:#f5dfad;padding:14px;box-shadow:var(--shadow);text-align:center}
-.category-card,.scenario-card{cursor:pointer;min-height:155px}
+.category-card{cursor:pointer;min-height:155px}
 .category-card .big-ico{font-size:36px;color:var(--gold3);display:block;margin:5px}
-.category-card strong,.scenario-card strong{display:block;font-size:18px;font-weight:900}
-.scenario-card small{display:block;margin-top:8px;color:#d4c6a9}
+.category-card strong{display:block;font-size:18px;font-weight:900}
+
+/* طراحی جدید کارت‌های سناریو */
+.scenarios-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:14px;
+ max-width:900px;
+ margin:auto
+}
+.scenario-card{
+ position:relative;
+ display:block;
+ width:100%;
+ padding:0;
+ min-height:0;
+ overflow:hidden;
+ aspect-ratio:3/4;
+ border-radius:17px;
+ border:1px solid #d5ad61;
+ background:linear-gradient(145deg,#302516,#090a0e);
+ transition:transform .25s,box-shadow .25s;
+}
+.scenario-card:active{transform:scale(.97)}
+.scenario-card img{
+ display:block;
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ background:#08090d;
+}
+.scenario-card .scenario-placeholder{
+ position:absolute;
+ inset:0;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+ padding:12px;
+ background:radial-gradient(circle,#46351d,#111116 70%);
+}
+.scenario-placeholder .big-ico{font-size:42px}
+.scenario-placeholder strong{font-size:clamp(16px,3vw,23px);color:var(--gold3)}
+.scenario-card.has-image .scenario-placeholder{display:none}
+.scenario-card .scenario-caption{
+ position:absolute;
+ right:0;left:0;bottom:0;
+ padding:9px 5px;
+ color:#fff0bd;
+ font-weight:900;
+ font-size:14px;
+ background:linear-gradient(transparent,#000e);
+}
+.scenario-card.has-image .scenario-caption{display:none}
+
+/* صفحه جزئیات سناریو */
+.scenario-hero{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:12px;
+ text-align:center;
+}
+.scenario-hero-image{
+ width:min(100%,300px);
+ aspect-ratio:3/4;
+ object-fit:contain;
+ border:1px solid var(--gold);
+ border-radius:17px;
+ background:#08090d;
+}
+.scenario-description{
+ width:100%;
+ line-height:2.1;
+ color:#e4dac7;
+ text-align:right;
+ white-space:pre-wrap;
+}
+.rules-button{
+ width:100%;
+ margin:12px 0 18px;
+ padding:15px;
+ border:1px solid #e8c77d;
+ border-radius:13px;
+ background:linear-gradient(135deg,#59401d,#17110a);
+ color:#ffe7a7;
+ font-weight:900;
+ font-size:16px;
+ box-shadow:0 5px 20px #0008;
+}
+.rules-box{
+ display:none;
+ margin:0 0 20px;
+ padding:16px;
+ border:1px solid #c69b53;
+ border-radius:14px;
+ background:#08090deF;
+ color:#eee2c9;
+ line-height:2.2;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.rules-box.open{display:block;animation:pageIn .25s ease}
+.roles-section{margin-top:22px}
+.roles-section-title{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ margin:22px 0 13px;
+ padding:10px 13px;
+ border-right:4px solid var(--gold);
+ border-radius:8px;
+ background:linear-gradient(90deg,transparent,#34281799);
+ color:var(--gold3);
+ font-size:19px;
+ font-weight:900;
+}
+.roles-grid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:10px;
+}
+.role-flip{
+ perspective:1000px;
+ width:100%;
+ aspect-ratio:3/4;
+ min-width:0;
+ border:0;
+ padding:0;
+ background:transparent;
+ color:inherit;
+ text-align:center;
+}
+.role-flip-inner{
+ position:relative;
+ width:100%;
+ height:100%;
+ transform-style:preserve-3d;
+ transition:transform .65s cubic-bezier(.2,.7,.2,1);
+}
+.role-flip.flipped .role-flip-inner{transform:rotateY(180deg)}
+.role-face{
+ position:absolute;
+ inset:0;
+ overflow:hidden;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ border:1px solid #c69b53;
+ border-radius:13px;
+ background:linear-gradient(145deg,#342819,#090a0e);
+ backface-visibility:hidden;
+ -webkit-backface-visibility:hidden;
+ box-shadow:0 8px 22px #0009;
+}
+.role-front img{
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ background:#08090d;
+}
+.role-front.no-image{padding:7px}
+.role-front.no-image strong{font-size:clamp(11px,2.8vw,15px);color:var(--gold3);line-height:1.7}
+.role-front .role-icon{font-size:26px;margin-bottom:8px}
+.role-front.has-image .role-front-name{display:none}
+.role-front-name{
+ padding:5px;
+ font-size:clamp(10px,2.7vw,14px);
+ font-weight:900;
+ color:var(--gold3);
+}
+.role-back{
+ transform:rotateY(180deg);
+ padding:8px;
+ text-align:center;
+ background:radial-gradient(circle at top,#46351e,#111116 75%);
+ overflow:auto;
+}
+.role-back strong{
+ color:var(--gold3);
+ font-size:clamp(11px,2.8vw,15px);
+ margin-bottom:5px;
+}
+.role-back p{
+ margin:3px 0;
+ color:#e9dfcc;
+ font-size:clamp(9px,2.3vw,12px);
+ line-height:1.8;
+ overflow-wrap:anywhere;
+}
+.role-back .role-team{
+ color:#eacb87;
+ font-size:10px;
+ margin-top:5px;
+}
+.no-roles{padding:15px;text-align:center;color:#c9bda8;grid-column:1/-1}
+
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:12px}
 .gallery-item{border:1px solid #765a31;border-radius:14px;padding:9px;background:#111217;text-align:center}
 .gallery-item img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:9px}
@@ -121,6 +312,15 @@ textarea{min-height:95px;resize:vertical}
  .view{padding:16px 12px 28px}
  .profile-modal{padding:2vh 2vw}
  .profile-modal-box{width:96vw;height:94vh;padding:14px}
+ .scenarios-grid{gap:10px}
+ .scenario-card{border-radius:12px}
+ .roles-grid{gap:7px}
+ .role-face{border-radius:10px}
+ .role-back{padding:5px}
+}
+@media(max-width:350px){
+ .roles-grid{gap:5px}
+ .role-back p{font-size:8px}
 }
 @media(max-height:650px) and (max-width:800px){
  .home-profile{top:0}.avatar-ring{width:100px;height:100px}
@@ -224,17 +424,38 @@ textarea{min-height:95px;resize:vertical}
 
 <section class="view" id="scenarios">
  <div class="view-head"><h2>سناریوها</h2><button class="back-btn" onclick="showPage('home')">بازگشت</button></div>
- <div class="card"><div id="scenariosList" class="grid"><div class="empty">در حال دریافت سناریوها...</div></div></div>
+ <div class="card">
+  <div id="scenariosList" class="scenarios-grid"><div class="empty">در حال دریافت سناریوها...</div></div>
+ </div>
 </section>
 
 <section class="view" id="scenarioDetail">
- <div class="view-head"><h2 id="scenarioDetailTitle">جزئیات سناریو</h2><button class="back-btn" onclick="showPage('scenarios')">بازگشت</button></div>
+ <div class="view-head">
+  <h2 id="scenarioDetailTitle">جزئیات سناریو</h2>
+  <button class="back-btn" onclick="showPage('scenarios')">بازگشت</button>
+ </div>
  <div class="card">
-  <img id="scenarioDetailImage" class="item-image" alt="" style="display:none">
-  <p id="scenarioDetailDesc"></p>
-  <p>تعداد بازیکنان موردنیاز: <b id="scenarioPlayers">مشخص نشده</b></p>
-  <h3>نقش‌ها</h3><div id="scenarioRoles"></div>
-  <h3>قوانین سناریو</h3><div id="scenarioRules"></div>
+  <div class="scenario-hero">
+   <img id="scenarioDetailImage" class="scenario-hero-image" alt="" style="display:none">
+   <p id="scenarioDetailDesc" class="scenario-description"></p>
+   <p>تعداد بازیکنان موردنیاز: <b id="scenarioPlayers">مشخص نشده</b></p>
+  </div>
+
+  <button class="rules-button" id="scenarioRulesButton" onclick="toggleScenarioRules()">
+   📜 قوانین سناریو
+  </button>
+  <div class="rules-box" id="scenarioRules"></div>
+
+  <div class="roles-section">
+   <h3 class="roles-section-title">🔴 تیم مافیا</h3>
+   <div class="roles-grid" id="mafiaScenarioRoles"></div>
+
+   <h3 class="roles-section-title">🟢 تیم شهروند</h3>
+   <div class="roles-grid" id="citizenScenarioRoles"></div>
+
+   <h3 class="roles-section-title" id="otherTeamTitle">🟣 سایر نقش‌ها</h3>
+   <div class="roles-grid" id="otherScenarioRoles"></div>
+  </div>
  </div>
 </section>
 
@@ -341,7 +562,7 @@ textarea{min-height:95px;resize:vertical}
    <label>توضیحات گروه</label><textarea id="editGroupDesc"></textarea>
    <label>تعداد بازی گروه</label><input id="editGroupGames" type="number">
    <label>ساعت بازی گروه</label><input id="editGroupHours" type="number">
-   <label>اعضای گروه (هر خط: نام|رتبه|لیدر یا عضو)</label><textarea id="editMembers" placeholder="نام شما|لیدر|لیدر"></textarea>
+   <label>اعضای گروه (هر خط: نام|رتبه|لیدر یا عضو)</label><textarea id="editMembers"></textarea>
    <button class="gold-btn" onclick="saveGroupAdmin()">ذخیره اطلاعات گروه</button>
   </div>
 
@@ -371,19 +592,9 @@ textarea{min-height:95px;resize:vertical}
   </div>
 
   <div class="card">
-   <h3>مدیریت سناریوها</h3>
-   <label>نام سناریو</label><input id="scenarioName" placeholder="نام سناریو">
-   <label>توضیحات</label><textarea id="scenarioDesc"></textarea>
-   <label>قوانین</label><textarea id="scenarioRules"></textarea>
-   <label>تعداد بازیکنان</label><input id="scenarioPlayersInput" placeholder="مثلاً ۱۰ تا ۱۲ نفر">
-   <label>تصویر سناریو</label><input id="scenarioImageFile" type="file" accept="image/*">
-   <button class="gold-btn" onclick="addScenario()">ثبت سناریو</button>
-   <h3 style="margin-top:20px">افزودن نقش به سناریو</h3>
-   <select id="roleScenarioSelect"></select>
-   <input id="roleName" placeholder="نام نقش">
-   <textarea id="roleDesc" placeholder="توضیحات نقش"></textarea>
-   <input id="roleImageFile" type="file" accept="image/*">
-   <button class="gold-btn" onclick="addRole()">افزودن نقش</button>
+   <h3>مدیریت سناریوها و نقش‌ها</h3>
+   <p class="notice">تصاویر سناریوها و نقش‌ها از فیلد image در PocketBase خوانده می‌شوند. افزودن و ویرایش فایل‌های سرور باید با دسترسی معتبر مدیر انجام شود.</p>
+   <button class="gold-btn" onclick="loadRemoteScenarios(true)">دریافت دوباره سناریوها از سرور</button>
    <div id="adminScenarioList"></div>
   </div>
 
@@ -431,13 +642,8 @@ const PB_SCENARIOS='scenarios';
 const PB_ROLES='roles';
 
 const CATEGORIES=[
- ['avatars','آواتار','👤'],
- ['frames','قاب','◉'],
- ['stickers','استیکر','✦'],
- ['gifs','گیف','▣'],
- ['graves','قبر','♜'],
- ['hands','دست','✋'],
- ['diamonds','الماس','💎']
+ ['avatars','آواتار','👤'],['frames','قاب','◉'],['stickers','استیکر','✦'],
+ ['gifs','گیف','▣'],['graves','قبر','♜'],['hands','دست','✋'],['diamonds','الماس','💎']
 ];
 
 const defaults={
@@ -492,9 +698,7 @@ function load(){
     shopItems:{...defaults.shopItems,...(s.shopItems||{})}
    };
   }
- }catch(e){
-  console.warn('Saved data could not be loaded',e);
- }
+ }catch(e){console.warn('Saved data could not be loaded',e)}
 }
 
 function openDB(){
@@ -535,38 +739,23 @@ function refreshPage(id){
  if(id==='shop')renderShop();
  if(id==='myGroup')renderGroup();
  if(id==='history')renderHistory();
-
  if(id==='invite'&&$('referralCode'))$('referralCode').textContent=data.profile.referral;
  if(id==='sendDiamonds'&&$('sendDiamondCount'))$('sendDiamondCount').textContent=data.coins+' 💎';
  if(id==='league'&&$('leagueList'))$('leagueList').textContent=data.profile.league||'اطلاعات لیگ ثبت نشده است.';
 }
 
-/* دریافت اطلاعات سناریوها و نقش‌ها از PocketBase */
+/* دریافت اطلاعات از PocketBase */
 
 async function pbGet(path){
- const response=await fetch(PB_URL+path,{
-  method:'GET',
-  headers:{'Accept':'application/json'}
- });
-
+ const response=await fetch(PB_URL+path,{method:'GET',headers:{'Accept':'application/json'}});
  let result;
- try{
-  result=await response.json();
- }catch(e){
-  throw new Error('پاسخ سرور قابل خواندن نیست.');
- }
-
+ try{result=await response.json()}catch(e){throw new Error('پاسخ سرور قابل خواندن نیست.')}
  if(!response.ok){
   const message=result?.message||result?.data?.message||'';
-  if(response.status===403){
-   throw new Error('دسترسی خواندن اطلاعات در PocketBase مجاز نیست. قوانین list و view کالکشن را بررسی کن.');
-  }
-  if(response.status===404){
-   throw new Error('کالکشن یا رکورد موردنظر در PocketBase پیدا نشد.');
-  }
+  if(response.status===403)throw new Error('دسترسی خواندن اطلاعات در PocketBase مجاز نیست. قوانین list و view را بررسی کن.');
+  if(response.status===404)throw new Error('کالکشن یا رکورد موردنظر در PocketBase پیدا نشد.');
   throw new Error(message||`خطای سرور (${response.status})`);
  }
-
  return result;
 }
 
@@ -581,7 +770,7 @@ function normalizeRole(role){
  if(!role||typeof role!=='object')return null;
  return {
   id:role.id,
-  name:role.name||'نقش بدون نام',
+  name:role.name||role.title||'نقش بدون نام',
   desc:role.description||'',
   description:role.description||'',
   team:role.team||'',
@@ -595,14 +784,8 @@ async function fetchScenarioRoles(scenario,expandedRoles){
  const ids=Array.isArray(relation)?relation:
   (typeof relation==='string'&&relation?[relation]:[]);
 
- if(Array.isArray(expandedRoles)&&expandedRoles.length){
-  return expandedRoles.map(normalizeRole).filter(Boolean);
- }
-
- if(expandedRoles&&typeof expandedRoles==='object'&&!Array.isArray(expandedRoles)){
-  return [normalizeRole(expandedRoles)].filter(Boolean);
- }
-
+ if(Array.isArray(expandedRoles)&&expandedRoles.length)return expandedRoles.map(normalizeRole).filter(Boolean);
+ if(expandedRoles&&typeof expandedRoles==='object'&&!Array.isArray(expandedRoles))return [normalizeRole(expandedRoles)].filter(Boolean);
  if(!ids.length)return [];
 
  const roles=await Promise.all(ids.map(async id=>{
@@ -614,7 +797,6 @@ async function fetchScenarioRoles(scenario,expandedRoles){
    return null;
   }
  }));
-
  return roles.filter(Boolean);
 }
 
@@ -624,36 +806,27 @@ async function loadRemoteScenarios(force=false){
 
  scenariosLoading=true;
  scenarioLoadError='';
-
  const list=$('scenariosList');
  if(list)list.innerHTML='<div class="empty">در حال دریافت سناریوها از سرور...</div>';
 
  try{
   let result;
-
   try{
    result=await pbGet(`/api/collections/${PB_SCENARIOS}/records?expand=roles&perPage=200&sort=created`);
   }catch(expandError){
-   console.warn('Scenario request with expand failed; retrying without expand.',expandError);
+   console.warn('Retrying scenarios without expand',expandError);
    result=await pbGet(`/api/collections/${PB_SCENARIOS}/records?perPage=200&sort=created`);
   }
 
-  if(!result||!Array.isArray(result.items)){
-   throw new Error('ساختار پاسخ سناریوها معتبر نیست؛ انتظار می‌رفت فهرست items از PocketBase دریافت شود.');
-  }
+  if(!result||!Array.isArray(result.items))throw new Error('ساختار پاسخ سناریوها معتبر نیست.');
 
-  const records=result.items;
-
-  const normalized=await Promise.all(records.map(async record=>{
+  const normalized=await Promise.all(result.items.map(async record=>{
    if(!record||!record.id)return null;
-
-   const expanded=record.expand?.roles;
-   const roles=await fetchScenarioRoles(record,expanded);
-
+   const roles=await fetchScenarioRoles(record,record.expand?.roles);
    return {
     id:record.id,
-    name:record.title||'سناریوی بدون عنوان',
-    title:record.title||'',
+    name:record.title||record.name||'سناریوی بدون عنوان',
+    title:record.title||record.name||'',
     desc:record.description||'',
     description:record.description||'',
     rules:record.rules||'',
@@ -666,13 +839,11 @@ async function loadRemoteScenarios(force=false){
   data.scenarios=normalized.filter(Boolean);
   scenariosLoaded=true;
   scenarioLoadError='';
-
   renderScenarios();
-
+  if($('adminPanel').classList.contains('open'))renderAdminPanel();
  }catch(error){
   console.error('PocketBase scenarios error:',error);
-  scenarioLoadError=error.message||'خطای نامشخص در دریافت سناریوها';
-
+  scenarioLoadError=error.message||'خطای نامشخص';
   if(list){
    list.innerHTML=`
     <div class="empty" style="grid-column:1/-1">
@@ -681,12 +852,10 @@ async function loadRemoteScenarios(force=false){
      <button class="gold-btn" onclick="loadRemoteScenarios(true)">تلاش دوباره</button>
     </div>`;
   }
- }finally{
-  scenariosLoading=false;
- }
+ }finally{scenariosLoading=false}
 }
 
-/* نمایش پروفایل در صفحه اصلی */
+/* صفحه اصلی و پروفایل */
 
 function renderHome(){
  const p=data.profile||{};
@@ -706,9 +875,7 @@ function renderProfile(){
 function saveProfile(){
  const n=$('playerName').value.trim();
  if(n)data.profile.name=n;
- save();
- renderProfile();
- renderHome();
+ save();renderProfile();renderHome();
  alert('نام ذخیره شد.');
 }
 
@@ -727,25 +894,17 @@ function openProfileModal(person=null){
   ['جمع ساعت نظارت',p.moderationHours],['عملکرد لیگ ستارگان',p.league],
   ['تاریخ ورود به بازی',p.joined],['گروه فعلی',p.group||data.group.name]
  ];
-
  let kick=(p.kickReasons||[]).map(x=>`
   <div class="stat"><span>دلیل کیک شدن</span><b>${safe(x.group)} | ${safe(x.by)} | ${safe(x.reason)}</b></div>
  `).join('');
-
  $('modalStats').innerHTML=stats.map(([a,b])=>`
   <div class="stat"><span>${safe(a)}</span><b>${safe(b??0)}</b></div>
  `).join('')+`
-  <div class="stat" style="grid-column:1/-1">
-   <span>دلایل کیک شدن (گروه، شخص کیک‌کننده و توضیح)</span>
-   ${kick||'<b>موردی ثبت نشده است.</b>'}
-  </div>`;
-
+  <div class="stat" style="grid-column:1/-1"><span>دلایل کیک شدن</span>${kick||'<b>موردی ثبت نشده است.</b>'}</div>`;
  $('profileModal').classList.add('open');
 }
 
-function closeProfileModal(){
- $('profileModal').classList.remove('open');
-}
+function closeProfileModal(){$('profileModal').classList.remove('open')}
 
 function renderGroup(){
  const g=data.group;
@@ -754,15 +913,9 @@ function renderGroup(){
  $('groupGames').textContent=g.games||0;
  $('groupHours').textContent=g.hours||0;
  $('groupMembersCount').textContent=(g.members||[]).length||1;
-
  const members=[...(g.members||[])];
-
- if(!members.length){
-  members.push({name:data.profile.name||'بازیکن',rank:'لیدر',role:'لیدر',avatar:data.profile.avatar});
- }
-
+ if(!members.length)members.push({name:data.profile.name||'بازیکن',rank:'لیدر',role:'لیدر',avatar:data.profile.avatar});
  members.sort((a,b)=>(a.role==='لیدر'?-1:0)-(b.role==='لیدر'?-1:0));
-
  $('groupMembers').innerHTML=members.map((m,i)=>`
   <div class="member-row" onclick="openMemberProfile(${i})">
    ${m.avatar?`<img src="${safe(m.avatar)}">`:'<div class="avatar-ring" style="width:48px;height:48px"><div class="avatar-core">👤</div></div>'}
@@ -776,9 +929,10 @@ function openMemberProfile(i){
  if(!members.length)members.push({...data.profile,role:'لیدر'});
  members.sort((a,b)=>(a.role==='لیدر'?-1:0)-(b.role==='لیدر'?-1:0));
  const m=members[i];
- if(!m)return;
- openProfileModal({...defaults.profile,...m,group:data.group.name});
+ if(m)openProfileModal({...defaults.profile,...m,group:data.group.name});
 }
+
+/* فروشگاه */
 
 function renderShop(){
  $('shopDiamonds').textContent=data.coins;
@@ -791,8 +945,7 @@ function openShopCategory(id){
  activeCategory=id;
  const cat=CATEGORIES.find(x=>x[0]===id);
  $('shopCategoryTitle').textContent=cat?cat[1]:'فروشگاه';
- renderShopItems();
- showPage('shopCategory');
+ renderShopItems();showPage('shopCategory');
 }
 
 function renderShopItems(){
@@ -806,55 +959,84 @@ function selectShopItem(cat,i){
  const it=data.shopItems[cat]?.[i];
  if(!it)return;
  if(cat==='avatars'){
-  data.profile.avatar=it.src;
-  save();renderHome();
+  data.profile.avatar=it.src;save();renderHome();
   alert('تصویر پروفایل انتخاب شد.');
- }else{
-  alert('این آیتم انتخاب شد. فعال‌سازی قاب، استیکر و سایر آیتم‌ها به سیستم دارایی و سرور نیاز دارد.');
- }
+ }else alert('این آیتم انتخاب شد. فعال‌سازی آن به سیستم دارایی و سرور نیاز دارد.');
 }
 
-/* نمایش سناریوهای دریافت‌شده از PocketBase */
+/* کارت‌های تصویری سناریوها */
 
 function renderScenarios(){
  const list=$('scenariosList');
  if(!list)return;
-
  if(scenariosLoading){
   list.innerHTML='<div class="empty">در حال دریافت سناریوها از سرور...</div>';
   return;
  }
-
- if(!scenariosLoaded){
-  loadRemoteScenarios();
-  return;
- }
-
+ if(!scenariosLoaded){loadRemoteScenarios();return}
  if(!data.scenarios.length){
-  list.innerHTML='<div class="empty" style="grid-column:1/-1">هنوز سناریویی در کالکشن scenarios ثبت نشده است.</div>';
+  list.innerHTML='<div class="empty">هنوز سناریویی در کالکشن scenarios ثبت نشده است.</div>';
   return;
  }
 
- list.innerHTML=data.scenarios.map(s=>`
-  <button class="scenario-card" onclick="openScenario('${safe(s.id)}')">
-   ${s.image?`<img class="item-image" src="${safe(s.image)}" alt="">`:'<span class="big-ico">🎭</span>'}
-   <strong>${safe(s.name)}</strong>
-   <small>${safe(s.players||'تعداد بازیکن مشخص نشده')}</small>
-  </button>
- `).join('');
+ list.innerHTML=data.scenarios.map(s=>{
+  const hasImage=!!s.image;
+  return `
+   <button class="scenario-card ${hasImage?'has-image':''}" onclick="openScenario('${safe(s.id)}')">
+    ${hasImage?`<img src="${safe(s.image)}" alt="${safe(s.name)}" onerror="this.parentElement.classList.remove('has-image');this.remove()">`:''}
+    <span class="scenario-placeholder"><span class="big-ico">🎭</span><strong>${safe(s.name)}</strong></span>
+    <span class="scenario-caption">${safe(s.name)}</span>
+   </button>`;
+ }).join('');
+}
+
+function teamType(team){
+ const t=String(team||'').trim().toLowerCase();
+ if(t.includes('مافیا')||t.includes('mafia')||t.includes('maf'))return 'mafia';
+ if(t.includes('شهروند')||t.includes('citizen')||t.includes('town'))return 'citizen';
+ return 'other';
+}
+
+function makeRoleCard(role){
+ const name=role.name||'نقش بدون نام';
+ const image=role.image||'';
+ const description=role.desc||role.description||'توضیحی برای این نقش ثبت نشده است.';
+ const ability=role.ability||'';
+ const team=role.team||'مشخص نشده';
+
+ return `
+  <button type="button" class="role-flip" onclick="flipRoleCard(this)" aria-label="نمایش توضیحات ${safe(name)}">
+   <span class="role-flip-inner">
+    <span class="role-face role-front ${image?'has-image':'no-image'}">
+     ${image?`<img src="${safe(image)}" alt="${safe(name)}" onerror="this.remove();this.parentElement.classList.remove('has-image');this.parentElement.classList.add('no-image')">`:'<span class="role-icon">🎭</span>'}
+     <strong class="role-front-name">${safe(name)}</strong>
+    </span>
+    <span class="role-face role-back">
+     <strong>${safe(name)}</strong>
+     <p>${safe(description)}</p>
+     ${ability?`<p><b>توانایی:</b> ${safe(ability)}</p>`:''}
+     <span class="role-team">تیم: ${safe(team)}</span>
+    </span>
+   </span>
+  </button>`;
+}
+
+function flipRoleCard(card){
+ card.classList.toggle('flipped');
 }
 
 function openScenario(id){
  const s=data.scenarios.find(x=>String(x.id)===String(id));
  if(!s)return;
-
  currentScenario=id;
- $('scenarioDetailTitle').textContent=s.name||s.title||'جزئیات سناریو';
 
+ $('scenarioDetailTitle').textContent=s.name||s.title||'جزئیات سناریو';
  const scenarioImage=$('scenarioDetailImage');
+
  if(s.image){
   scenarioImage.src=s.image;
   scenarioImage.style.display='block';
+  scenarioImage.onerror=()=>{scenarioImage.style.display='none'};
  }else{
   scenarioImage.removeAttribute('src');
   scenarioImage.style.display='none';
@@ -862,22 +1044,31 @@ function openScenario(id){
 
  $('scenarioDetailDesc').textContent=s.desc||s.description||'';
  $('scenarioPlayers').textContent=s.players||'مشخص نشده';
- $('scenarioRules').textContent=s.rules||'قوانینی ثبت نشده است.';
 
- $('scenarioRoles').innerHTML=(s.roles||[]).map(r=>`
-  <div class="role-row">
-   ${r.image?`<img src="${safe(r.image)}" alt="${safe(r.name)}">`:''}
-   <div>
-    <b>${safe(r.name)}</b>
-    <p>${safe(r.desc||r.description||'')}</p>
-    ${r.team?`<small class="notice">تیم: ${safe(r.team)}</small>`:''}
-    ${r.ability?`<p class="notice">توانایی: ${safe(r.ability)}</p>`:''}
-   </div>
-  </div>
- `).join('')||'<p>هنوز نقشی برای این سناریو ثبت نشده است.</p>';
+ $('scenarioRulesButton').textContent='📜 قوانین سناریو '+(s.name||s.title||'');
+ $('scenarioRules').textContent=s.rules||'قوانینی برای این سناریو ثبت نشده است.';
+ $('scenarioRules').classList.remove('open');
+
+ const roles=s.roles||[];
+ const mafia=roles.filter(r=>teamType(r.team)==='mafia');
+ const citizen=roles.filter(r=>teamType(r.team)==='citizen');
+ const other=roles.filter(r=>teamType(r.team)==='other');
+
+ $('mafiaScenarioRoles').innerHTML=mafia.map(makeRoleCard).join('')||'<div class="no-roles">نقشی برای تیم مافیا ثبت نشده است.</div>';
+ $('citizenScenarioRoles').innerHTML=citizen.map(makeRoleCard).join('')||'<div class="no-roles">نقشی برای تیم شهروند ثبت نشده است.</div>';
+ $('otherScenarioRoles').innerHTML=other.map(makeRoleCard).join('')||'<div class="no-roles">نقش دیگری ثبت نشده است.</div>';
+
+ $('otherTeamTitle').style.display=other.length?'flex':'none';
+ $('otherScenarioRoles').style.display=other.length?'grid':'none';
 
  showPage('scenarioDetail');
 }
+
+function toggleScenarioRules(){
+ $('scenarioRules').classList.toggle('open');
+}
+
+/* اتاق‌ها */
 
 function renderRooms(){
  $('roomsList').innerHTML=data.rooms.length?data.rooms.map(r=>`
@@ -900,9 +1091,7 @@ function createRoom(){
  };
  data.rooms.push(room);
  if(save()){
-  $('roomName').value='';
-  renderRooms();
-  openRoom(room.id);
+  $('roomName').value='';renderRooms();openRoom(room.id);
  }
 }
 
@@ -938,25 +1127,21 @@ function sendMessage(id,type){
  const t=$(id).value.trim();
  if(!t)return alert('متن پیام را وارد کن.');
  data.messages.push({type,text:t,name:data.profile.name||'بازیکن',date:new Date().toLocaleString('fa-IR')});
- save();$(id).value='';
- alert('پیام ثبت شد.');
+ save();$(id).value='';alert('پیام ثبت شد.');
 }
+
+/* پنل مدیریت */
 
 function adminLogin(){
  const pass=prompt('رمز ورود مدیر را وارد کن:');
  if(pass!=='1111')return alert('رمز اشتباه است.');
- renderAdminPanel();
- $('adminPanel').classList.add('open');
+ renderAdminPanel();$('adminPanel').classList.add('open');
 }
 
-function closeAdmin(){
- $('adminPanel').classList.remove('open');
-}
+function closeAdmin(){$('adminPanel').classList.remove('open')}
 
 function renderAdminPanel(){
- const p=data.profile;
- const g=data.group;
-
+ const p=data.profile,g=data.group;
  const map={
   editRank:p.rank,editGroupName:g.name,editGroupDesc:g.description,
   editGroupGames:g.games,editGroupHours:g.hours,
@@ -968,18 +1153,18 @@ function renderAdminPanel(){
   sLeague:p.league,sJoined:p.joined,sCurrentGroup:p.group,
   sKickReasons:(p.kickReasons||[]).map(x=>`${x.group}|${x.by}|${x.reason}`).join('\n')
  };
-
  Object.entries(map).forEach(([id,v])=>{if($(id))$(id).value=v??''});
 
- $('roleScenarioSelect').innerHTML=data.scenarios.map(s=>`<option value="${safe(s.id)}">${safe(s.name)}</option>`).join('');
  $('uploadCategory').innerHTML=CATEGORIES.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
-
  $('adminScenarioList').innerHTML=data.scenarios.map(s=>`
-  <div class="card"><b>${safe(s.name)}</b></div>
- `).join('');
+  <div class="stat" style="margin:8px 0">
+   <b>${safe(s.name)}</b>
+   <p>تعداد نقش‌ها: ${(s.roles||[]).length}</p>
+   <small>${s.image?'تصویر سناریو ثبت شده':'تصویر سناریو ثبت نشده'}</small>
+  </div>
+ `).join('')||'<p class="notice">سناریویی از سرور دریافت نشده است.</p>';
 
  $('adminShopList').innerHTML=CATEGORIES.map(([id,n])=>`<p>${n}: ${(data.shopItems[id]||[]).length} تصویر</p>`).join('');
-
  $('adminMessages').innerHTML=data.messages.map(m=>`
   <div class="stat"><b>${safe(m.type)} · ${safe(m.name)}</b><p>${safe(m.text)}</p><small>${safe(m.date)}</small></div>
  `).join('')||'پیامی ثبت نشده است.';
@@ -990,7 +1175,6 @@ function saveGroupAdmin(){
   const [name,rank,role]=line.split('|');
   return{name:name||'بازیکن',rank:rank||'',role:role||'عضو'};
  });
-
  data.group={
   name:$('editGroupName').value.trim()||'بدون گروه',
   description:$('editGroupDesc').value,
@@ -998,7 +1182,6 @@ function saveGroupAdmin(){
   hours:+$('editGroupHours').value||0,
   members
  };
-
  data.profile.group=data.group.name;
  data.profile.rank=$('editRank').value||data.profile.rank;
  save();renderHome();renderAdminPanel();
@@ -1014,19 +1197,16 @@ function saveStatsAdmin(){
   hours:'sHours',moderations:'sModerations',moderationHours:'sModerationHours',
   league:'sLeague',joined:'sJoined',group:'sCurrentGroup'
  };
-
  Object.entries(keys).forEach(([k,id])=>{p[k]=$(id).value});
-
  ['dis','kick','games','wins','losses','citizenWins','mafiaWins','independentWins','thirdWins','hours','moderations','moderationHours'].forEach(k=>{p[k]=Number(p[k])||0});
-
  p.kickReasons=$('sKickReasons').value.split('\n').filter(Boolean).map(line=>{
   const [group,by,...reason]=line.split('|');
   return{group:group||'',by:by||'',reason:reason.join('|')||''};
  });
-
- save();renderHome();
- alert('آمار پروفایل ذخیره شد.');
+ save();renderHome();alert('آمار پروفایل ذخیره شد.');
 }
+
+/* تصاویر محلی فروشگاه، پس‌زمینه و پروفایل */
 
 function readImage(file){
  return new Promise((resolve,reject)=>{
@@ -1059,18 +1239,6 @@ async function blobToDataURL(blob){
  });
 }
 
-async function addScenario(){
- alert('برای جلوگیری از ایجاد سناریوی تکراری، سناریوها باید در کالکشن scenarios از طریق پنل امن PocketBase مدیریت شوند.');
-}
-
-async function addRole(){
- alert('برای جلوگیری از ایجاد نقش تکراری، نقش‌ها باید در کالکشن roles از طریق پنل امن PocketBase مدیریت شوند.');
-}
-
-function deleteScenario(id){
- alert('حذف سناریوی سرور از این نسخه غیرفعال است تا اطلاعات موجود در PocketBase ناخواسته حذف نشوند.');
-}
-
 async function uploadShopItem(){
  const cat=$('uploadCategory').value;
  const name=$('shopItemName').value.trim()||'آیتم جدید';
@@ -1079,11 +1247,8 @@ async function uploadShopItem(){
  try{
   const src=await blobToDataURL(await readImage(file));
   data.shopItems[cat].push({name,src});
-  save();
-  $('shopItemName').value='';
-  $('shopItemFile').value='';
-  renderAdminPanel();
-  alert('تصویر به فروشگاه اضافه شد.');
+  save();$('shopItemName').value='';$('shopItemFile').value='';
+  renderAdminPanel();alert('تصویر به فروشگاه اضافه شد.');
  }catch(e){alert(e)}
 }
 
@@ -1092,8 +1257,7 @@ async function uploadHomeBackground(){
  if(!f)return alert('تصویر زمینه را انتخاب کن.');
  try{
   data.homeBackground=await blobToDataURL(await readImage(f));
-  save();applyHomeBackground();
-  alert('تصویر زمینه ذخیره شد.');
+  save();applyHomeBackground();alert('تصویر زمینه ذخیره شد.');
  }catch(e){alert(e)}
 }
 
@@ -1108,8 +1272,7 @@ async function uploadProfileAvatar(){
  if(!f)return alert('تصویر را انتخاب کن.');
  try{
   data.profile.avatar=await blobToDataURL(await readImage(f));
-  save();renderHome();renderProfile();
-  alert('عکس پروفایل ثبت شد.');
+  save();renderHome();renderProfile();alert('عکس پروفایل ثبت شد.');
  }catch(e){alert(e)}
 }
 
@@ -1148,32 +1311,17 @@ function importData(){
  r.readAsText(f);
 }
 
-function renderAdminPanelSafe(){
- renderAdminPanel();
-}
-
 async function init(){
  load();
-
  try{await openDB()}catch(e){console.warn('IndexedDB unavailable',e)}
-
  applyHomeBackground();
- renderHome();
- renderProfile();
- renderRooms();
- renderShop();
- renderGroup();
- renderHistory();
-
+ renderHome();renderProfile();renderRooms();renderShop();renderGroup();renderHistory();
  if($('referralCode'))$('referralCode').textContent=data.profile.referral;
-
- /* سناریوها همیشه از PocketBase دریافت می‌شوند، نه localStorage */
  await loadRemoteScenarios();
-
  startMusicAttempt();
 }
 
-/* پخش خودکار موسیقی */
+/* موسیقی */
 
 let musicStarted=false;
 let musicPending=false;
@@ -1181,24 +1329,17 @@ let musicPending=false;
 function startMusicAttempt(){
  const m=$('bgMusic');
  if(!m||musicStarted||musicPending)return;
-
- musicPending=true;
- m.volume=.35;
+ musicPending=true;m.volume=.35;
  const p=m.play();
-
  if(p&&typeof p.then==='function'){
   p.then(()=>{
-   musicStarted=true;
-   musicPending=false;
+   musicStarted=true;musicPending=false;
    if($('musicStatus'))$('musicStatus').textContent='موسیقی در حال پخش است.';
   }).catch(()=>{
    musicPending=false;
    if($('musicStatus'))$('musicStatus').textContent='مرورگر پخش خودکار را مسدود کرده است؛ پس از لمس صفحه دوباره تلاش می‌شود.';
   });
- }else{
-  musicStarted=true;
-  musicPending=false;
- }
+ }else{musicStarted=true;musicPending=false}
 }
 
 document.addEventListener('pointerdown',()=>{
