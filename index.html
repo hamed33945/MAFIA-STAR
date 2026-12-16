@@ -1033,20 +1033,16 @@ function makeRoleCard(role){
  const team=role.team||'مشخص نشده';
 
  return `
-  <button type="button" class="role-flip" onclick="flipRoleCard(this)" aria-label="نمایش توضیحات ${safe(name)}">
-   <span class="role-flip-inner">
-    <span class="role-face role-front ${image?'has-image':'no-image'}">
-     ${image?`<img src="${safe(image)}" alt="${safe(name)}" onerror="this.remove();this.parentElement.classList.remove('has-image');this.parentElement.classList.add('no-image')">`:'<span class="role-icon">🎭</span>'}
-     <strong class="role-front-name">${safe(name)}</strong>
-    </span>
-    <span class="role-face role-back">
-     <strong>${safe(name)}</strong>
-     <p>${safe(description)}</p>
-     ${ability?`<p><b>توانایی:</b> ${safe(ability)}</p>`:''}
-     <span class="role-team">تیم: ${safe(team)}</span>
-    </span>
-   </span>
-  </button>`;
+  <div class="role-flip">
+   <div class="role-face role-front ${image?'has-image':'no-image'}">
+    ${image
+      ? `<img src="${safe(image)}" alt="${safe(name)}"
+           onerror="this.parentElement.insertAdjacentHTML('beforeend','<small style=&quot;color:red&quot;>خطای بارگذاری تصویر</small>')">`
+      : '<span class="role-icon">🎭</span>'}
+    <strong class="role-front-name">${safe(name)}</strong>
+    <small style="font-size:8px;direction:ltr;overflow-wrap:anywhere;color:#ffd">${safe(image)}</small>
+   </div>
+  </div>`;
 }
 
 function flipRoleCard(card){
