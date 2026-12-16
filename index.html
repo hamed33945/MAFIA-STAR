@@ -1039,8 +1039,10 @@ function makeRoleCard(role){
       ? `<img src="${safe(image)}" alt="${safe(name)}"
            onerror="this.parentElement.insertAdjacentHTML('beforeend','<small style=&quot;color:red&quot;>خطای بارگذاری تصویر</small>')">`
       : '<span class="role-icon">🎭</span>'}
-        <strong class="role-front-name">${safe(name)}</strong>
+    <strong class="role-front-name">${safe(name)}</strong>
+    <small style="font-size:8px;direction:ltr;overflow-wrap:anywhere;color:#ffd">${safe(image)}</small>
    </div>
+  </div>`;
 }
 
 function flipRoleCard(card){
