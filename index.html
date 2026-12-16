@@ -759,6 +759,22 @@ async function pbGet(path){
  return result;
 }
 
+function pocketBaseImage(collection, record) {
+  if (!record || !record.id) return '';
+
+  let filename = record.image;
+
+  if (Array.isArray(filename)) {
+    filename = filename[0];
+  }
+
+  if (!filename || typeof filename !== 'string') return '';
+
+  if (/^https?:\/\//i.test(filename)) return filename;
+
+  return `${PB_URL}/api/files/${collection}/${record.id}/${encodeURIComponent(filename)}`;
+}
+
 function normalizeRole(role) {
   return {
     id: role.id,
@@ -769,19 +785,6 @@ function normalizeRole(role) {
     image: pocketBaseImage('roles', role),
     active: role.active !== false
   };
-}
-
-function normalizeRole(role){
- if(!role||typeof role!=='object')return null;
- return {
-  id:role.id,
-  name:role.name||role.title||'نقش بدون نام',
-  desc:role.description||'',
-  description:role.description||'',
-  team:role.team||'',
-  ability:role.ability||'',
-  image:pocketBaseImage(PB_ROLES,role)
- };
 }
 
 async function fetchScenarioRoles(scenario,expandedRoles){
