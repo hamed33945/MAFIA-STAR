@@ -1108,7 +1108,7 @@ function flipRoleCard(card){
 }
 
 function openScenario(id){
- const const const s=getAllScenarios().find(x=>String(x.id)===String(id));
+ const s=data.scenarios.find(x=>String(x.id)===String(id));
  if(!s)return;
  currentScenario=id;
 
