@@ -1032,27 +1032,50 @@ function selectShopItem(cat,i){
 function renderScenarios(){
  const list=$('scenariosList');
  if(!list)return;
+
  if(scenariosLoading){
   list.innerHTML='<div class="empty">در حال دریافت سناریوها از سرور...</div>';
   return;
  }
- if(!scenariosLoaded){loadRemoteScenarios();return}
- if(!data.scenarios.length){
-  list.innerHTML='<div class="empty">هنوز سناریویی در کالکشن scenarios ثبت نشده است.</div>';
+
+ if(!scenariosLoaded){
+  loadRemoteScenarios();
   return;
  }
 
- list.innerHTML=data.scenarios.map(s=>{
+ const scenarios=getAllScenarios();
+
+ if(!scenarios.length){
+  list.innerHTML='<div class="empty">هنوز سناریویی ثبت نشده است.</div>';
+  return;
+ }
+
+ list.innerHTML=scenarios.map(s=>{
   const hasImage=!!s.image;
+
   return `
-   <button class="scenario-card ${hasImage?'has-image':''}" onclick="openScenario('${safe(s.id)}')">
-    ${hasImage?`<img src="${safe(s.image)}" alt="${safe(s.name)}" onerror="this.parentElement.classList.remove('has-image');this.remove()">`:''}
-    <span class="scenario-placeholder"><span class="big-ico">🎭</span><strong>${safe(s.name)}</strong></span>
-    <span class="scenario-caption">${safe(s.name)}</span>
-   </button>`;
+   <button class="scenario-card ${hasImage?'has-image':''}"
+    onclick="openScenario('${safe(s.id)}')">
+
+    ${hasImage?`
+     <img src="${safe(s.image)}"
+      alt="${safe(s.name)}"
+      onerror="this.parentElement.classList.remove('has-image');this.remove()">
+    `:''}
+
+    <span class="scenario-placeholder">
+     <span class="big-ico">🎭</span>
+     <strong>${safe(s.name)}</strong>
+    </span>
+
+    <span class="scenario-caption">
+     ${safe(s.name)}
+    </span>
+
+   </button>
+  `;
  }).join('');
 }
-
 function teamType(team){
  const t=String(team||'').trim().toLowerCase();
  if(t.includes('مافیا')||t.includes('mafia')||t.includes('maf'))return 'mafia';
