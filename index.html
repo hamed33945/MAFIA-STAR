@@ -640,6 +640,41 @@ const DB_STORE='images';
 const PB_URL='https://mafia-star-f6sg5f.db.enzonic.com';
 const PB_SCENARIOS='scenarios';
 const PB_ROLES='roles';
+ const TEMP_SCENARIOS = [
+ {id:'temp-1',name:'خبرنگار قاتل پیشرفته'},
+ {id:'temp-2',name:'تکاور پیشرفته'},
+ {id:'temp-3',name:'ارتش نازی'},
+ {id:'temp-4',name:'شهردار خاموش'},
+ {id:'temp-5',name:'شهردار'},
+ {id:'temp-6',name:'دوئل'},
+ {id:'temp-7',name:'فراماسون'},
+ {id:'temp-8',name:'ژنرال'},
+ {id:'temp-9',name:'افسونگر'},
+ {id:'temp-10',name:'کلاسیک پیشرفته'},
+ {id:'temp-11',name:'بازپرس'},
+ {id:'temp-12',name:'مذاکره'},
+ {id:'temp-13',name:'الکلاسیکو'},
+ {id:'temp-14',name:'گنگستر'}
+].map(s=>({
+ ...s,
+ image:'',
+ description:'',
+ rules:'',
+ roles:[]
+}));
+
+function getAllScenarios(){
+ const saved=data.scenarios||[];
+ const names=new Set(
+  saved.map(s=>String(s.name||'').trim())
+ );
+ return [
+  ...saved,
+  ...TEMP_SCENARIOS.filter(
+   s=>!names.has(s.name)
+  )
+ ];
+}
 
 const CATEGORIES=[
  ['avatars','آواتار','👤'],['frames','قاب','◉'],['stickers','استیکر','✦'],
