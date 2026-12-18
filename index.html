@@ -327,7 +327,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  text-align:center;
  color:var(--gold3)
 }
-
+/* اصلاح فاصله پروفایل تا دکمه‌های سمت راست */
+#home .home-right{
+ top:calc(clamp(185px,29.25vw,279px) + 50px + env(safe-area-inset-top)) !important;
+ gap:17px !important;
+}
+ 
 /* دکمه رنک */
 
 .rank-home{
