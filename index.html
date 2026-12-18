@@ -85,7 +85,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  text-shadow:0 2px 18px #d6a64b66
 }
 
-/* پروفایل بالای صفحه */
+/* پروفایل بالای سمت راست */
 
 .home-profile{
  position:absolute;
@@ -99,16 +99,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  gap:0;
  cursor:pointer;
  filter:drop-shadow(0 8px 18px #0009);
- max-width:min(85vw,560px)
+ max-width:min(96vw,700px)
 }
 .avatar-ring{
- width:clamp(123px,19.5vw,186px);
- height:clamp(123px,19.5vw,186px);
+ width:clamp(185px,29.25vw,279px);
+ height:clamp(185px,29.25vw,279px);
  border-radius:50%;
- padding:5px;
+ padding:6px;
  flex:none;
  background:linear-gradient(135deg,#fff1b7,#b17a2e 42%,#fff0bd 68%,#70451b);
- box-shadow:0 0 0 2px #271b0c,0 0 25px #e6bd6855
+ box-shadow:0 0 0 2px #271b0c,0 0 30px #e6bd6877
 }
 .avatar-core{
  width:100%;
@@ -155,35 +155,37 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 .player-group{display:none!important}
 
-/* ستون سمت چپ */
+/* ستون سمت چپ: بالاترین نقطه صفحه */
 
 .home-left{
  position:absolute;
  left:16px;
- top:clamp(190px,24vh,240px);
+ top:max(0px,env(safe-area-inset-top));
  z-index:5;
- width:clamp(170px,23vw,220px);
+ width:70%;
+ max-width:154px;
+ min-width:110px;
  display:flex;
  flex-direction:column;
  align-items:stretch;
- gap:12px
+ gap:9px
 }
 
-/* فروشگاه بزرگ و افقی */
+/* فروشگاه افقی با نسبت 4 به 3 */
 
 .shop-home{
  position:relative;
  width:100%;
- min-height:100px;
- aspect-ratio:auto;
+ min-height:0;
+ aspect-ratio:4/3;
  border:2px solid #e8c77d;
- border-radius:17px;
- padding:12px 17px;
+ border-radius:15px;
+ padding:8px;
  display:flex;
  flex-direction:row;
  align-items:center;
  justify-content:center;
- gap:13px;
+ gap:8px;
  color:#fff0c1;
  background:linear-gradient(145deg,#49351b,#0b0c10);
  box-shadow:0 10px 28px #000a,inset 0 1px #fff3;
@@ -191,22 +193,24 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  transition:transform .2s,filter .2s,box-shadow .2s
 }
 .shop-home .shop-ico{
- font-size:39px;
+ font-size:27px;
  color:var(--gold3);
  line-height:1
 }
 .shop-home strong{
- font-size:19px;
+ font-size:14px;
  font-weight:900;
  white-space:nowrap
 }
 
-/* دکمه‌های دایره‌ای سناریو و گروه */
+/* دکمه‌های سناریو و گروه: 30 درصد کوچک‌تر */
 
 .home-left .round-btn{
- width:100%;
+ width:70%;
  height:auto;
  aspect-ratio:1/1;
+ align-self:flex-start;
+ margin-left:0;
  border-radius:50%;
  display:flex;
  flex-direction:column;
@@ -214,7 +218,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  justify-content:center;
  gap:5px;
  font-weight:900;
- font-size:17px;
+ font-size:12px;
  color:#fff0c1;
  border:2px solid #e8c77d;
  background:radial-gradient(circle at 35% 25%,#49371e,#17120c 62%,#07080c);
@@ -223,26 +227,27 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  transition:transform .2s,filter .2s
 }
 .home-left .round-btn span{
- font-size:35px;
+ font-size:24px;
  color:var(--gold3)
 }
 
 /* دکمه‌های قوانین و اخبار */
 
 .home-small-buttons{
+ width:70%;
  display:grid;
  grid-template-columns:1fr 1fr;
  gap:0;
  overflow:hidden;
  border:1px solid var(--gold);
- border-radius:12px;
+ border-radius:10px;
  box-shadow:0 8px 22px #0008
 }
 .home-small-buttons button{
  min-width:0;
  aspect-ratio:1/1;
  border-radius:0;
- font-size:14px;
+ font-size:10px;
  font-weight:900;
  color:#ffe8ad;
  border:0;
@@ -257,24 +262,26 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .home-right{
  position:absolute;
  right:14px;
- top:clamp(210px,25vh,245px);
+ top:calc(clamp(210px,25vh,245px) * 1.2);
  z-index:4;
  display:flex;
  flex-direction:column;
  align-items:stretch;
  gap:12px;
- width:clamp(210px,26vw,270px)
+ width:60%;
+ max-width:162px;
+ min-width:126px
 }
 .side-btn{
  min-height:40px;
  border-radius:10px;
  padding:8px 12px;
  text-align:right;
- font-size:14px;
+ font-size:12px;
  font-weight:900;
  display:flex;
  align-items:center;
- gap:10px;
+ gap:8px;
  border:1px solid #e8c77d99;
  color:#fff0c1;
  background:linear-gradient(145deg,#292116ee,#090a0ef2 70%);
@@ -283,20 +290,22 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  transition:transform .2s,filter .2s,box-shadow .2s
 }
 .home-action{
- min-height:51px;
+ min-height:45px;
  width:100%;
- padding:10px 14px;
- border-radius:12px;
- font-size:15px;
+ padding:7px 9px;
+ border-radius:11px;
+ font-size:12px;
  font-weight:900;
  display:flex;
  align-items:center;
  justify-content:flex-start;
- gap:12px
+ gap:7px;
+ white-space:nowrap
 }
 .home-action .ico{
- font-size:22px;
- width:25px;
+ font-size:19px;
+ width:22px;
+ flex:none;
  text-align:center;
  color:var(--gold3)
 }
@@ -320,7 +329,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  transition:transform .2s,filter .2s
 }
 
-/* دکمه شروع بازی */
+/* دکمه شروع بازی: بزرگ‌تر و قرمز پررنگ */
 
 .start-home{
  position:absolute;
@@ -328,52 +337,61 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  bottom:max(25px,env(safe-area-inset-bottom));
  transform:translateX(-50%);
  z-index:4;
- min-width:min(238px,42vw);
- width:42vw;
- max-width:320px;
- min-height:72px;
- padding:12px 20px;
- border-radius:18px;
+ min-width:min(240px,60vw);
+ width:63vw;
+ max-width:480px;
+ min-height:82px;
+ padding:12px 15px;
+ border-radius:22px;
  color:#fff;
- background:linear-gradient(145deg,#a51d20,#4b080c 55%,#a51d20);
- border:2px solid #f1d28c;
- font-size:clamp(22px,4vw,30px);
+ background:linear-gradient(145deg,#ff101b 0%,#bd000b 35%,#790008 68%,#e0000c 100%);
+ border:3px solid #f4d58c;
+ font-size:clamp(25px,7vw,40px);
+ line-height:1.3;
  font-weight:900;
- text-shadow:0 2px 5px #000;
- box-shadow:0 9px 28px #000b,0 0 24px #d9ad5b55,inset 0 2px #fff4;
+ text-shadow:0 3px 8px #000;
+ box-shadow:
+ 0 9px 28px #000d,
+ 0 0 20px #ff171766,
+ 0 0 35px #d9ad5b77,
+ inset 0 2px 5px #fff8,
+ inset 0 -5px 12px #420005;
  animation:startHeart 1.8s ease-in-out infinite,mafiaGoldGlow 2.5s ease-in-out infinite;
  overflow:hidden
 }
 .start-home:before{
  content:"";
  position:absolute;
- inset:6px;
- border:1px solid #ffe8ad;
- border-radius:13px;
+ inset:5px;
+ border:2px solid #ffe8ad;
+ border-radius:16px;
+ box-shadow:inset 0 0 9px #f4d58c55,0 0 8px #f4d58c66;
  pointer-events:none
 }
 .start-home:after{
  content:"";
  position:absolute;
- top:0;
- left:-75%;
- width:45%;
- height:100%;
- background:linear-gradient(90deg,transparent,#fff5c455,transparent);
- transform:skewX(-20deg);
- animation:goldSweep 4s ease-in-out infinite
+ inset:-3px;
+ border:1px solid #fff0bd;
+ border-radius:24px;
+ pointer-events:none;
+ opacity:.7
+}
+.start-home{
+ text-align:center;
+ letter-spacing:0;
 }
 @keyframes startHeart{
  0%,100%{scale:1}
- 50%{scale:1.055}
+ 50%{scale:1.045}
 }
 @keyframes mafiaGoldGlow{
- 0%,100%{box-shadow:0 9px 28px #000b,0 0 15px #d9ad5b44,inset 0 2px #fff4}
- 50%{box-shadow:0 9px 30px #000b,0 0 34px #f0c66c99,inset 0 2px #fff8}
-}
-@keyframes goldSweep{
- 0%,55%{left:-75%}
- 85%,100%{left:135%}
+ 0%,100%{
+  box-shadow:0 9px 28px #000b,0 0 15px #d9ad5b66,inset 0 2px #fff4
+ }
+ 50%{
+  box-shadow:0 9px 30px #000b,0 0 38px #f0c66cbb,inset 0 2px #fff8
+ }
 }
 
 /* تصاویر اختصاصی دکمه‌ها */
@@ -857,7 +875,7 @@ textarea{min-height:95px;resize:vertical}
  margin-top:10px
 }
 
-/* موبایل */
+/* تنظیمات موبایل */
 
 @media(max-width:600px){
 
@@ -866,59 +884,93 @@ textarea{min-height:95px;resize:vertical}
   top:0;
   max-width:96vw
  }
- .avatar-ring{width:114px;height:114px}
- .profile-labels{
-  padding:7px 12px 7px 9px;
-  min-width:110px;
-  max-width:calc(96vw - 120px)
+
+ .avatar-ring{
+  width:171px;
+  height:171px;
+  padding:5px
  }
- .player-name-line{font-size:15px}
+
+ .profile-labels{
+  padding:7px 10px 7px 7px;
+  min-width:90px;
+  max-width:calc(96vw - 175px);
+  margin-right:5px
+ }
+
+ .player-name-line{font-size:13px}
+ .player-rank{font-size:10px}
+
+ /* ستون چپ: شروع از بالاترین نقطه */
 
  .home-left{
   left:8px;
-  top:145px;
-  width:clamp(145px,39vw,175px);
-  gap:9px
+  top:0;
+  width:27.3vw;
+  min-width:105px;
+  max-width:123px;
+  gap:8px
  }
 
  .shop-home{
-  min-height:83px;
-  padding:8px;
-  gap:9px;
-  border-radius:13px
+  width:100%;
+  aspect-ratio:4/3;
+  min-height:0;
+  padding:6px;
+  gap:5px;
+  border-radius:12px
  }
- .shop-home .shop-ico{font-size:31px}
- .shop-home strong{font-size:15px}
 
- .home-left .round-btn{font-size:14px}
- .home-left .round-btn span{font-size:27px}
+ .shop-home .shop-ico{font-size:24px}
+ .shop-home strong{font-size:12px}
 
- .home-small-buttons button{font-size:12px}
+ .home-left .round-btn{
+  width:70%;
+  font-size:11px;
+  gap:4px
+ }
+
+ .home-left .round-btn span{font-size:22px}
+
+ .home-small-buttons{
+  width:70%;
+  border-radius:8px
+ }
+
+ .home-small-buttons button{font-size:9px}
+
+ /* ستون راست: 20 درصد پایین‌تر و 40 درصد باریک‌تر */
 
  .home-right{
   right:8px;
-  top:145px;
-  width:clamp(165px,46vw,190px);
+  top:174px;
+  width:27.6vw;
+  min-width:108px;
+  max-width:118px;
   gap:8px
  }
 
  .side-btn{
-  min-height:36px;
-  padding:6px 9px;
-  font-size:12px;
-  gap:7px
+  min-height:34px;
+  padding:5px 6px;
+  font-size:10px;
+  gap:5px;
+  border-radius:9px
  }
 
  .home-action{
-  min-height:42px;
-  padding:7px 9px;
-  font-size:12px;
-  gap:8px
+  min-height:39px;
+  padding:6px;
+  font-size:10px;
+  gap:5px
  }
+
  .home-action .ico{
-  font-size:18px;
-  width:20px
+  font-size:16px;
+  width:18px
  }
+
+ /* رنک */
 
  .rank-home{
   right:8px;
@@ -927,13 +979,21 @@ textarea{min-height:95px;resize:vertical}
   font-size:11px
  }
 
+ /* شروع بازی */
+
  .start-home{
-  width:42vw;
-  min-width:160px;
-  min-height:60px;
+  width:63vw;
+  min-width:220px;
+  max-width:480px;
+  min-height:76px;
   bottom:15px;
-  font-size:20px
+  font-size:clamp(25px,7vw,37px);
+  border-radius:20px;
+  border-width:3px
  }
+
+ .start-home:before{inset:5px;border-radius:14px}
+ .start-home:after{border-radius:22px}
 
  .view{padding:16px 12px 28px}
  .profile-modal{padding:2vh 2vw}
@@ -945,38 +1005,92 @@ textarea{min-height:95px;resize:vertical}
  .role-back{padding:5px}
 }
 
+/* موبایل‌های کوچک */
+
 @media(max-width:380px){
 
+ .avatar-ring{
+  width:145px;
+  height:145px
+ }
+
+ .profile-labels{
+  min-width:82px;
+  max-width:calc(96vw - 150px)
+ }
+
  .home-left{
-  width:clamp(125px,38vw,145px)
+  width:27.3vw;
+  min-width:98px;
+  max-width:108px;
+  gap:7px
  }
+
+ .shop-home .shop-ico{font-size:21px}
+ .shop-home strong{font-size:11px}
+
+ .home-left .round-btn{font-size:10px}
+ .home-left .round-btn span{font-size:19px}
+
  .home-right{
-  width:clamp(145px,44vw,165px)
+  width:27.6vw;
+  min-width:103px;
+  top:165px
  }
- .shop-home .shop-ico{font-size:26px}
- .shop-home strong{font-size:13px}
- .home-left .round-btn{font-size:12px}
- .home-left .round-btn span{font-size:23px}
- .home-action{font-size:11px}
- .home-small-buttons button{font-size:10px}
+
+ .home-action{font-size:9px}
+ .home-action .ico{font-size:15px}
+
+ .home-small-buttons button{font-size:8px}
  .rank-home{width:58px}
+
+ .start-home{
+  width:63vw;
+  min-width:210px;
+  min-height:68px;
+  font-size:25px
+ }
 }
 
+/* نمایشگرهای کوتاه */
+
 @media(max-height:650px) and (max-width:800px){
+
  .home-profile{top:0}
- .avatar-ring{width:100px;height:100px}
- .home-left,.home-right{
-  top:120px;
+
+ .avatar-ring{
+  width:125px;
+  height:125px
+ }
+
+ .home-left{
+  top:0;
   gap:5px
  }
- .home-left .round-btn{font-size:10px}
- .home-left .round-btn span{font-size:18px}
- .shop-home{min-height:55px}
- .shop-home .shop-ico{font-size:23px}
- .shop-home strong{font-size:12px}
- .home-action{min-height:32px}
+
+ .home-left .round-btn{font-size:9px}
+ .home-left .round-btn span{font-size:17px}
+
+ .shop-home{min-height:0}
+ .shop-home .shop-ico{font-size:19px}
+ .shop-home strong{font-size:10px}
+
+ .home-right{
+  top:145px;
+  gap:5px
+ }
+
+ .home-action{
+  min-height:30px;
+  padding:4px
+ }
+
  .rank-home{bottom:72px}
- .start-home{min-height:48px;bottom:8px}
+
+ .start-home{
+  min-height:55px;
+  bottom:8px
+ }
 }
 
 @media(prefers-reduced-motion:reduce){
