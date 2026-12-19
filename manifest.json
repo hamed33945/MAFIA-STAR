@@ -4,8 +4,16 @@
   "description": "MAFIA STAR Game",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "portrait",
   "background_color": "#09090b",
-  "theme_color": "#09090b"
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "./mafia-star-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
