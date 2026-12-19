@@ -1227,12 +1227,17 @@ textarea{min-height:95px;resize:vertical}
  /* شعله‌های آتش دکمه شروع بازی */
 
 .start-home{
- position:relative !important;
+ position:absolute !important;
+ left:50% !important;
+ bottom:18px !important;
+ transform:translateX(-50%) !important;
  overflow:visible !important;
- isolation:isolate;
+ isolation:unset !important;
+ z-index:10 !important;
  background:transparent !important;
  border:0 !important;
  box-shadow:none !important;
+ padding:0 !important;
 }
 
 .start-home img{
