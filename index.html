@@ -150,21 +150,20 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  object-fit:contain;
  border-radius:50%
 }
+/* طراحی نام و رتبه در کنار پروفایل */
+
 .profile-labels{
  width:calc(clamp(185px,29.25vw,279px) * .70);
  min-width:0;
  max-width:none;
- height:calc(clamp(185px,29.25vw,279px) * .70);
- box-sizing:border-box;
- padding:12px 8px;
+ height:70%;
  margin:0;
- margin-right:calc(clamp(185px,29.25vw,279px) * -0.143);
+ padding:0;
+ border:0;
+ border-radius:0;
+ background:transparent;
+ box-shadow:none;
  position:relative;
- z-index:1;
- border:1px solid var(--line);
- border-radius:12px;
- background:linear-gradient(100deg,#090a0edb,#211a10f2);
- box-shadow:var(--shadow);
  display:flex;
  flex-direction:column;
  align-items:center;
@@ -173,9 +172,39 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  flex:none;
 }
 
+.profile-labels::before,
+.profile-labels::after{
+ content:"";
+ position:absolute;
+ right:0;
+ width:100%;
+ height:2px;
+ background:linear-gradient(to left,
+  #f4d58c 0%,
+  #e7c77b 35%,
+  #e7c77b55 75%,
+  transparent 100%);
+ box-shadow:0 0 9px #e7c77b66;
+}
+
+.profile-labels::before{
+ top:15%;
+}
+
+.profile-labels::after{
+ bottom:15%;
+}
+
+.profile-labels{
+ background:linear-gradient(to left,
+  #e7c77b22,
+  #e7c77b0c 55%,
+  transparent);
+}
+
 .player-name-line{
  width:100%;
- font-size:clamp(19px,3vw,27px);
+ font-size:clamp(20px,3.2vw,28px);
  font-weight:900;
  color:#fff0c1;
  line-height:1.6;
@@ -188,7 +217,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .player-rank{
  display:block;
  width:100%;
- font-size:clamp(15px,2.2vw,20px);
+ font-size:clamp(16px,2.4vw,21px);
  color:#e3c37e;
  font-weight:900;
  margin:12px 0 0;
