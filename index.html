@@ -128,6 +128,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  border-radius:50%;
  padding:6px;
  flex:none;
+ position:relative;
+ z-index:2;
  background:linear-gradient(135deg,#fff1b7,#b17a2e 42%,#fff0bd 68%,#70451b);
  box-shadow:0 0 0 2px #271b0c,0 0 30px #e6bd6877
 }
@@ -156,6 +158,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  box-sizing:border-box;
  padding:12px 8px;
  margin:0;
+ margin-right:calc(clamp(185px,29.25vw,279px) * -0.143);
+ position:relative;
+ z-index:1;
  border:1px solid var(--line);
  border-radius:12px;
  background:linear-gradient(100deg,#090a0edb,#211a10f2);
