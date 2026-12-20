@@ -1376,7 +1376,199 @@ textarea{min-height:95px;resize:vertical}
  transform:translateX(-50%) scale(.96) !important;
 }
  .start-home{
+}
+ /* صفحه بزرگسالان و اتاق‌ها */
 
+#adults .adults-banner{
+ width:33%;
+ min-width:110px;
+ height:105px;
+ margin:12px auto 20px;
+ border:1px solid var(--gold);
+ border-radius:12px;
+ background:linear-gradient(145deg,#24201a,#080808);
+ box-shadow:0 0 18px #d5ad4a22;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+}
+
+.adults-banner label{
+ display:flex;
+ flex-direction:column;
+ gap:8px;
+ color:#f3d58c;
+ cursor:pointer;
+}
+
+.adults-banner small{
+ color:#aaa;
+}
+
+.room-tools{
+ display:grid;
+ grid-template-columns:1fr 48px;
+ gap:9px;
+ margin:12px 0;
+}
+
+.room-tool-btn,
+.room-search-btn{
+ border:1px solid var(--gold);
+ border-radius:10px;
+ background:linear-gradient(135deg,#332815,#111);
+ color:#f5d78d;
+ padding:12px;
+ font-family:inherit;
+ font-weight:bold;
+}
+
+.room-tool-btn span{
+ font-size:23px;
+ vertical-align:middle;
+ margin-left:7px;
+}
+
+.room-search-btn{
+ font-size:21px;
+}
+
+#roomSearch{
+ grid-column:1/-1;
+ display:none;
+}
+
+#roomSearch.open{
+ display:block;
+}
+
+.room-tabs{
+ display:flex;
+ gap:8px;
+ margin:15px 0;
+}
+
+.room-tabs button{
+ flex:1;
+ padding:11px 5px;
+ border:1px solid #80652d;
+ border-radius:9px;
+ background:#111;
+ color:#c8b98e;
+ font-family:inherit;
+}
+
+.room-tabs button.active{
+ background:linear-gradient(135deg,#806126,#30230e);
+ color:white;
+ border-color:#f1ce7b;
+}
+
+.rooms-status{
+ text-align:center;
+ color:#c9b47e;
+ font-size:12px;
+ margin:10px;
+}
+
+.rooms-list{
+ display:flex;
+ flex-direction:column;
+ gap:9px;
+ max-height:650px;
+ overflow-y:auto;
+ padding:3px;
+}
+
+.room-card{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ padding:12px;
+ border:1px solid #78602f;
+ border-radius:12px;
+ background:linear-gradient(110deg,#171717,#080808);
+ box-shadow:0 5px 15px #0008;
+}
+
+.room-card-info{
+ min-width:0;
+ flex:1;
+}
+
+.room-card-info h3{
+ color:#f2d58c;
+ font-size:14px;
+ margin:0 0 7px;
+}
+
+.room-card-info p{
+ color:#aaa;
+ font-size:11px;
+ margin:3px 0;
+}
+
+.room-card button{
+ background:linear-gradient(135deg,#a17a2e,#594016);
+ color:white;
+ border:1px solid #e8c66d;
+ border-radius:8px;
+ padding:9px 13px;
+ font-family:inherit;
+}
+
+.room-modal{
+ position:fixed;
+ inset:0;
+ z-index:9999;
+ background:#000d;
+ display:none;
+ align-items:center;
+ justify-content:center;
+ padding:12px;
+}
+
+.room-modal.open{
+ display:flex;
+}
+
+.room-modal-box{
+ width:100%;
+ max-width:440px;
+ max-height:90vh;
+ overflow-y:auto;
+ background:#111;
+ border:1px solid var(--gold);
+ border-radius:15px;
+ padding:16px;
+ box-shadow:0 0 30px #000;
+}
+
+.room-modal-box label{
+ display:block;
+ margin:12px 0 6px;
+ color:#e7ca83;
+ font-size:13px;
+}
+
+.room-modal-box input:not([type=checkbox]),
+.room-modal-box select{
+ width:100%;
+ box-sizing:border-box;
+}
+
+.room-check{
+ display:flex !important;
+ align-items:center;
+ gap:10px;
+}
+
+.room-modal-box .gold-btn{
+ width:100%;
+ margin-top:18px;
+}
 </style>
 </head>
 
@@ -1473,9 +1665,122 @@ textarea{min-height:95px;resize:vertical}
 </section>
 
 <section class="view" id="adults">
- <div class="view-head"><h2>بزرگسالان (+۱۸)</h2><button class="back-btn" onclick="showPage('start')">بازگشت</button></div>
- <div class="card"><h3>اتاق‌های بزرگسالان</h3><button class="gold-btn" onclick="showPage('rooms')">مشاهده اتاق‌ها</button></div>
+
+ <div class="view-head">
+  <h2>بزرگسالان (+۱۸)</h2>
+  <button class="back-btn" onclick="showPage('start')">بازگشت</button>
+ </div>
+
+ <div class="adults-banner">
+  <label for="adultsBannerFile">
+   <span>تصویر تبلیغاتی</span>
+   <small>محل نمایش بنر</small>
+  </label>
+  <input type="file" id="adultsBannerFile" accept="image/*" hidden>
+ </div>
+
+ <div class="room-tools">
+
+  <button class="room-tool-btn" onclick="openCreateRoom()">
+   <span>＋</span>
+   ساخت اتاق
+  </button>
+
+  <button class="room-search-btn" onclick="toggleRoomSearch()">
+   🔍
+  </button>
+
+  <input id="roomSearch"
+   placeholder="جستجوی نام یا کد اتاق..."
+   oninput="renderRooms()">
+
+ </div>
+
+ <div class="room-tabs">
+  <button class="active" id="allRoomsTab"
+   onclick="setRoomFilter('all',this)">
+   همه اتاق‌ها
+  </button>
+
+  <button id="popularRoomsTab"
+   onclick="setRoomFilter('popular',this)">
+   اتاق‌های محبوب
+  </button>
+ </div>
+
+ <div class="rooms-status" id="roomsStatus">
+  در حال دریافت اتاق‌ها...
+ </div>
+
+ <div id="roomsList" class="rooms-list"></div>
+
 </section>
+
+<div class="room-modal" id="createRoomModal">
+
+ <div class="room-modal-box">
+
+  <div class="view-head">
+   <h3>ساخت اتاق جدید</h3>
+   <button class="back-btn" onclick="closeCreateRoom()">بستن</button>
+  </div>
+
+  <label>نام اتاق</label>
+  <input id="roomName" placeholder="نام اتاق را وارد کن">
+
+  <label>انتخاب سناریو</label>
+  <select id="roomScenario">
+   <option value="">انتخاب سناریو</option>
+  </select>
+
+  <label>ظرفیت اتاق</label>
+  <select id="roomCapacity">
+   <option value="10">۱۰ نفر</option>
+   <option value="12">۱۲ نفر</option>
+   <option value="15">۱۵ نفر</option>
+   <option value="16">۱۶ نفر</option>
+   <option value="20">۲۰ نفر</option>
+  </select>
+
+  <label>پس‌زمینه اتاق</label>
+  <select id="roomBackground">
+   <option value="dark">مشکی و طلایی</option>
+   <option value="red">قرمز و مشکی</option>
+   <option value="blue">آبی و مشکی</option>
+   <option value="green">سبز و مشکی</option>
+  </select>
+
+  <label>جایزه بازی</label>
+  <input id="roomPrize" type="number" min="0"
+   placeholder="مقدار جایزه">
+
+  <label>زمان صحبت هر بازیکن (ثانیه)</label>
+  <select id="roomTalkTime">
+   <option value="30">۳۰ ثانیه</option>
+   <option value="45">۴۵ ثانیه</option>
+   <option value="60" selected>۶۰ ثانیه</option>
+   <option value="90">۹۰ ثانیه</option>
+  </select>
+
+  <label>زمان دفاع (ثانیه)</label>
+  <select id="roomDefenseTime">
+   <option value="30">۳۰ ثانیه</option>
+   <option value="45" selected>۴۵ ثانیه</option>
+   <option value="60">۶۰ ثانیه</option>
+  </select>
+
+  <label class="room-check">
+   <input type="checkbox" id="roomPrivate">
+   اتاق خصوصی باشد
+  </label>
+
+  <button class="gold-btn" id="createRoomSubmit"
+   onclick="createRoom()">
+   ساخت اتاق
+  </button>
+
+ </div>
+</div>
 
 <section class="view" id="teens">
  <div class="view-head"><h2>نوجوانان</h2><button class="back-btn" onclick="showPage('start')">بازگشت</button></div>
@@ -2530,57 +2835,264 @@ function toggleScenarioRules(){
 
 /* اتاق‌ها */
 
-function renderRooms(){
- $('roomsList').innerHTML=data.rooms.length?data.rooms.map(r=>`
-  <div class="card">
-   <h3>${safe(r.name)}</h3>
-   <p>کد: ${safe(r.code)} · ظرفیت: ${r.capacity}</p>
-   <button class="gold-btn" onclick="openRoom(${r.id})">ورود</button>
-   <button class="back-btn" onclick="deleteRoom(${r.id})">حذف</button>
-  </div>
- `).join(''):'<div class="empty">هنوز اتاقی ساخته نشده است.</div>';
+/* اتاق‌های آنلاین MAFIA STAR */
+
+let roomFilter='all';
+let remoteRooms=[];
+let roomsLoading=false;
+
+function openCreateRoom(){
+ const select=$('roomScenario');
+
+ select.innerHTML='<option value="">انتخاب سناریو</option>';
+
+ getAllScenarios().forEach(s=>{
+  select.innerHTML+=`
+   <option value="${safe(s.id)}">${safe(s.name)}</option>
+  `;
+ });
+
+ $('createRoomModal').classList.add('open');
 }
 
-function createRoom(){
- const name=$('roomName').value.trim();
- if(!name)return alert('نام اتاق را وارد کن.');
+function closeCreateRoom(){
+ $('createRoomModal').classList.remove('open');
+}
 
- const room={
-  id:Date.now(),
-  name,
-  capacity:Number($('roomCapacity').value),
-  code:Math.random().toString(36).slice(2,8).toUpperCase(),
-  players:[data.profile.name||'بازیکن']
+function toggleRoomSearch(){
+ const input=$('roomSearch');
+ input.classList.toggle('open');
+
+ if(input.classList.contains('open')){
+  input.focus();
+ }
+}
+
+function setRoomFilter(filter,button){
+ roomFilter=filter;
+
+ document.querySelectorAll('.room-tabs button')
+  .forEach(b=>b.classList.remove('active'));
+
+ button.classList.add('active');
+
+ renderRooms();
+}
+
+async function loadRemoteRooms(){
+ if(roomsLoading)return;
+
+ roomsLoading=true;
+
+ $('roomsStatus').textContent='در حال دریافت اتاق‌ها...';
+
+ try{
+  const response=await fetch(
+   PB_URL+'/api/collections/rooms/records?perPage=100&sort=-created'
+  );
+
+  const result=await response.json();
+
+  if(!response.ok){
+   throw new Error(result.message||'خطا در دریافت اتاق‌ها');
+  }
+
+  remoteRooms=(result.items||[]).map(r=>({
+   id:r.id,
+   name:r.title||r.name||'اتاق بدون نام',
+   code:r.room_code||r.code||'',
+   capacity:Number(r.capacity||r.max_players||10),
+   scenario:r.scenario_relation||r.scenario||'',
+   background:r.background||'dark',
+   prize:r.settings?.prize||0,
+   players:[],
+   popular:Number(r.popular||0)
+  }));
+
+  data.rooms=remoteRooms;
+
+  $('roomsStatus').textContent=
+   remoteRooms.length+' اتاق در سرور ثبت شده است.';
+
+  renderRooms();
+
+ }catch(error){
+  console.error('Rooms error:',error);
+
+  $('roomsStatus').textContent=
+   'دریافت اتاق‌ها ناموفق بود: '+error.message;
+
+  $('roomsList').innerHTML=`
+   <div class="empty">
+    دریافت اطلاعات اتاق‌ها ناموفق بود.
+    <button class="gold-btn" onclick="loadRemoteRooms()">
+     تلاش دوباره
+    </button>
+   </div>
+  `;
+
+ }finally{
+  roomsLoading=false;
+ }
+}
+
+function renderRooms(){
+ const list=$('roomsList');
+ if(!list)return;
+
+ let rooms=[...remoteRooms];
+
+ const search=($('roomSearch')?.value||'').trim().toLowerCase();
+
+ if(search){
+  rooms=rooms.filter(r=>
+   String(r.name).toLowerCase().includes(search)||
+   String(r.code).toLowerCase().includes(search)
+  );
+ }
+
+ if(roomFilter==='popular'){
+  rooms=rooms.filter(r=>r.popular>0);
+  rooms.sort((a,b)=>b.popular-a.popular);
+ }
+
+ if(!rooms.length){
+  list.innerHTML=`
+   <div class="empty">
+    هنوز اتاقی برای نمایش وجود ندارد.
+   </div>
+  `;
+  return;
+ }
+
+ list.innerHTML=rooms.map(r=>`
+  <div class="room-card">
+
+   <div class="room-card-info">
+    <h3>${safe(r.name)}</h3>
+    <p>کد اتاق: ${safe(r.code||'ثبت نشده')}</p>
+    <p>ظرفیت: ${safe(r.capacity)} نفر</p>
+   </div>
+
+   <button onclick="openRoom('${safe(r.id)}')">
+    ورود
+   </button>
+
+  </div>
+ `).join('');
+}
+
+async function createRoom(){
+ const name=$('roomName').value.trim();
+
+ if(!name){
+  alert('نام اتاق را وارد کن.');
+  return;
+ }
+
+ const scenario=$('roomScenario').value;
+
+ if(!scenario){
+  alert('یک سناریو انتخاب کن.');
+  return;
+ }
+
+ const button=$('createRoomSubmit');
+ button.disabled=true;
+ button.textContent='در حال ساخت...';
+
+ const code=Math.random()
+  .toString(36)
+  .slice(2,8)
+  .toUpperCase();
+
+ const capacity=Number($('roomCapacity').value);
+
+ const settings={
+  prize:Number($('roomPrize').value)||0,
+  talk_time:Number($('roomTalkTime').value),
+  defense_time:Number($('roomDefenseTime').value)
  };
 
- data.rooms.push(room);
+ const payload={
+  title:name,
+  owner:data.profile.name||'بازیکن',
+  capacity:capacity,
+  max_players:capacity,
+  room_code:code,
+  room_status:'waiting',
+  status:'waiting',
+  scenario:scenario,
+  scenario_relation:scenario,
+  background:$('roomBackground').value,
+  is_private:$('roomPrivate').checked,
+  settings:settings
+ };
 
- if(save()){
+ try{
+  const response=await fetch(
+   PB_URL+'/api/collections/rooms/records',
+   {
+    method:'POST',
+    headers:{
+     'Content-Type':'application/json'
+    },
+    body:JSON.stringify(payload)
+   }
+  );
+
+  const result=await response.json();
+
+  if(!response.ok){
+   throw new Error(
+    result.message||JSON.stringify(result.data||result)
+   );
+  }
+
+  alert('اتاق با موفقیت ساخته شد.');
+
   $('roomName').value='';
-  renderRooms();
-  openRoom(room.id);
+  $('roomPrize').value='';
+  $('roomPrivate').checked=false;
+
+  closeCreateRoom();
+
+  await loadRemoteRooms();
+
+  openRoom(result.id);
+
+ }catch(error){
+  console.error('Create room error:',error);
+
+  alert(
+   'ساخت اتاق ناموفق بود.\n'+
+   error.message+
+   '\n\nممکن است بعضی فیلدها یا مجوزهای PocketBase نیاز به تنظیم داشته باشند.'
+  );
+
+ }finally{
+  button.disabled=false;
+  button.textContent='ساخت اتاق';
  }
 }
 
 function openRoom(id){
- const r=data.rooms.find(x=>x.id===id);
+ const r=remoteRooms.find(x=>String(x.id)===String(id));
+
  if(!r)return;
 
  data.currentRoom=id;
+
  $('lobbyTitle').textContent=r.name;
  $('lobbyCode').textContent=r.code;
  $('lobbyCapacity').textContent=r.capacity;
- $('lobbyPlayers').textContent=r.players.join('، ');
+ $('lobbyPlayers').textContent='هنوز بازیکنی وارد نشده است.';
 
  showPage('lobby');
 }
 
 function deleteRoom(id){
- if(!confirm('اتاق حذف شود؟'))return;
-
- data.rooms=data.rooms.filter(x=>x.id!==id);
- save();
- renderRooms();
+ alert('حذف اتاق آنلاین در مرحله بعد با دسترسی مدیر اتاق فعال می‌شود.');
 }
 
 function assignRoles(){
@@ -3012,6 +3524,7 @@ async function init(){
  renderHome();
  renderProfile();
  renderRooms();
+loadRemoteRooms();
  renderShop();
  renderGroup();
  renderHistory();
