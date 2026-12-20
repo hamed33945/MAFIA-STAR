@@ -3586,6 +3586,335 @@ if ('serviceWorker' in navigator) {
   });
 }
  
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js')
+      .catch(error => console.error('Service Worker Error:', error));
+  });
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js')
+      .catch(error => console.error('Service Worker Error:', error));
+  });
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js')
+      .catch(error => console.error('Service Worker Error:', error));
+  });
+}
+
+ /* ===== سیستم ثبت نام و ورود MAFIA STAR ===== */
+
+const AUTH_KEY = 'mafiaStarAuth';
+
+function authRequest(path, options = {}) {
+  return fetch(PB_URL + path, {
+    ...options,
+    headers: {
+      ...(options.headers || {})
+    }
+  }).then(async response => {
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.message || 'خطا در ارتباط با سرور'
+      );
+    }
+
+    return result;
+  });
+}
+
+function authPanel() {
+  if (document.getElementById('mafiaAuthPanel')) return;
+
+  const box = document.createElement('div');
+  box.id = 'mafiaAuthPanel';
+
+  box.style.cssText = `
+    position:fixed;
+    inset:0;
+    z-index:99999;
+    background:#08090d;
+    overflow:auto;
+    padding:20px;
+    direction:rtl;
+    font-family:Tahoma;
+    color:white;
+  `;
+
+  box.innerHTML = `
+    <div style="
+      max-width:450px;
+      margin:20px auto;
+      padding:22px;
+      border:1px solid #e7c77b;
+      border-radius:20px;
+      background:#15151b;
+      box-shadow:0 0 30px #000;
+    ">
+
+      <h2 style="text-align:center;color:#ffe8ad">
+        MAFIA STAR
+      </h2>
+
+      <div style="display:flex;gap:8px">
+        <button onclick="authMode('register')" style="flex:1;padding:12px">
+          ثبت نام
+        </button>
+        <button onclick="authMode('login')" style="flex:1;padding:12px">
+          ورود
+        </button>
+      </div>
+
+      <div id="authRegister">
+
+        <label>نام بازیکن</label>
+        <input id="authName" placeholder="نام نمایشی">
+
+        <label>شماره موبایل</label>
+        <input id="authPhone" type="tel" placeholder="شماره موبایل">
+
+        <label>رمز عبور</label>
+        <input id="authPassword" type="password" placeholder="رمز عبور">
+
+        <label>تکرار رمز عبور</label>
+        <input id="authPassword2" type="password">
+
+        <label>سن</label>
+        <input id="authAge" type="number" min="1">
+
+        <label>جنسیت</label>
+        <select id="authGender">
+          <option value="مرد">مرد</option>
+          <option value="زن">زن</option>
+        </select>
+
+        <label>سیستم عامل</label>
+        <select id="authOS">
+          <option value="android">Android</option>
+          <option value="ios">iOS</option>
+          <option value="pc">PC</option>
+        </select>
+
+        <label>زبان</label>
+        <select id="authLanguage">
+          <option value="fa">فارسی</option>
+          <option value="ar">عربی</option>
+          <option value="en">English</option>
+        </select>
+
+        <label>تصویر پروفایل (اختیاری)</label>
+        <input id="authAvatar" type="file" accept="image/*">
+
+        <button onclick="authRegister()" style="
+          width:100%;
+          margin-top:18px;
+          padding:14px;
+          background:#b8893d;
+          color:#111;
+          font-weight:bold;
+          border:0;
+          border-radius:12px;
+        ">ساخت حساب کاربری</button>
+      </div>
+
+      <div id="authLogin" style="display:none">
+
+        <label>شماره موبایل</label>
+        <input id="loginPhone" type="tel">
+
+        <label>رمز عبور</label>
+        <input id="loginPassword" type="password">
+
+        <button onclick="authLogin()" style="
+          width:100%;
+          margin-top:18px;
+          padding:14px;
+          background:#b8893d;
+          color:#111;
+          font-weight:bold;
+          border:0;
+          border-radius:12px;
+        ">ورود به بازی</button>
+      </div>
+
+      <p id="authMessage" style="
+        text-align:center;
+        line-height:2;
+        color:#ffe8ad;
+      "></p>
+
+    </div>
+  `;
+
+  document.body.appendChild(box);
+}
+
+function authMode(mode) {
+  document.getElementById('authRegister').style.display =
+    mode === 'register' ? 'block' : 'none';
+
+  document.getElementById('authLogin').style.display =
+    mode === 'login' ? 'block' : 'none';
+
+  document.getElementById('authMessage').textContent = '';
+}
+
+async function authRegister() {
+  const name = document.getElementById('authName').value.trim();
+  const phone = document.getElementById('authPhone').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const password2 = document.getElementById('authPassword2').value;
+  const age = Number(document.getElementById('authAge').value);
+  const gender = document.getElementById('authGender').value;
+  const os = document.getElementById('authOS').value;
+  const language = document.getElementById('authLanguage').value;
+  const avatar = document.getElementById('authAvatar').files[0];
+
+  const message = document.getElementById('authMessage');
+
+  if (!name || !phone || !password || !age) {
+    message.textContent = 'تمام فیلدهای ضروری را تکمیل کن.';
+    return;
+  }
+
+  if (password.length < 8) {
+    message.textContent = 'رمز عبور باید حداقل ۸ کاراکتر باشد.';
+    return;
+  }
+
+  if (password !== password2) {
+    message.textContent = 'رمزهای عبور یکسان نیستند.';
+    return;
+  }
+
+  if (!/^[0-9+]{8,15}$/.test(phone)) {
+    message.textContent = 'شماره موبایل معتبر نیست.';
+    return;
+  }
+
+  message.textContent = 'در حال ساخت حساب...';
+
+  try {
+    const form = new FormData();
+
+    form.append('username', phone);
+    form.append('phone', phone);
+    form.append('name', name);
+    form.append('age', age);
+    form.append('gender', gender);
+    form.append('operating_system', os);
+    form.append('language', language);
+    form.append('password', password);
+    form.append('passwordConfirm', password2);
+
+    if (avatar) {
+      form.append('avatar', avatar);
+    }
+
+    await authRequest('/api/collections/users/records', {
+      method: 'POST',
+      body: form
+    });
+
+    message.textContent = 'حساب ساخته شد؛ در حال ورود...';
+
+    document.getElementById('loginPhone').value = phone;
+    document.getElementById('loginPassword').value = password;
+
+    authMode('login');
+    await authLogin();
+
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
+
+async function authLogin() {
+  const phone = document.getElementById('loginPhone').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const message = document.getElementById('authMessage');
+
+  if (!phone || !password) {
+    message.textContent = 'شماره موبایل و رمز عبور را وارد کن.';
+    return;
+  }
+
+  message.textContent = 'در حال ورود...';
+
+  try {
+    const result = await authRequest(
+      '/api/collections/users/auth-with-password',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          identity: phone,
+          password: password
+        })
+      }
+    );
+
+    localStorage.setItem(AUTH_KEY, JSON.stringify({
+      token: result.token,
+      record: result.record
+    }));
+
+    data.profile.name = result.record.name || 'بازیکن';
+    save();
+    renderHome();
+    renderProfile();
+
+    document.getElementById('mafiaAuthPanel').remove();
+
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
+
+function authLogout() {
+  localStorage.removeItem(AUTH_KEY);
+  location.reload();
+}
+
+function checkMafiaAuth() {
+  const saved = localStorage.getItem(AUTH_KEY);
+
+  if (!saved) {
+    authPanel();
+    return;
+  }
+
+  try {
+    const session = JSON.parse(saved);
+
+    if (!session.token || !session.record) {
+      localStorage.removeItem(AUTH_KEY);
+      authPanel();
+    } else {
+      data.profile.name =
+        session.record.name || data.profile.name;
+
+      save();
+      renderHome();
+      renderProfile();
+    }
+
+  } catch (error) {
+    localStorage.removeItem(AUTH_KEY);
+    authPanel();
+  }
+}
+
+/* ===== پایان سیستم ثبت نام و ورود ===== */
 init();
 </script>
 </body>
