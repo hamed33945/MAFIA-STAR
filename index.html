@@ -778,8 +778,8 @@ textarea{min-height:95px;resize:vertical}
  transition:none
 }
 .role-flip.flipped .role-flip-inner{height:100%}
-html.role-card-open,html.role-card-open body{overflow:hidden!important;overscroll-behavior:none!important;position:relative;touch-action:none}
-html.role-card-open .role-back-content{touch-action:pan-y}
+html.role-card-open,html.role-card-open body{overflow:hidden!important;overscroll-behavior:none!important;position:relative;touch-action:auto}
+html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .role-flip.flipped{touch-action:pan-y;pointer-events:none}
 .role-flip.flipped .role-face{overflow:hidden;pointer-events:none}
 .role-flip.flipped .role-confirm{pointer-events:auto}
@@ -862,11 +862,13 @@ html.role-card-open .role-back-content{touch-action:pan-y}
 }
 .role-back{
  transform:rotateY(180deg);
+ display:flex;
+ flex-direction:column;
  padding:clamp(18px,4vw,30px);
  text-align:center;
  justify-content:flex-start;
  background:radial-gradient(circle at top,#46351e,#111116 75%);
- overflow-y:auto;
+ overflow:hidden;
  overscroll-behavior:contain;
  gap:10px
 }
@@ -1669,6 +1671,20 @@ html.role-card-open .role-back-content{touch-action:pan-y}
 .role-flip.flipped{touch-action:pan-y}
 .role-flip.flipped .role-face{border-radius:18px}
 .role-flip.flipped.closing .role-flip-inner{transform:rotateY(0deg)!important}
+
+
+/* MAFIA STAR role enhancements */
+.role-face{border:1.5px solid #a51e27!important;box-shadow:0 0 3px #ff2638,0 0 8px #d7192d88,0 0 15px #b5122480,0 8px 22px #000b!important}
+.role-front{animation:roleRedFrame 2.4s ease-in-out infinite alternate!important}
+.role-back{border-color:#b51f2b!important;animation:roleRedFrame 2.4s ease-in-out infinite alternate!important}
+@keyframes roleRedFrame{from{box-shadow:0 0 3px #a80f20,0 0 7px #d7192d66,0 8px 22px #000b}to{box-shadow:0 0 5px #ff3348,0 0 13px #ef263b99,0 0 20px #b5122477,0 8px 22px #000b}}
+.role-back-content{display:block;flex:1 1 auto;min-height:0;max-height:100%;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important;padding-bottom:14px}
+.role-confirm{position:relative;isolation:isolate;overflow:hidden}
+.role-confirm::after{content:'✦';position:absolute;inset:0;display:grid;place-items:center;color:#f4d477;font-size:32px;opacity:0;pointer-events:none;text-shadow:0 0 8px #ffd75e,0 0 18px #ffb700;transform:scale(.35) rotate(-35deg)}
+.role-confirm:active::after{animation:goldSeal .55s ease-out}
+@keyframes goldSeal{0%{opacity:0;transform:scale(.25) rotate(-35deg)}35%{opacity:1;transform:scale(1.25) rotate(0)}100%{opacity:0;transform:scale(1.65) rotate(25deg)}}
+.player-name-line{background:linear-gradient(105deg,#fff0c1 0%,#fff0c1 35%,#fff 48%,#f4cf72 55%,#fff0c1 70%);background-size:220% 100%;background-position:100% 0;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:playerNameShine 3.2s linear infinite}
+@keyframes playerNameShine{to{background-position:-120% 0}}
 
 </style>
 </head>
