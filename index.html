@@ -783,6 +783,10 @@ textarea{min-height:95px;resize:vertical}
  -webkit-backface-visibility:hidden;
  box-shadow:0 8px 22px #0009
 }
+/* افکت نور فقط دور قاب کارت نقش، هم‌اندازه با کارت سناریو */
+.role-front{
+ animation:scenarioBorderGlow 3s ease-in-out infinite alternate
+}
 .role-front img{
  width:100%;
  height:100%;
@@ -814,7 +818,7 @@ textarea{min-height:95px;resize:vertical}
  font-size:clamp(10px,2.7vw,14px);
  font-weight:900;
  line-height:1.5;
- text-shadow:0 0 2px #fff,0 0 5px #f4d17d;
+ text-shadow:none;
  box-shadow:0 0 2px #f6d27c,0 0 6px #dba83d,0 0 11px #dba83d66,inset 0 0 5px #e9c36a33;
  animation:roleNameGlow 1.7s ease-in-out infinite alternate;
  backdrop-filter:blur(5px);
