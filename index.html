@@ -1693,6 +1693,23 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 @keyframes citizenFrame{from{box-shadow:0 0 3px #087b49,0 0 7px #0b9b5c66,0 8px 22px #000b}to{box-shadow:0 0 5px #38f2a0,0 0 13px #19c77a99,0 0 20px #0b8f5c77,0 8px 22px #000b}}
 
 
+
+/* فروشگاه MAFIA STAR */
+.shop-topbar{display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:center;gap:9px;margin:2px 0 22px;position:relative}
+.shop-back{justify-self:start;border:1px solid #b58a45;border-radius:12px;padding:11px 14px;background:linear-gradient(145deg,#24201a,#090a0f);color:#fff;font-weight:900;font-size:14px;box-shadow:0 0 12px #d5a64a33}
+.shop-title{justify-self:center;white-space:nowrap;font-size:clamp(25px,6vw,38px);font-weight:1000;letter-spacing:.5px;color:#fff0c5;text-shadow:0 0 8px #e8b94f,0 0 20px #bd842d,0 2px 3px #000;position:relative}
+.shop-title:after{content:"";position:absolute;left:8%;right:8%;bottom:-7px;height:2px;background:linear-gradient(90deg,transparent,#f5ce73,transparent);box-shadow:0 0 9px #f5c65b}
+.shop-wallet{justify-self:end;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;min-width:92px;padding:9px 10px;border:1px solid #d5a64a;border-radius:13px;background:linear-gradient(145deg,#292015,#090a0f);box-shadow:0 0 13px #d5a64a44;color:#fff0c5;font-size:12px}
+.shop-wallet strong{font-size:18px;color:#fff;font-weight:1000}.shop-wallet b{font-size:17px}
+.shop-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.shop-category-tile{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;min-width:0;min-height:clamp(105px,29vw,155px);padding:10px 5px;border:1px solid #bd914c;border-radius:16px;background:linear-gradient(145deg,#24201a,#0b0d14 70%);color:#fff0c5;box-shadow:0 5px 18px #0008,inset 0 0 14px #d7a84a12;cursor:pointer}
+.shop-category-tile:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 25%,#fff2 48%,transparent 70%);transform:translateX(-130%);animation:shopSweep 5s ease-in-out infinite;pointer-events:none}
+@keyframes shopSweep{0%,65%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+.shop-category-tile .shop-tile-icon{font-size:clamp(27px,7vw,43px);line-height:1;color:#f2cc78;text-shadow:0 0 12px #d9a74477}
+.shop-category-tile strong{font-size:clamp(13px,3.6vw,17px);font-weight:950;position:relative;z-index:1}
+.shop-category-tile.shop-diamond-feature{grid-column:2;grid-row:3;min-height:clamp(125px,35vw,180px);border:2px solid #e6bd60;box-shadow:0 0 18px #d9a74455,inset 0 0 20px #d9a74422}
+.shop-support-btn{display:block;width:min(100%,340px);margin:24px auto 8px;padding:14px;border:1px solid #d7ad5b;border-radius:14px;background:linear-gradient(110deg,#17130e,#3a2a13,#17130e);color:#fff1c9;font-size:19px;font-weight:950;box-shadow:0 0 16px #d9a74455}
+@media(max-width:380px){.shop-topbar{grid-template-columns:auto 1fr auto;gap:5px}.shop-back{padding:9px;font-size:12px}.shop-wallet{min-width:78px;padding:7px 5px;font-size:10px}.shop-category-grid{gap:8px}.shop-category-tile{border-radius:12px}}
 </style>
 </head>
 
@@ -2014,11 +2031,13 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 </section>
 
 <section class="view" id="shop">
- <div class="view-head"><h2>فروشگاه</h2><button class="back-btn" onclick="showPage('home')">بازگشت</button></div>
- <div class="card">
-  <h3>موجودی الماس: <span id="shopDiamonds">250</span> 💎</h3>
-  <div id="shopCategories" class="grid"></div>
+ <div class="shop-topbar">
+  <button class="shop-back" onclick="showPage('home')">بازگشت</button>
+  <div class="shop-title">فروشگاه</div>
+  <div class="shop-wallet"><span>تعداد الماس</span><strong id="shopDiamonds">250</strong><b>💎</b></div>
  </div>
+ <div id="shopCategories" class="shop-category-grid"></div>
+ <button class="shop-support-btn" onclick="showPage('support')">پشتیبانی</button>
 </section>
 
 <section class="view" id="shopCategory">
@@ -2692,12 +2711,10 @@ function openMemberProfile(i){
 /* فروشگاه */
 
 function renderShop(){
- $('shopDiamonds').textContent=data.coins;
-
+ $('shopDiamonds').textContent=Number(data.coins||0).toLocaleString('fa-IR');
  $('shopCategories').innerHTML=CATEGORIES.map(([id,n,ico])=>`
-  <button class="category-card" onclick="openShopCategory('${id}')">
-   <span class="big-ico">${ico}</span>
-   <strong>${n}</strong>
+  <button class="shop-category-tile ${id==='diamonds'?'shop-diamond-feature':''}" onclick="openShopCategory('${id}')">
+   <span class="shop-tile-icon">${ico}</span><strong>${n}</strong>
   </button>
  `).join('');
 }
