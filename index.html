@@ -1625,6 +1625,24 @@ textarea{min-height:95px;resize:vertical}
  width:100%;
  margin-top:18px;
 }
+
+/* پنل مدیریت زمان‌های مراحل بازی */
+.room-action-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.room-action-row button{width:100%;min-height:48px;margin:0!important;border-radius:12px;font-family:inherit;font-weight:900}
+.room-time-toggle{background:linear-gradient(135deg,#24283a,#11131b);color:#f3d58c;border:1px solid #c69b53;box-shadow:0 0 8px #d6a94a33}
+.room-time-panel{display:none;margin-top:13px;padding:12px;border:1px solid #9d783b;border-radius:13px;background:linear-gradient(145deg,#171d2b,#0c1019);}
+.room-time-panel.open{display:block;animation:pageIn .2s ease}
+.room-time-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.room-time-item{padding:9px;border:1px solid #65512f;border-radius:10px;background:#111722}
+.room-time-item label{margin:0 0 6px!important;font-size:12px!important}
+.room-time-item input{width:100%;min-height:39px;padding:7px;border-radius:8px;border:1px solid #75613d;background:#080d16;color:#fff;text-align:center;font-size:16px}
+.room-time-note{color:#cbb98e;font-size:11px;margin:9px 2px 0}
+.role-placeholder{display:block;width:100%;aspect-ratio:3/4;visibility:hidden;pointer-events:none}
+.role-flip{transition:none}
+.role-flip.flipped{touch-action:pan-y}
+.role-flip.flipped .role-face{border-radius:18px}
+.role-flip.flipped.closing .role-flip-inner{transform:rotateY(0deg)!important}
+
 </style>
 </head>
 
@@ -1799,10 +1817,23 @@ textarea{min-height:95px;resize:vertical}
    اتاق خصوصی باشد
   </label>
 
-  <button class="gold-btn" id="createRoomSubmit"
-   onclick="createRoom()">
-   ساخت اتاق
-  </button>
+  <div class="room-action-row">
+   <button type="button" class="room-time-toggle" onclick="toggleRoomTimes()">⏱ مدیریت زمان‌ها</button>
+   <button type="button" class="gold-btn" id="createRoomSubmit" onclick="createRoom()">＋ ایجاد اتاق</button>
+  </div>
+
+  <div class="room-time-panel" id="roomTimePanel">
+   <div class="room-time-grid">
+    <div class="room-time-item"><label for="timeIntro">روز معارفه (دقیقه)</label><input id="timeIntro" type="number" min="0" max="180" value="5"></div>
+    <div class="room-time-item"><label for="timeMain">نوبت اصلی (دقیقه)</label><input id="timeMain" type="number" min="0" max="180" value="3"></div>
+    <div class="room-time-item"><label for="timeChallenge">زمان چالش (دقیقه)</label><input id="timeChallenge" type="number" min="0" max="180" value="2"></div>
+    <div class="room-time-item"><label for="timeMafiaNight">شب مافیا (دقیقه)</label><input id="timeMafiaNight" type="number" min="0" max="180" value="2"></div>
+    <div class="room-time-item"><label for="timeCitizenNight">شب شهروندان (دقیقه)</label><input id="timeCitizenNight" type="number" min="0" max="180" value="2"></div>
+    <div class="room-time-item"><label for="timeChaos">زمان هرج‌ومرج (دقیقه)</label><input id="timeChaos" type="number" min="0" max="180" value="2"></div>
+    <div class="room-time-item"><label for="timeAnalysis">تحلیل پایان بازی (دقیقه)</label><input id="timeAnalysis" type="number" min="0" max="180" value="5"></div>
+   </div>
+   <div class="room-time-note">برای هر مرحله زمان را به دقیقه وارد کن؛ مقدار صفر یعنی بدون محدودیت زمانی.</div>
+  </div>
 
  </div>
 </div>
@@ -2758,36 +2789,51 @@ function makeRoleCard(role){
  `;
 }
 
-function flipRoleCard(card){
- const duration=420;
- const easing='cubic-bezier(.22,.61,.36,1)';
- const inner=card.querySelector('.role-flip-inner');
- if(!inner) return;
+let activeRoleCard=null;
+let roleFlipBusy=false;
 
- // بستن کارت بزرگ‌شده
+function waitRoleAnimation(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+
+async function closeRoleCard(card){
+ if(!card || !card.classList.contains('flipped')) return;
+ const duration=300;
+ const placeholder=card._rolePlaceholder;
+ const from=card.getBoundingClientRect();
+ const target=placeholder?.getBoundingClientRect();
+ card.classList.add('closing');
+ card.querySelector('.role-flip-inner')?.style.setProperty('transition','transform .3s cubic-bezier(.22,.61,.36,1)');
+ if(target){
+  const dx=target.left+target.width/2-(from.left+from.width/2);
+  const dy=target.top+target.height/2-(from.top+from.height/2);
+  const sx=target.width/from.width, sy=target.height/from.height;
+  const anim=card.animate([
+   {transform:'translate(-50%,-50%) scale(1,1)'},
+   {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${sx},${sy})`}
+  ],{duration,easing:'cubic-bezier(.22,.61,.36,1)',fill:'forwards'});
+  await anim.finished.catch(()=>{});
+ }
+ card.classList.remove('flipped','closing');
+ card.getAnimations().forEach(a=>a.cancel());
+ const inner=card.querySelector('.role-flip-inner');
+ if(inner) inner.style.removeProperty('transition');
+ if(placeholder){placeholder.remove();card._rolePlaceholder=null;}
+ activeRoleCard=null;
+}
+
+async function flipRoleCard(card){
+ if(!card || roleFlipBusy) return;
  if(card.classList.contains('flipped')){
-  if(card.classList.contains('closing')) return;
-  card.classList.add('closing');
-  const from=card.getBoundingClientRect();
-  const target=card._rolePlaceholder?.getBoundingClientRect();
-  if(target){
-   const dx=target.left+target.width/2-(from.left+from.width/2);
-   const dy=target.top+target.height/2-(from.top+from.height/2);
-   const sx=target.width/from.width, sy=target.height/from.height;
-   card.animate([
-    {transform:'translate(-50%,-50%) scale(1,1)'},
-    {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${sx},${sy})`}
-   ],{duration,easing,fill:'forwards'});
-  }
-  window.setTimeout(()=>{
-   card.classList.remove('flipped','closing');
-   card.getAnimations().forEach(a=>a.cancel());
-   if(card._rolePlaceholder){card._rolePlaceholder.remove();card._rolePlaceholder=null;}
-  },duration);
+  roleFlipBusy=true;
+  await closeRoleCard(card);
+  roleFlipBusy=false;
   return;
  }
-
- // جای کارت در گرید حفظ می‌شود تا کارت‌های دیگر تکان نخورند.
+ roleFlipBusy=true;
+ // اگر کارت دیگری باز است، ابتدا کامل به جای خودش برگردد.
+ if(activeRoleCard && activeRoleCard!==card){
+  await closeRoleCard(activeRoleCard);
+ }
+ const duration=300;
  const start=card.getBoundingClientRect();
  const placeholder=document.createElement('div');
  placeholder.className='role-placeholder';
@@ -2796,14 +2842,18 @@ function flipRoleCard(card){
  card.parentNode.insertBefore(placeholder,card);
  card._rolePlaceholder=placeholder;
  card.classList.add('flipped');
+ activeRoleCard=card;
  const end=card.getBoundingClientRect();
  const dx=start.left+start.width/2-(end.left+end.width/2);
  const dy=start.top+start.height/2-(end.top+end.height/2);
  const sx=start.width/end.width, sy=start.height/end.height;
- card.animate([
+ const anim=card.animate([
   {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${sx},${sy})`},
   {transform:'translate(-50%,-50%) scale(1,1)'}
- ],{duration,easing,fill:'both'});
+ ],{duration,easing:'cubic-bezier(.22,.61,.36,1)',fill:'both'});
+ await anim.finished.catch(()=>{});
+ anim.cancel();
+ roleFlipBusy=false;
 }
 
 function openScenario(id){
@@ -2894,6 +2944,11 @@ function toggleScenarioRules(){
 let roomFilter='all';
 let remoteRooms=[];
 let roomsLoading=false;
+
+function toggleRoomTimes(){
+ const panel=$('roomTimePanel');
+ if(panel) panel.classList.toggle('open');
+}
 
 function openCreateRoom(){
  const select=$('roomScenario');
@@ -3071,7 +3126,16 @@ async function createRoom(){
  const settings={
   prize:Number($('roomPrize').value)||0,
   talk_time:Number($('roomTalkTime').value),
-  defense_time:Number($('roomDefenseTime').value)
+  defense_time:Number($('roomDefenseTime').value),
+  phase_times:{
+   introduction:Number($('timeIntro').value)||0,
+   main_turn:Number($('timeMain').value)||0,
+   challenge:Number($('timeChallenge').value)||0,
+   mafia_night:Number($('timeMafiaNight').value)||0,
+   citizen_night:Number($('timeCitizenNight').value)||0,
+   chaos:Number($('timeChaos').value)||0,
+   end_analysis:Number($('timeAnalysis').value)||0
+  }
  };
 
  const payload={
