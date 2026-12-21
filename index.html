@@ -1433,69 +1433,71 @@ textarea{min-height:95px;resize:vertical}
 }
  /* صفحه بزرگسالان و اتاق‌ها */
 
-#adults .adults-banner{
- width:33%;
- min-width:110px;
- height:105px;
- margin:12px auto 20px;
- border:1px solid var(--gold);
- border-radius:12px;
- background:linear-gradient(145deg,#24201a,#080808);
- box-shadow:0 0 18px #d5ad4a22;
- display:flex;
+#adults{padding-top:8px}
+.adults-topbar{
+ direction:ltr;
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr) auto;
  align-items:center;
- justify-content:center;
- text-align:center;
-}
-
-.adults-banner label{
- display:flex;
- flex-direction:column;
  gap:8px;
- color:#f3d58c;
+ width:100%;
+ margin:0 0 12px;
+}
+.adults-back,.adults-create,.adults-room-title{
+ min-height:48px;
+ border-radius:12px;
+ font-family:inherit;
+ font-weight:900;
  cursor:pointer;
 }
-
-.adults-banner small{
- color:#aaa;
+.adults-back{
+ padding:0 11px;
+ border:1px solid #78602f;
+ background:linear-gradient(145deg,#242424,#090909);
+ color:#f4d78f;
+ font-size:14px;
+ white-space:nowrap;
 }
-
-.room-tools{
- display:grid;
- grid-template-columns:1fr 48px;
- gap:9px;
- margin:12px 0;
+.adults-room-title{
+ direction:rtl;
+ width:100%;
+ padding:7px 5px;
+ border:1px solid #ff3434;
+ color:#fff;
+ background:linear-gradient(135deg,#350909,#100707 60%,#3b0808);
+ box-shadow:0 0 7px #ff2020a8,inset 0 0 10px #ff20204a;
+ text-shadow:none;
+ font-size:clamp(18px,5vw,25px);
+ animation:adultRedGlow 2.2s ease-in-out infinite alternate;
 }
-
-.room-tool-btn,
-.room-search-btn{
- border:1px solid var(--gold);
- border-radius:10px;
- background:linear-gradient(135deg,#332815,#111);
- color:#f5d78d;
- padding:12px;
- font-family:inherit;
- font-weight:bold;
+.adults-room-title span{font-size:20px;margin-left:5px}
+.adults-create{
+ padding:0 10px;
+ border:1px solid #e6bd63;
+ color:#fff0c4;
+ background:linear-gradient(145deg,#624619,#1a1208);
+ box-shadow:0 0 8px #d9aa4c55;
+ font-size:13px;
+ white-space:nowrap;
 }
-
-.room-tool-btn span{
- font-size:23px;
- vertical-align:middle;
- margin-left:7px;
+@keyframes adultRedGlow{
+ from{box-shadow:0 0 5px #ff202066,inset 0 0 6px #ff202022}
+ to{box-shadow:0 0 13px #ff2020bb,inset 0 0 12px #ff202055}
 }
-
-.room-search-btn{
- font-size:21px;
-}
-
 #roomSearch{
- grid-column:1/-1;
  display:none;
+ width:100%;
+ margin:0 0 10px;
+ box-sizing:border-box;
+ border:1px solid #e83b3b;
+ background:#100b0b;
+ color:#fff;
+ border-radius:10px;
+ padding:12px 14px;
+ font-family:inherit;
+ font-size:15px;
 }
-
-#roomSearch.open{
- display:block;
-}
+#roomSearch.open{display:block}
 
 .room-tabs{
  display:flex;
@@ -1720,52 +1722,21 @@ textarea{min-height:95px;resize:vertical}
 
 <section class="view" id="adults">
 
- <div class="view-head">
-  <h2>بزرگسالان (+۱۸)</h2>
-  <button class="back-btn" onclick="showPage('start')">بازگشت</button>
+ <div class="adults-topbar">
+  <button class="adults-back" onclick="showPage('start')">بازگشت</button>
+  <button class="adults-room-title" onclick="toggleRoomSearch()"><span>🔍</span> اتاق‌ها</button>
+  <button class="adults-create" onclick="openCreateRoom()">＋ ساخت اتاق</button>
  </div>
 
- <div class="adults-banner">
-  <label for="adultsBannerFile">
-   <span>تصویر تبلیغاتی</span>
-   <small>محل نمایش بنر</small>
-  </label>
-  <input type="file" id="adultsBannerFile" accept="image/*" hidden>
- </div>
-
- <div class="room-tools">
-
-  <button class="room-tool-btn" onclick="openCreateRoom()">
-   <span>＋</span>
-   ساخت اتاق
-  </button>
-
-  <button class="room-search-btn" onclick="toggleRoomSearch()">
-   🔍
-  </button>
-
-  <input id="roomSearch"
-   placeholder="جستجوی نام یا کد اتاق..."
-   oninput="renderRooms()">
-
- </div>
+ <input id="roomSearch" placeholder="جستجوی نام یا کد اتاق..." oninput="renderRooms()">
 
  <div class="room-tabs">
-  <button class="active" id="allRoomsTab"
-   onclick="setRoomFilter('all',this)">
-   همه اتاق‌ها
-  </button>
-
-  <button id="popularRoomsTab"
-   onclick="setRoomFilter('popular',this)">
-   اتاق‌های محبوب
-  </button>
+  <button class="active" id="allRoomsTab" onclick="setRoomFilter('all',this)">همه اتاق‌ها</button>
+  <button id="popularRoomsTab" onclick="setRoomFilter('popular',this)">اتاق‌های محبوب</button>
+  <button id="quickRoomsTab" onclick="setRoomFilter('quick',this)">بازی سریع</button>
  </div>
 
- <div class="rooms-status" id="roomsStatus">
-  در حال دریافت اتاق‌ها...
- </div>
-
+ <div class="rooms-status" id="roomsStatus">در حال دریافت اتاق‌ها...</div>
  <div id="roomsList" class="rooms-list"></div>
 
 </section>
@@ -2330,6 +2301,7 @@ function showPage(id){
 
 function refreshPage(id){
  if(id==='home')renderHome();
+ if(id==='adults'){renderRooms();loadRemoteRooms();}
  if(id==='rooms')renderRooms();
  if(id==='scenarios')renderScenarios();
  if(id==='profile')renderProfile();
@@ -2988,7 +2960,8 @@ async function loadRemoteRooms(){
    background:r.background||'dark',
    prize:r.settings?.prize||0,
    players:[],
-   popular:Number(r.popular||0)
+   popular:Number(r.popular||0),
+   status:r.room_status||r.status||'waiting'
   }));
 
   data.rooms=remoteRooms;
@@ -3036,6 +3009,11 @@ function renderRooms(){
  if(roomFilter==='popular'){
   rooms=rooms.filter(r=>r.popular>0);
   rooms.sort((a,b)=>b.popular-a.popular);
+ }
+
+ if(roomFilter==='quick'){
+  rooms=rooms.filter(r=>['waiting','open','در انتظار','منتظر'].includes(String(r.status).toLowerCase()));
+  rooms.sort((a,b)=>Number(a.capacity||10)-Number(b.capacity||10));
  }
 
  if(!rooms.length){
