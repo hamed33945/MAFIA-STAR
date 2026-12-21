@@ -763,7 +763,7 @@ textarea{min-height:95px;resize:vertical}
  cursor:pointer;
  transition:width .65s ease,height .65s ease,top .65s ease,left .65s ease
 }
-/* کارتِ برگردانده‌شده در مرکز صفحه بزرگ و خوانا نمایش داده می‌شود */
+/* کارتِ بازشده روی لایه مستقل می‌آید؛ جای خالی آن در گرید حفظ می‌شود */
 .role-flip.flipped{
  position:fixed;
  z-index:10000;
@@ -774,7 +774,8 @@ textarea{min-height:95px;resize:vertical}
  aspect-ratio:auto;
  transform:translate(-50%,-50%);
  box-shadow:0 0 0 100vmax rgba(0,0,0,.84),0 18px 65px #000;
- border-radius:18px
+ border-radius:18px;
+ transition:none
 }
 .role-flip.flipped .role-flip-inner{height:100%}
 .role-flip.closing .role-flip-inner{transform:rotateY(0deg)}
@@ -783,7 +784,8 @@ textarea{min-height:95px;resize:vertical}
  width:100%;
  height:100%;
  transform-style:preserve-3d;
- transition:transform .65s cubic-bezier(.2,.7,.2,1)
+ transition:transform .42s cubic-bezier(.22,.61,.36,1);
+ will-change:transform
 }
 .role-flip.flipped .role-flip-inner{transform:rotateY(180deg)}
 .role-face{
@@ -801,9 +803,13 @@ textarea{min-height:95px;resize:vertical}
  -webkit-backface-visibility:hidden;
  box-shadow:0 8px 22px #0009
 }
-/* افکت نور فقط دور قاب کارت نقش، هم‌اندازه با کارت سناریو */
+/* افکت نور ملایم‌تر فقط دور قاب کارت نقش */
 .role-front{
- animation:scenarioBorderGlow 3s ease-in-out infinite alternate
+ animation:roleBorderGlow 3s ease-in-out infinite alternate
+}
+@keyframes roleBorderGlow{
+ from{border-color:#98713b;box-shadow:0 0 0 1px #fff1 inset,0 0 4px #b8893b33,0 8px 22px #0009}
+ to{border-color:#ffe3a0;box-shadow:0 0 0 1px #fff2 inset,0 0 9px #e8c47755,0 8px 23px #0009}
 }
 .role-front img{
  width:100%;
@@ -2781,16 +2787,51 @@ function makeRoleCard(role){
 }
 
 function flipRoleCard(card){
- // بار اول: کارت را بزرگ کن؛ بار دوم: ابتدا برگردان و سپس به جای اصلی بازگردان.
+ const duration=420;
+ const easing='cubic-bezier(.22,.61,.36,1)';
+ const inner=card.querySelector('.role-flip-inner');
+ if(!inner) return;
+
+ // بستن کارت بزرگ‌شده
  if(card.classList.contains('flipped')){
   if(card.classList.contains('closing')) return;
   card.classList.add('closing');
+  const from=card.getBoundingClientRect();
+  const target=card._rolePlaceholder?.getBoundingClientRect();
+  if(target){
+   const dx=target.left+target.width/2-(from.left+from.width/2);
+   const dy=target.top+target.height/2-(from.top+from.height/2);
+   const sx=target.width/from.width, sy=target.height/from.height;
+   card.animate([
+    {transform:'translate(-50%,-50%) scale(1,1)'},
+    {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${sx},${sy})`}
+   ],{duration,easing,fill:'forwards'});
+  }
   window.setTimeout(()=>{
    card.classList.remove('flipped','closing');
-  },650);
+   card.getAnimations().forEach(a=>a.cancel());
+   if(card._rolePlaceholder){card._rolePlaceholder.remove();card._rolePlaceholder=null;}
+  },duration);
   return;
  }
+
+ // جای کارت در گرید حفظ می‌شود تا کارت‌های دیگر تکان نخورند.
+ const start=card.getBoundingClientRect();
+ const placeholder=document.createElement('div');
+ placeholder.className='role-placeholder';
+ placeholder.style.width=start.width+'px';
+ placeholder.style.height=start.height+'px';
+ card.parentNode.insertBefore(placeholder,card);
+ card._rolePlaceholder=placeholder;
  card.classList.add('flipped');
+ const end=card.getBoundingClientRect();
+ const dx=start.left+start.width/2-(end.left+end.width/2);
+ const dy=start.top+start.height/2-(end.top+end.height/2);
+ const sx=start.width/end.width, sy=start.height/end.height;
+ card.animate([
+  {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${sx},${sy})`},
+  {transform:'translate(-50%,-50%) scale(1,1)'}
+ ],{duration,easing,fill:'both'});
 }
 
 function openScenario(id){
