@@ -2840,7 +2840,11 @@ async function closeRoleCard(card){
  card.getAnimations().forEach(a=>a.cancel());
  const inner=card.querySelector('.role-flip-inner');
  if(inner) inner.style.removeProperty('transition');
- if(placeholder){placeholder.remove();card._rolePlaceholder=null;}
+ if(placeholder){
+  placeholder.parentNode.insertBefore(card,placeholder);
+  placeholder.remove();
+  card._rolePlaceholder=null;
+ }
  activeRoleCard=null;
  document.documentElement.classList.remove('role-card-open');
 }
@@ -2853,15 +2857,11 @@ function confirmRoleCard(button){
 }
 
 async function flipRoleCard(card){
- if(!card || roleFlipBusy) return;
+ if(!card || roleFlipBusy || activeRoleCard) return;
  if(card.classList.contains('flipped')) return;
  roleFlipBusy=true;
- // اگر کارت دیگری باز است، ابتدا کامل به جای خودش برگردد.
- if(activeRoleCard && activeRoleCard!==card){
-  roleFlipBusy=false;
-  return;
- }
  const duration=300;
+ // مختصات کارت قبل از انتقال به body ذخیره می‌شود تا بازشدن همیشه نسبت به صفحه باشد.
  const start=card.getBoundingClientRect();
  const placeholder=document.createElement('div');
  placeholder.className='role-placeholder';
@@ -2869,6 +2869,7 @@ async function flipRoleCard(card){
  placeholder.style.height=start.height+'px';
  card.parentNode.insertBefore(placeholder,card);
  card._rolePlaceholder=placeholder;
+ document.body.appendChild(card);
  card.classList.add('flipped');
  document.documentElement.classList.add('role-card-open');
  activeRoleCard=card;
