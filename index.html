@@ -626,62 +626,97 @@ textarea{min-height:95px;resize:vertical}
 /* کارت‌های سناریو */
 
 .scenarios-grid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:14px;
- max-width:900px;
- margin:auto
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:14px;
+max-width:900px;
+margin:auto;
 }
+
 .scenario-card{
- position:relative;
- display:block;
- width:100%;
- padding:0;
- min-height:0;
- overflow:hidden;
- aspect-ratio:3/4;
- border-radius:17px;
- border:1px solid #d5ad61;
- background:linear-gradient(145deg,#302516,#090a0e);
- transition:transform .25s,box-shadow .25s
+position:relative;
+display:block;
+width:100%;
+padding:0;
+min-height:0;
+overflow:hidden;
+aspect-ratio:3/4;
+border-radius:17px;
+border:1px solid #d5ad61;
+background:#080d20;
+transition:transform .25s,box-shadow .25s;
 }
-.scenario-card:active{transform:scale(.97)}
+
+.scenario-card:active{
+transform:scale(.97);
+}
+
 .scenario-card img{
- display:block;
- width:100%;
- height:100%;
- object-fit:contain;
- background:#08090d
+display:block;
+width:100%;
+height:100%;
+object-fit:cover;
+background:#08090d;
 }
+
 .scenario-card .scenario-placeholder{
- position:absolute;
- inset:0;
- display:flex;
- flex-direction:column;
- align-items:center;
- justify-content:center;
- gap:12px;
- padding:12px;
- background:radial-gradient(circle,#46351d,#111116 70%)
+position:absolute;
+inset:0;
+display:flex;
+align-items:center;
+justify-content:center;
+background:radial-gradient(circle,#172443,#080d20 75%);
 }
-.scenario-placeholder .big-ico{font-size:42px}
-.scenario-placeholder strong{
- font-size:clamp(16px,3vw,23px);
- color:var(--gold3)
+
+.scenario-placeholder .big-ico{
+font-size:42px;
 }
-.scenario-card.has-image .scenario-placeholder{display:none}
+
+.scenario-card.has-image .scenario-placeholder{
+display:none;
+}
+
+/* قاب نام سناریو */
+
 .scenario-card .scenario-caption{
- position:absolute;
- right:0;
- left:0;
- bottom:0;
- padding:9px 5px;
- color:#fff0bd;
- font-weight:900;
- font-size:14px;
- background:linear-gradient(transparent,#000e)
+position:absolute;
+right:0;
+left:0;
+bottom:0;
+min-height:43px;
+box-sizing:border-box;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:9px 5px;
+color:#fff;
+font-weight:900;
+font-size:clamp(12px,3.2vw,16px);
+text-align:center;
+background:linear-gradient(110deg,#101b38,#1c2c50,#101b38);
+border-top:2px solid #e4bd69;
+box-shadow:0 -3px 12px #e4bd6940,inset 0 1px 5px #fff2;
+z-index:3;
+overflow:hidden;
 }
-.scenario-card.has-image .scenario-caption{display:none}
+
+.scenario-card .scenario-caption::after{
+content:"";
+position:absolute;
+top:0;
+bottom:0;
+width:45%;
+right:-60%;
+background:linear-gradient(90deg,transparent,#fff8,transparent);
+transform:skewX(-25deg);
+animation:scenarioCaptionLight 3.5s infinite;
+pointer-events:none;
+}
+
+@keyframes scenarioCaptionLight{
+0%{right:-60%}
+65%,100%{right:120%}
+}
 
 /* جزئیات سناریو */
 
@@ -2203,39 +2238,6 @@ let scenarioLoadError='';
 
 const $=id=>document.getElementById(id);
 
-function safe(v){
- return String(v??'').replace(/[&<>"']/g,c=>({
-  '&':'&amp;',
-  '<':'&lt;',
-  '>':'&gt;',
-  '"':'&quot;',
-  "'":'&#39;'
- }[c]));
-}
-
-function save(){
- try{
-  localStorage.setItem(KEY,JSON.stringify(data));
-  return true;
- }catch(e){
-  console.error(e);
-  alert('ذخیره اطلاعات انجام نشد؛ فضای مرورگر را بررسی کن.');
-  return false;
- }
-}
-
-function load(){
- try{
-  const s=JSON.parse(localStorage.getItem(KEY)||'null');
-  if(s){
-   data={
-    ...defaults,
-    ...s,
-    profile:{...defaults.profile,...(s.profile||{})},
-    group:{...defaults.group,...(s.group||{})},
-    shopItems:{...defaults.shopItems,...(s.shopItems||{})},
-    homeButtonImages:{...defaults.homeButtonImages,...(s.homeButtonImages||{})}
-   };
   }
  }catch(e){
   console.warn('Saved data could not be loaded',e);
@@ -2656,48 +2658,49 @@ function selectShopItem(cat,i){
  }
 }
 
-/* نمایش سناریوها */
+/* نمایش سناریوها با قاب طلایی */
 
 function renderScenarios(){
- const list=$('scenariosList');
- if(!list)return;
+const list=$('scenariosList');
+if(!list)return;
 
- if(scenariosLoading){
-  list.innerHTML='<div class="empty">در حال دریافت سناریوها از سرور...</div>';
-  return;
- }
+if(scenariosLoading){
+list.innerHTML='<div class="empty">در حال دریافت سناریوها از سرور...</div>';
+return;
+}
 
- if(!scenariosLoaded){
-  loadRemoteScenarios();
-  return;
- }
+if(!scenariosLoaded){
+loadRemoteScenarios();
+return;
+}
 
- const scenarios=getAllScenarios();
+const scenarios=getAllScenarios();
 
- if(!scenarios.length){
-  list.innerHTML='<div class="empty">هنوز سناریویی ثبت نشده است.</div>';
-  return;
- }
+if(!scenarios.length){
+list.innerHTML='<div class="empty">هنوز سناریویی ثبت نشده است.</div>';
+return;
+}
 
- list.innerHTML=scenarios.map(s=>{
-  const hasImage=!!s.image;
+list.innerHTML=scenarios.map(s=>{
+const hasImage=!!s.image;
 
-  return `
-   <button class="scenario-card ${hasImage?'has-image':''}"
-    onclick="openScenario('${safe(s.id)}')">
+return `
+<button class="scenario-card ${hasImage?'has-image':''}"
+onclick="openScenario('${safe(s.id)}')">
 
-    ${hasImage?`
-     <img src="${safe(s.image)}"
-      alt="${safe(s.name)}"
-      onerror="this.parentElement.classList.remove('has-image');this.remove()">
-    `:''}
+${hasImage?`
+ <img src="${safe(s.image)}"
+  alt="${safe(s.name)}"
+  onerror="this.parentElement.classList.remove('has-image');this.remove()">
+`:''}
 
-    <span class="scenario-placeholder">
-     <span class="big-ico">🎭</span>
-     <strong>${safe(s.name)}</strong>
-    </span>
+<span class="scenario-placeholder">
+ <span class="big-ico">🎭</span>
+</span>
 
-    <span class="scenario-caption">${safe(s.name)}</span>
+<span class="scenario-caption">
+ ${safe(s.name)}
+</span>
 
    </button>
   `;
