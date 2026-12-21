@@ -2238,11 +2238,41 @@ let scenarioLoadError='';
 
 const $=id=>document.getElementById(id);
 
+function save(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(data));
+  return true;
+ }catch(e){
+  console.error('Save error:',e);
+  alert('ذخیره اطلاعات ناموفق بود.');
+  return false;
+ }
+}
+
+function load(){
+ try{
+  const saved=localStorage.getItem(KEY);
+  if(saved){
+   const parsed=JSON.parse(saved);
+
+   data={
+    ...defaults,
+    ...parsed,
+    profile:{...defaults.profile,...(parsed.profile||{})},
+    group:{...defaults.group,...(parsed.group||{})},
+    shopItems:{...defaults.shopItems,...(parsed.shopItems||{})},
+    homeButtonImages:{
+     ...defaults.homeButtonImages,
+     ...(parsed.homeButtonImages||{})
+    }
+   };
   }
  }catch(e){
   console.warn('Saved data could not be loaded',e);
  }
 }
+
+const $=id=>document.getElementById(id);
 
 function openDB(){
  return new Promise((res,rej)=>{
