@@ -917,6 +917,29 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 }
 .gallery-item button{width:100%;margin-top:8px}
 
+/* طراحی حرفه‌ای صفحه پروفایل */
+.profile-page-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:0 0 18px;padding:8px 2px;color:#fff0bd;font-size:clamp(25px,5vw,38px);font-weight:950;text-align:center;text-shadow:0 0 14px #d7a83c88}
+.profile-page-head .back-btn{justify-self:start}
+.profile-hero{display:flex;align-items:center;justify-content:center;gap:clamp(18px,5vw,48px);padding:clamp(18px,4vw,34px);border:1px solid #d6ad55;border-radius:25px;background:radial-gradient(ellipse at 20% 10%,#443018,#15151b 58%,#090a0e);box-shadow:0 0 22px #d6ad5540,inset 0 0 25px #d6ad5512;margin-bottom:16px;position:relative;overflow:hidden}
+.profile-hero:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 18px #eac66a22}
+.profile-hero-avatar{width:clamp(230px,42vw,360px);height:clamp(230px,42vw,360px);flex:0 0 auto;border-radius:50%;padding:7px;background:linear-gradient(135deg,#fff2b8,#a97825,#fff0ad,#75501b);box-shadow:0 0 28px #d9ae5266,0 0 58px #d9ae5230;position:relative;z-index:1}
+.profile-hero-avatar .avatar-core{width:100%;height:100%;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#111;font-size:clamp(65px,12vw,110px)}
+.profile-hero-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.profile-identity{min-width:0;position:relative;z-index:1;text-align:right;flex:1}
+.profile-kicker{color:#c9a65a;letter-spacing:2px;font-size:12px;font-weight:900}
+.profile-identity h2{font-size:clamp(27px,5vw,45px);color:#fff0bd;margin:9px 0;text-shadow:0 0 14px #d8ae5666;overflow-wrap:anywhere}
+.profile-rank-line,.profile-group-line{font-size:clamp(16px,2.5vw,21px);font-weight:800;color:#eee2c5;margin-top:12px;padding:12px 15px;border:1px solid #b58a46aa;border-radius:13px;background:#080a10aa;box-shadow:inset 0 0 12px #d4a94a18}
+.profile-rank-line b{color:#f4d47e}
+.profile-group-line{color:#d9c18b}
+.profile-edit-card{padding:20px;border:1px solid #98713a;border-radius:20px;background:linear-gradient(145deg,#1b1a18,#0c0d12);box-shadow:0 0 20px #bd914322;margin-bottom:14px}
+.profile-section-title{font-size:21px;font-weight:900;color:#f2d48e;margin-bottom:12px}
+.profile-edit-card input{width:100%;box-sizing:border-box;margin:8px 0 12px}
+.profile-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.profile-stats-grid>div{padding:14px;border:1px solid #8e6b39;border-radius:15px;background:linear-gradient(145deg,#1c1a16,#0b0d12);box-shadow:0 0 13px #d2a74a20;text-align:center;min-width:0}
+.profile-stats-grid span{display:block;color:#bdb19a;font-size:13px}
+.profile-stats-grid b{display:block;color:#f4d47e;font-size:20px;margin-top:6px;overflow-wrap:anywhere}
+@media(max-width:600px){.profile-hero{flex-direction:column;text-align:center}.profile-identity{text-align:center;width:100%}.profile-hero-avatar{width:min(64vw,300px);height:min(64vw,300px)}.profile-page-head{font-size:24px}}
+
 /* پروفایل */
 
 .profile-modal{
@@ -1701,15 +1724,15 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 .shop-title:after{content:"";position:absolute;left:8%;right:8%;bottom:-7px;height:2px;background:linear-gradient(90deg,transparent,#f5ce73,transparent);box-shadow:0 0 9px #f5c65b}
 .shop-wallet{justify-self:end;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;min-width:92px;padding:9px 10px;border:1px solid #d5a64a;border-radius:13px;background:linear-gradient(145deg,#292015,#090a0f);box-shadow:0 0 13px #d5a64a44;color:#fff0c5;font-size:12px}
 .shop-wallet strong{font-size:18px;color:#fff;font-weight:1000}.shop-wallet b{font-size:17px}
-.shop-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
-.shop-category-tile{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;min-width:0;min-height:clamp(105px,29vw,155px);padding:10px 5px;border:1px solid #bd914c;border-radius:16px;background:linear-gradient(145deg,#24201a,#0b0d14 70%);color:#fff0c5;box-shadow:0 5px 18px #0008,inset 0 0 14px #d7a84a12;cursor:pointer}
+.shop-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.shop-category-tile{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;min-width:0;min-height:clamp(135px,36vw,190px);padding:14px 7px;border:1.5px solid #bd914c;border-radius:18px;background:linear-gradient(145deg,#24201a,#0b0d14 70%);color:#fff0c5;box-shadow:0 5px 18px #0008,inset 0 0 14px #d7a84a12;cursor:pointer}
 .shop-category-tile:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 25%,#fff2 48%,transparent 70%);transform:translateX(-130%);animation:shopSweep 5s ease-in-out infinite;pointer-events:none}
 @keyframes shopSweep{0%,65%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
-.shop-category-tile .shop-tile-icon{font-size:clamp(27px,7vw,43px);line-height:1;color:#f2cc78;text-shadow:0 0 12px #d9a74477}
-.shop-category-tile strong{font-size:clamp(13px,3.6vw,17px);font-weight:950;position:relative;z-index:1}
-.shop-category-tile.shop-diamond-feature{grid-column:2;grid-row:3;min-height:clamp(125px,35vw,180px);border:2px solid #e6bd60;box-shadow:0 0 18px #d9a74455,inset 0 0 20px #d9a74422}
+.shop-category-tile .shop-tile-icon{font-size:clamp(34px,8.5vw,52px);line-height:1;color:#f2cc78;text-shadow:0 0 12px #d9a74477}
+.shop-category-tile strong{font-size:clamp(15px,4vw,20px);font-weight:950;position:relative;z-index:1}
+.shop-category-tile.shop-diamond-feature{grid-column:2;grid-row:3;min-height:clamp(270px,72vw,380px);border:2px solid #e6bd60;box-shadow:0 0 22px #d9a74477,0 0 42px #d9a74433,inset 0 0 28px #d9a74433}.shop-category-tile.shop-diamond-feature .shop-tile-icon{font-size:clamp(52px,13vw,78px)}.shop-category-tile.shop-diamond-feature strong{font-size:clamp(19px,5vw,25px)}
 .shop-support-btn{display:block;width:min(100%,340px);margin:24px auto 8px;padding:14px;border:1px solid #d7ad5b;border-radius:14px;background:linear-gradient(110deg,#17130e,#3a2a13,#17130e);color:#fff1c9;font-size:19px;font-weight:950;box-shadow:0 0 16px #d9a74455}
-@media(max-width:380px){.shop-topbar{grid-template-columns:auto 1fr auto;gap:5px}.shop-back{padding:9px;font-size:12px}.shop-wallet{min-width:78px;padding:7px 5px;font-size:10px}.shop-category-grid{gap:8px}.shop-category-tile{border-radius:12px}}
+@media(max-width:380px){.shop-topbar{grid-template-columns:auto 1fr auto;gap:5px}.shop-back{padding:9px;font-size:12px}.shop-wallet{min-width:78px;padding:7px 5px;font-size:10px}.shop-category-grid{gap:10px}.shop-category-tile{border-radius:14px;min-height:clamp(125px,34vw,165px)}.shop-category-tile.shop-diamond-feature{min-height:clamp(250px,68vw,330px)}}
 </style>
 </head>
 
@@ -1800,7 +1823,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   <button class="category-card" onclick="openTeenRooms()"><span class="big-ico">♟</span><strong>نوجوانان</strong></button>
   <button class="category-card" onclick="showPage('stars')"><span class="big-ico">✦</span><strong>ستارگان</strong></button>
   <button class="category-card" onclick="showPage('league')"><span class="big-ico">🏆</span><strong>لیگ STAR</strong></button>
-  <button class="category-card" onclick="showPage('support')"><span class="big-ico">◈</span><strong>پشتیبانی</strong></button>
+  <button class="category-card" onclick="showPage('support')"><span class="big-ico">◈</span><strong>اتاق پشتیبانی</strong></button>
   <button class="category-card" onclick="showPage('complaints')"><span class="big-ico">✉</span><strong>شکایات</strong></button>
  </div>
 </section>
@@ -2020,13 +2043,26 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 </section>
 
 <section class="view" id="profile">
- <div class="view-head"><h2>پروفایل بازیکن</h2><button class="back-btn" onclick="showPage('home')">بازگشت</button></div>
- <div class="card">
-  <div class="modal-avatar"><div class="avatar-core" id="profileAvatar">👤</div></div>
-  <h2 id="profileName" style="text-align:center"></h2>
-  <p style="text-align:center">رتبه: <b id="profileRank"></b></p>
+ <div class="profile-page-head"><button class="back-btn" onclick="showPage('home')">بازگشت</button><div>پروفایل بازیکن</div><span></span></div>
+ <div class="profile-hero">
+  <div class="profile-hero-avatar"><div class="avatar-core" id="profileAvatar">👤</div></div>
+  <div class="profile-identity">
+   <div class="profile-kicker">MAFIA STAR PLAYER</div>
+   <h2 id="profileName"></h2>
+   <div class="profile-rank-line">رتبه: <b id="profileRank"></b></div>
+   <div class="profile-group-line" id="profileGroup">شما در هیچ گروهی عضو نیستید</div>
+  </div>
+ </div>
+ <div class="profile-edit-card">
+  <div class="profile-section-title">تنظیمات پروفایل</div>
   <label>نام بازیکن</label><input id="playerName" placeholder="نام بازیکن">
   <button class="gold-btn" onclick="saveProfile()">ذخیره نام</button>
+ </div>
+ <div class="profile-stats-grid">
+  <div><span>تعداد بازی‌ها</span><b id="profileGames">0</b></div>
+  <div><span>پیروزی‌ها</span><b id="profileWins">0</b></div>
+  <div><span>شکست‌ها</span><b id="profileLosses">0</b></div>
+  <div><span>کد دعوت</span><b id="profileReferral">MS-NEW</b></div>
  </div>
 </section>
 
@@ -2587,12 +2623,19 @@ function renderHome(){
 function renderProfile(){
  const p=data.profile;
 
- $('profileName').textContent=p.name||'';
+ $('profileName').textContent=p.name||'بازیکن';
  $('profileRank').textContent=p.rank||'ثبت نشده';
  $('playerName').value=p.name||'';
-
+ const groupName=(data.group&&data.group.name)||p.group||'';
+ $('profileGroup').textContent=groupName&&groupName!=='بدون گروه'
+  ?'گروه شما: '+groupName
+  :'شما در هیچ گروهی عضو نیستید';
+ $('profileGames').textContent=p.games??0;
+ $('profileWins').textContent=p.wins??0;
+ $('profileLosses').textContent=p.losses??0;
+ $('profileReferral').textContent=p.referral||'MS-NEW';
  $('profileAvatar').innerHTML=p.avatar
-  ?`<img src="${safe(p.avatar)}" alt="">`
+  ?`<img src="${safe(p.avatar)}" alt="تصویر پروفایل">`
   :'👤';
 }
 
