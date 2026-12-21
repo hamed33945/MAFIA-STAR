@@ -1637,6 +1637,25 @@ textarea{min-height:95px;resize:vertical}
 .room-time-item label{margin:0 0 6px!important;font-size:12px!important}
 .room-time-item input{width:100%;min-height:39px;padding:7px;border-radius:8px;border:1px solid #75613d;background:#080d16;color:#fff;text-align:center;font-size:16px}
 .room-time-note{color:#cbb98e;font-size:11px;margin:9px 2px 0}
+
+.room-picker-trigger{width:100%;min-height:52px;border:1px solid #c69b53;border-radius:12px;background:linear-gradient(135deg,#202536,#10131c);color:#fff;font:900 15px inherit;text-align:right;padding:12px;}
+.room-scenario-picker{display:none;position:fixed;inset:8vh 5vw;z-index:10020;background:#10131b;border:1px solid #c69b53;border-radius:18px;padding:13px;overflow:auto;box-shadow:0 0 0 100vmax #000c,0 0 28px #d6a94a55}
+.room-scenario-picker.open{display:block}
+.room-picker-head{display:flex;justify-content:space-between;align-items:center;color:#f3d58c;margin-bottom:12px}
+.room-picker-head button{border:0;background:#292d3b;color:white;border-radius:8px;padding:7px 12px}
+.room-scenario-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.room-scenario-choice{min-width:0;padding:5px;border:1px solid #66512e;border-radius:11px;background:#171c29;color:#fff;display:flex;flex-direction:column;gap:6px;align-items:center}
+.room-scenario-choice img,.room-scenario-empty{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:7px;background:linear-gradient(145deg,#26334a,#11151e);display:grid;place-items:center;color:#d7b45e;font-size:24px}
+.room-scenario-choice b{font-size:12px;text-align:center;line-height:1.5}
+.room-scenario-choice.selected{border:2px solid #e5bd64;box-shadow:0 0 10px #e5bd6455}
+.room-background-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:7px}
+.room-background-choice{padding:3px;border:1px solid #68532f;border-radius:10px;background:#10131b}
+.room-background-choice span{display:block;width:100%;aspect-ratio:3/4;border-radius:7px;background:linear-gradient(145deg,#3a2c1a,#07090e)}
+.room-background-choice[data-bg="red"] span{background:linear-gradient(145deg,#6a171d,#09090d)}
+.room-background-choice[data-bg="blue"] span{background:linear-gradient(145deg,#173b60,#090d17)}
+.room-background-choice[data-bg="green"] span{background:linear-gradient(145deg,#174b39,#080e0c)}
+.room-background-choice.selected{border:2px solid #e5bd64;box-shadow:0 0 9px #e5bd6455}
+@media(max-width:420px){.room-scenario-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 .role-placeholder{display:block;width:100%;aspect-ratio:3/4;visibility:hidden;pointer-events:none}
 .role-flip{transition:none}
 .role-flip.flipped{touch-action:pan-y}
@@ -1769,48 +1788,28 @@ textarea{min-height:95px;resize:vertical}
   </div>
 
   <label>نام اتاق</label>
-  <input id="roomName" placeholder="نام اتاق را وارد کن">
+  <select id="roomName"><option value="">انتخاب از نام‌های تأییدشده</option></select>
 
   <label>انتخاب سناریو</label>
-  <select id="roomScenario">
-   <option value="">انتخاب سناریو</option>
-  </select>
-
-  <label>ظرفیت اتاق</label>
-  <select id="roomCapacity">
-   <option value="10">۱۰ نفر</option>
-   <option value="12">۱۲ نفر</option>
-   <option value="15">۱۵ نفر</option>
-   <option value="16">۱۶ نفر</option>
-   <option value="20">۲۰ نفر</option>
-  </select>
+  <button type="button" class="room-picker-trigger" id="roomScenarioTrigger" onclick="openScenarioPicker()">انتخاب سناریو</button>
+  <input type="hidden" id="roomScenario" value="">
+  <div class="room-scenario-picker" id="roomScenarioPicker">
+   <div class="room-picker-head"><b>انتخاب سناریو</b><button type="button" onclick="closeScenarioPicker()">✕</button></div>
+   <div class="room-scenario-grid" id="roomScenarioGrid"></div>
+  </div>
 
   <label>پس‌زمینه اتاق</label>
-  <select id="roomBackground">
-   <option value="dark">مشکی و طلایی</option>
-   <option value="red">قرمز و مشکی</option>
-   <option value="blue">آبی و مشکی</option>
-   <option value="green">سبز و مشکی</option>
-  </select>
+  <div class="room-background-grid" id="roomBackgroundGrid">
+   <button type="button" class="room-background-choice selected" data-bg="dark" onclick="selectRoomBackground(this)" aria-label="پس‌زمینه اول"><span></span></button>
+   <button type="button" class="room-background-choice" data-bg="red" onclick="selectRoomBackground(this)" aria-label="پس‌زمینه دوم"><span></span></button>
+   <button type="button" class="room-background-choice" data-bg="blue" onclick="selectRoomBackground(this)" aria-label="پس‌زمینه سوم"><span></span></button>
+   <button type="button" class="room-background-choice" data-bg="green" onclick="selectRoomBackground(this)" aria-label="پس‌زمینه چهارم"><span></span></button>
+  </div>
+  <input type="hidden" id="roomBackground" value="dark">
 
   <label>جایزه بازی</label>
   <input id="roomPrize" type="number" min="0"
    placeholder="مقدار جایزه">
-
-  <label>زمان صحبت هر بازیکن (ثانیه)</label>
-  <select id="roomTalkTime">
-   <option value="30">۳۰ ثانیه</option>
-   <option value="45">۴۵ ثانیه</option>
-   <option value="60" selected>۶۰ ثانیه</option>
-   <option value="90">۹۰ ثانیه</option>
-  </select>
-
-  <label>زمان دفاع (ثانیه)</label>
-  <select id="roomDefenseTime">
-   <option value="30">۳۰ ثانیه</option>
-   <option value="45" selected>۴۵ ثانیه</option>
-   <option value="60">۶۰ ثانیه</option>
-  </select>
 
   <label class="room-check">
    <input type="checkbox" id="roomPrivate">
@@ -1824,15 +1823,15 @@ textarea{min-height:95px;resize:vertical}
 
   <div class="room-time-panel" id="roomTimePanel">
    <div class="room-time-grid">
-    <div class="room-time-item"><label for="timeIntro">روز معارفه (دقیقه)</label><input id="timeIntro" type="number" min="0" max="180" value="5"></div>
-    <div class="room-time-item"><label for="timeMain">نوبت اصلی (دقیقه)</label><input id="timeMain" type="number" min="0" max="180" value="3"></div>
-    <div class="room-time-item"><label for="timeChallenge">زمان چالش (دقیقه)</label><input id="timeChallenge" type="number" min="0" max="180" value="2"></div>
-    <div class="room-time-item"><label for="timeMafiaNight">شب مافیا (دقیقه)</label><input id="timeMafiaNight" type="number" min="0" max="180" value="2"></div>
-    <div class="room-time-item"><label for="timeCitizenNight">شب شهروندان (دقیقه)</label><input id="timeCitizenNight" type="number" min="0" max="180" value="2"></div>
-    <div class="room-time-item"><label for="timeChaos">زمان هرج‌ومرج (دقیقه)</label><input id="timeChaos" type="number" min="0" max="180" value="2"></div>
-    <div class="room-time-item"><label for="timeAnalysis">تحلیل پایان بازی (دقیقه)</label><input id="timeAnalysis" type="number" min="0" max="180" value="5"></div>
+    <div class="room-time-item"><label for="timeIntro">روز معارفه (ثانیه)</label><input id="timeIntro" type="number" min="0" max="10800" value="5"></div>
+    <div class="room-time-item"><label for="timeMain">نوبت اصلی (ثانیه)</label><input id="timeMain" type="number" min="0" max="10800" value="3"></div>
+    <div class="room-time-item"><label for="timeChallenge">زمان چالش (ثانیه)</label><input id="timeChallenge" type="number" min="0" max="10800" value="2"></div>
+    <div class="room-time-item"><label for="timeMafiaNight">شب مافیا (ثانیه)</label><input id="timeMafiaNight" type="number" min="0" max="10800" value="2"></div>
+    <div class="room-time-item"><label for="timeCitizenNight">شب شهروندان (ثانیه)</label><input id="timeCitizenNight" type="number" min="0" max="10800" value="2"></div>
+    <div class="room-time-item"><label for="timeChaos">زمان هرج‌ومرج (ثانیه)</label><input id="timeChaos" type="number" min="0" max="10800" value="2"></div>
+    <div class="room-time-item"><label for="timeAnalysis">تحلیل پایان بازی (ثانیه)</label><input id="timeAnalysis" type="number" min="0" max="10800" value="5"></div>
    </div>
-   <div class="room-time-note">برای هر مرحله زمان را به دقیقه وارد کن؛ مقدار صفر یعنی بدون محدودیت زمانی.</div>
+   <div class="room-time-note">برای هر مرحله زمان را به ثانیه وارد کن؛ مقدار صفر یعنی بدون محدودیت زمانی.</div>
   </div>
 
  </div>
@@ -1852,9 +1851,9 @@ textarea{min-height:95px;resize:vertical}
  <div class="view-head"><h2>اتاق‌های بازی</h2><button class="back-btn" onclick="showPage('start')">بازگشت</button></div>
  <div class="card">
   <h3>ساخت اتاق جدید</h3>
-  <label>نام اتاق</label><input id="roomName" placeholder="نام اتاق">
+  <label>نام اتاق</label><input id="legacyRoomName" placeholder="نام اتاق">
   <label>ظرفیت</label>
-  <select id="roomCapacity">
+  <select id="legacyRoomCapacity">
    <option value="10">۱۰ نفر</option>
    <option value="12">۱۲ نفر</option>
    <option value="15">۱۵ نفر</option>
@@ -2807,8 +2806,8 @@ async function closeRoleCard(card){
   const dy=target.top+target.height/2-(from.top+from.height/2);
   const sx=target.width/from.width, sy=target.height/from.height;
   const anim=card.animate([
-   {transform:'translate(-50%,-50%) scale(1,1)'},
-   {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${sx},${sy})`}
+   {transform:'translate3d(-50%,-50%,0) scale(1,1)'},
+   {transform:`translate3d(calc(-50% + ${dx}px),calc(-50% + ${dy}px),0) scale(${sx},${sy})`}
   ],{duration,easing:'cubic-bezier(.22,.61,.36,1)',fill:'forwards'});
   await anim.finished.catch(()=>{});
  }
@@ -2848,8 +2847,8 @@ async function flipRoleCard(card){
  const dy=start.top+start.height/2-(end.top+end.height/2);
  const sx=start.width/end.width, sy=start.height/end.height;
  const anim=card.animate([
-  {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${sx},${sy})`},
-  {transform:'translate(-50%,-50%) scale(1,1)'}
+  {transform:`translate3d(calc(-50% + ${dx}px),calc(-50% + ${dy}px),0) scale(${sx},${sy})`},
+  {transform:'translate3d(-50%,-50%,0) scale(1,1)'}
  ],{duration,easing:'cubic-bezier(.22,.61,.36,1)',fill:'both'});
  await anim.finished.catch(()=>{});
  anim.cancel();
@@ -2951,17 +2950,38 @@ function toggleRoomTimes(){
 }
 
 function openCreateRoom(){
- const select=$('roomScenario');
-
- select.innerHTML='<option value="">انتخاب سناریو</option>';
-
- getAllScenarios().forEach(s=>{
-  select.innerHTML+=`
-   <option value="${safe(s.id)}">${safe(s.name)}</option>
-  `;
+ const grid=$('roomScenarioGrid');
+ grid.innerHTML=getAllScenarios().map(s=>{
+  const img=s.image||s.imageUrl||'';
+  return `<button type="button" class="room-scenario-choice" data-id="${safe(s.id)}" onclick="selectRoomScenario(this)">
+   ${img?`<img src="${safe(img)}" alt="">`:'<span class="room-scenario-empty">✦</span>'}
+   <b>${safe(s.name||s.title||'سناریو')}</b>
+  </button>`;
+ }).join('');
+ const names=$('roomName');
+ names.innerHTML='<option value="">انتخاب از نام‌های تأییدشده</option>';
+ const approved=Array.isArray(data.approvedRoomNames)?data.approvedRoomNames:[];
+ approved.forEach(item=>{
+  const value=typeof item==='string'?item:(item.name||item.title||'');
+  if(value) names.add(new Option(value,value));
  });
-
  $('createRoomModal').classList.add('open');
+}
+
+function openScenarioPicker(){ $('roomScenarioPicker').classList.add('open'); }
+function closeScenarioPicker(){ $('roomScenarioPicker').classList.remove('open'); }
+function selectRoomScenario(button){
+ const id=button.dataset.id;
+ const item=getAllScenarios().find(x=>String(x.id)===String(id));
+ if(!item)return;
+ $('roomScenario').value=id;
+ $('roomScenarioTrigger').textContent=item.name||item.title||'سناریو انتخاب شد';
+ document.querySelectorAll('.room-scenario-choice').forEach(x=>x.classList.toggle('selected',x===button));
+ closeScenarioPicker();
+}
+function selectRoomBackground(button){
+ document.querySelectorAll('.room-background-choice').forEach(x=>x.classList.toggle('selected',x===button));
+ $('roomBackground').value=button.dataset.bg;
 }
 
 function closeCreateRoom(){
@@ -3116,17 +3136,16 @@ async function createRoom(){
  button.disabled=true;
  button.textContent='در حال ساخت...';
 
+ const capacity=16; // مقدار پیش‌فرض داخلی؛ گزینه ظرفیت در فرم نمایش داده نمی‌شود.
+
  const code=Math.random()
   .toString(36)
   .slice(2,8)
   .toUpperCase();
 
- const capacity=Number($('roomCapacity').value);
 
  const settings={
   prize:Number($('roomPrize').value)||0,
-  talk_time:Number($('roomTalkTime').value),
-  defense_time:Number($('roomDefenseTime').value),
   phase_times:{
    introduction:Number($('timeIntro').value)||0,
    main_turn:Number($('timeMain').value)||0,
@@ -3140,9 +3159,9 @@ async function createRoom(){
 
  const payload={
   title:name,
-  owner:data.profile.name||'بازیکن',
   capacity:capacity,
   max_players:capacity,
+  owner:data.profile.name||'بازیکن',
   room_code:code,
   room_status:'waiting',
   status:'waiting',
