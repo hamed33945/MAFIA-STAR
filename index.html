@@ -778,6 +778,12 @@ textarea{min-height:95px;resize:vertical}
  transition:none
 }
 .role-flip.flipped .role-flip-inner{height:100%}
+html.role-card-open,html.role-card-open body{overflow:hidden!important;overscroll-behavior:none!important}
+.role-flip.flipped{touch-action:pan-y}
+.role-flip.flipped .role-face{overflow:hidden}
+.role-back-content{width:100%;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:2px 4px 12px}
+.role-confirm{flex:0 0 auto;width:min(100%,340px);min-height:58px;margin:14px auto 2px;padding:12px 24px;border:2px solid #a8ffc1;border-radius:16px;background:linear-gradient(135deg,#087b3c,#12b85c 55%,#08723a);color:#fff;font:900 clamp(19px,5vw,25px) inherit;box-shadow:0 5px 0 #034b28,0 0 12px #19d66b88,0 0 26px #10c96a55,inset 0 2px 8px #ffffff55;text-shadow:0 2px 3px #034b28;cursor:pointer;transition:transform .15s,filter .15s}
+.role-confirm:active{transform:translateY(3px);filter:brightness(1.12);box-shadow:0 2px 0 #034b28,0 0 18px #19d66b}
 .role-flip.closing .role-flip-inner{transform:rotateY(0deg)}
 .role-flip-inner{
  position:relative;
@@ -2766,7 +2772,7 @@ function makeRoleCard(role){
  const team=role.team||'مشخص نشده';
 
  return `
-  <button type="button" class="role-flip" onclick="flipRoleCard(this)">
+  <div class="role-flip" role="button" tabindex="0" onclick="flipRoleCard(this)">
    <div class="role-flip-inner">
 
     <div class="role-face role-front ${image?'has-image':'no-image'}">
@@ -2777,14 +2783,17 @@ function makeRoleCard(role){
     </div>
 
     <div class="role-face role-back">
-     <strong>${safe(name)}</strong>
-     <p>${safe(description)}</p>
-     ${ability?`<p>${safe(ability)}</p>`:''}
-     <div class="role-team">${safe(team)}</div>
+     <div class="role-back-content">
+      <strong>${safe(name)}</strong>
+      <p>${safe(description)}</p>
+      ${ability?`<p>${safe(ability)}</p>`:''}
+      <div class="role-team">${safe(team)}</div>
+     </div>
+     <button type="button" class="role-confirm" onclick="event.stopPropagation();confirmRoleCard(this)">تایید</button>
     </div>
 
    </div>
-  </button>
+  </div>
  `;
 }
 
@@ -2817,20 +2826,24 @@ async function closeRoleCard(card){
  if(inner) inner.style.removeProperty('transition');
  if(placeholder){placeholder.remove();card._rolePlaceholder=null;}
  activeRoleCard=null;
+ document.documentElement.classList.remove('role-card-open');
+}
+
+function confirmRoleCard(button){
+ const card=button.closest('.role-flip');
+ if(!card || roleFlipBusy || card!==activeRoleCard) return;
+ roleFlipBusy=true;
+ closeRoleCard(card).finally(()=>{roleFlipBusy=false;});
 }
 
 async function flipRoleCard(card){
  if(!card || roleFlipBusy) return;
- if(card.classList.contains('flipped')){
-  roleFlipBusy=true;
-  await closeRoleCard(card);
-  roleFlipBusy=false;
-  return;
- }
+ if(card.classList.contains('flipped')) return;
  roleFlipBusy=true;
  // اگر کارت دیگری باز است، ابتدا کامل به جای خودش برگردد.
  if(activeRoleCard && activeRoleCard!==card){
-  await closeRoleCard(activeRoleCard);
+  roleFlipBusy=false;
+  return;
  }
  const duration=300;
  const start=card.getBoundingClientRect();
@@ -2841,6 +2854,7 @@ async function flipRoleCard(card){
  card.parentNode.insertBefore(placeholder,card);
  card._rolePlaceholder=placeholder;
  card.classList.add('flipped');
+ document.documentElement.classList.add('role-card-open');
  activeRoleCard=card;
  const end=card.getBoundingClientRect();
  const dx=start.left+start.width/2-(end.left+end.width/2);
