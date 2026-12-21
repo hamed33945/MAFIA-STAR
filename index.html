@@ -2440,9 +2440,8 @@ async function loadRemoteScenarios(force=false){
  scenarioLoadError='';
 
  const list=$('scenariosList');
- if(list){
-  list.innerHTML='<div class="empty">در حال دریافت سناریوها از سرور...</div>';
- }
+ // سناریوهای پیش‌فرض را همان لحظه نشان بده؛ منتظر پاسخ سرور نمان.
+ renderScenarios();
 
  try{
   let result;
