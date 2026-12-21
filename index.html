@@ -2272,6 +2272,8 @@ function load(){
  }
 }
 
+
+
 function openDB(){
  return new Promise((res,rej)=>{
   if(!('indexedDB' in window))return rej(new Error('IndexedDB unavailable'));
@@ -2326,10 +2328,24 @@ function refreshPage(id){
 /* ارتباط با PocketBase */
 
 async function pbGet(path){
- const response=await fetch(PB_URL+path,{
-  method:'GET',
-  headers:{'Accept':'application/json'}
- });
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),15000);
+
+ let response;
+ try{
+  response=await fetch(PB_URL+path,{
+   method:'GET',
+   headers:{'Accept':'application/json'},
+   signal:controller.signal
+  });
+ }catch(e){
+  if(e.name==='AbortError'){
+   throw new Error('زمان پاسخ‌گویی سرور تمام شد. اتصال اینترنت یا وضعیت PocketBase را بررسی کن.');
+  }
+  throw new Error('اتصال به سرور برقرار نشد. اینترنت یا آدرس PocketBase را بررسی کن.');
+ }finally{
+  clearTimeout(timeout);
+ }
 
  let result;
  try{
@@ -2341,10 +2357,10 @@ async function pbGet(path){
  if(!response.ok){
   const message=result?.message||result?.data?.message||'';
   if(response.status===403){
-   throw new Error('دسترسی خواندن اطلاعات در PocketBase مجاز نیست. قوانین list و view را بررسی کن.');
+   throw new Error('دسترسی خواندن اطلاعات در PocketBase مجاز نیست. قوانین list و view کالکشن scenarios را بررسی کن.');
   }
   if(response.status===404){
-   throw new Error('کالکشن یا رکورد موردنظر در PocketBase پیدا نشد.');
+   throw new Error('کالکشن scenarios در PocketBase پیدا نشد.');
   }
   throw new Error(message||`خطای سرور (${response.status})`);
  }
@@ -2466,21 +2482,27 @@ async function loadRemoteScenarios(force=false){
 
   renderScenarios();
 
-  if($('adminPanel').classList.contains('open')){
+  if($('adminPanel')?.classList.contains('open')){
    renderAdminPanel();
   }
 
  }catch(error){
   console.error('PocketBase scenarios error:',error);
   scenarioLoadError=error.message||'خطای نامشخص';
+  scenariosLoaded=true;
+
+  // اگر سرور پاسخ نداد، سناریوهای پیش‌فرض همچنان نمایش داده شوند.
+  renderScenarios();
 
   if(list){
-   list.innerHTML=`
-    <div class="empty" style="grid-column:1/-1">
-     <strong style="color:#f0c77b">دریافت سناریوها ناموفق بود</strong>
-     <p>${safe(scenarioLoadError)}</p>
-     <button class="gold-btn" onclick="loadRemoteScenarios(true)">تلاش دوباره</button>
-    </div>`;
+   const warning=document.createElement('div');
+   warning.className='empty';
+   warning.style.gridColumn='1/-1';
+   warning.innerHTML=`
+    <strong style="color:#f0c77b">اتصال به سرور سناریوها برقرار نشد</strong>
+    <p>${safe(scenarioLoadError)}</p>
+    <button class="gold-btn" onclick="loadRemoteScenarios(true)">تلاش دوباره</button>`;
+   list.prepend(warning);
   }
  }finally{
   scenariosLoading=false;
@@ -2692,14 +2714,8 @@ function renderScenarios(){
 const list=$('scenariosList');
 if(!list)return;
 
-if(scenariosLoading){
-list.innerHTML='<div class="empty">در حال دریافت سناریوها از سرور...</div>';
-return;
-}
-
-if(!scenariosLoaded){
+if(!scenariosLoaded&&!scenariosLoading){
 loadRemoteScenarios();
-return;
 }
 
 const scenarios=getAllScenarios();
