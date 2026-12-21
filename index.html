@@ -778,11 +778,13 @@ textarea{min-height:95px;resize:vertical}
  transition:none
 }
 .role-flip.flipped .role-flip-inner{height:100%}
-html.role-card-open,html.role-card-open body{overflow:hidden!important;overscroll-behavior:none!important}
-.role-flip.flipped{touch-action:pan-y}
-.role-flip.flipped .role-face{overflow:hidden}
+html.role-card-open,html.role-card-open body{overflow:hidden!important;overscroll-behavior:none!important;position:relative;touch-action:none}
+html.role-card-open .role-back-content{touch-action:pan-y}
+.role-flip.flipped{touch-action:pan-y;pointer-events:none}
+.role-flip.flipped .role-face{overflow:hidden;pointer-events:none}
+.role-flip.flipped .role-confirm{pointer-events:auto}
 .role-back-content{width:100%;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:2px 4px 12px}
-.role-confirm{flex:0 0 auto;width:min(100%,340px);min-height:58px;margin:14px auto 2px;padding:12px 24px;border:2px solid #a8ffc1;border-radius:16px;background:linear-gradient(135deg,#087b3c,#12b85c 55%,#08723a);color:#fff;font:900 clamp(19px,5vw,25px) inherit;box-shadow:0 5px 0 #034b28,0 0 12px #19d66b88,0 0 26px #10c96a55,inset 0 2px 8px #ffffff55;text-shadow:0 2px 3px #034b28;cursor:pointer;transition:transform .15s,filter .15s}
+.role-confirm{pointer-events:auto;flex:0 0 auto;width:132px;height:44px;min-height:44px;margin:12px auto 4px;padding:4px 12px;border:1px solid #777;border-radius:12px;background:linear-gradient(145deg,#252525,#050505);color:#fff;font-family:inherit;font-size:25px;font-weight:900;line-height:1;box-shadow:0 4px 0 #000,0 0 10px #ffffff22,inset 0 1px 5px #ffffff22;text-shadow:none;cursor:pointer;transition:transform .15s,filter .15s}
 .role-confirm:active{transform:translateY(3px);filter:brightness(1.12);box-shadow:0 2px 0 #034b28,0 0 18px #19d66b}
 .role-flip.closing .role-flip-inner{transform:rotateY(0deg)}
 .role-flip-inner{
@@ -1754,8 +1756,8 @@ html.role-card-open,html.role-card-open body{overflow:hidden!important;overscrol
 <section class="view" id="start">
  <div class="view-head"><h1>شروع بازی</h1><button class="back-btn" onclick="showPage('home')">بازگشت</button></div>
  <div class="grid">
-  <button class="category-card" onclick="showPage('adults')"><span class="big-ico">♛</span><strong>بزرگسالان (+۱۸)</strong></button>
-  <button class="category-card" onclick="showPage('teens')"><span class="big-ico">♟</span><strong>نوجوانان</strong></button>
+  <button class="category-card" onclick="openAdultRooms()"><span class="big-ico">♛</span><strong>بزرگسالان (+۱۸)</strong></button>
+  <button class="category-card" onclick="openTeenRooms()"><span class="big-ico">♟</span><strong>نوجوانان</strong></button>
   <button class="category-card" onclick="showPage('stars')"><span class="big-ico">✦</span><strong>ستارگان</strong></button>
   <button class="category-card" onclick="showPage('league')"><span class="big-ico">🏆</span><strong>لیگ STAR</strong></button>
   <button class="category-card" onclick="showPage('support')"><span class="big-ico">◈</span><strong>پشتیبانی</strong></button>
@@ -1767,7 +1769,7 @@ html.role-card-open,html.role-card-open body{overflow:hidden!important;overscrol
 
  <div class="adults-topbar">
   <button class="adults-back" onclick="showPage('start')">بازگشت</button>
-  <button class="adults-room-title" onclick="toggleRoomSearch()"><span>🔍</span> اتاق‌ها</button>
+  <button class="adults-room-title" id="roomsPageTitle" onclick="toggleRoomSearch()"><span>🔍</span> اتاق‌ها</button>
   <button class="adults-create" onclick="openCreateRoom()">＋ ساخت اتاق</button>
  </div>
 
@@ -2799,6 +2801,20 @@ function makeRoleCard(role){
 
 let activeRoleCard=null;
 let roleFlipBusy=false;
+let roomAudience='adults';
+
+function openTeenRooms(){
+ roomAudience='teens';
+ showPage('adults');
+ const title=$('roomsPageTitle');
+ if(title) title.innerHTML='<span>🔍</span> اتاق‌های نوجوانان';
+}
+function openAdultRooms(){
+ roomAudience='adults';
+ showPage('adults');
+ const title=$('roomsPageTitle');
+ if(title) title.innerHTML='<span>🔍</span> اتاق‌ها';
+}
 
 function waitRoleAnimation(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 
