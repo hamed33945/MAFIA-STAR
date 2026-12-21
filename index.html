@@ -796,12 +796,33 @@ textarea{min-height:95px;resize:vertical}
  line-height:1.7
 }
 .role-front .role-icon{font-size:26px;margin-bottom:8px}
-.role-front.has-image .role-front-name{display:none}
-.role-front-name{
- padding:5px;
+.role-front .role-front-name{
+ position:absolute;
+ z-index:5;
+ right:5px;
+ left:5px;
+ bottom:5px;
+ min-height:29px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:5px 3px;
+ border:1.5px solid #f2cf79;
+ border-radius:8px;
+ background:linear-gradient(110deg,#07172cF2,#10294aF5,#07172cF2);
+ color:#fff;
  font-size:clamp(10px,2.7vw,14px);
  font-weight:900;
- color:var(--gold3)
+ line-height:1.5;
+ text-shadow:0 0 5px #fff,0 0 10px #f4d17d;
+ box-shadow:0 0 5px #f6d27c,0 0 12px #dba83d,0 0 22px #dba83d99,inset 0 0 10px #e9c36a55;
+ animation:roleNameGlow 1.7s ease-in-out infinite alternate;
+ backdrop-filter:blur(5px);
+ -webkit-backdrop-filter:blur(5px)
+}
+@keyframes roleNameGlow{
+ from{border-color:#b98531;box-shadow:0 0 5px #d9a441,0 0 10px #d9a44188,inset 0 0 7px #e9c36a33}
+ to{border-color:#fff0b2;box-shadow:0 0 9px #fff0b2,0 0 18px #f3c85f,0 0 30px #f3c85fbb,inset 0 0 13px #fff0b277}
 }
 .role-back{
  transform:rotateY(180deg);
