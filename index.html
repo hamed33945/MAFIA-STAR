@@ -750,6 +750,7 @@ textarea{min-height:95px;resize:vertical}
  gap:10px
 }
 .role-flip{
+ position:relative;
  perspective:1000px;
  width:100%;
  aspect-ratio:3/4;
@@ -758,8 +759,25 @@ textarea{min-height:95px;resize:vertical}
  padding:0;
  background:transparent;
  color:inherit;
- text-align:center
+ text-align:center;
+ cursor:pointer;
+ transition:width .65s ease,height .65s ease,top .65s ease,left .65s ease
 }
+/* کارتِ برگردانده‌شده در مرکز صفحه بزرگ و خوانا نمایش داده می‌شود */
+.role-flip.flipped{
+ position:fixed;
+ z-index:10000;
+ top:50%;
+ left:50%;
+ width:min(88vw,620px);
+ height:min(78vh,760px);
+ aspect-ratio:auto;
+ transform:translate(-50%,-50%);
+ box-shadow:0 0 0 100vmax rgba(0,0,0,.84),0 18px 65px #000;
+ border-radius:18px
+}
+.role-flip.flipped .role-flip-inner{height:100%}
+.role-flip.closing .role-flip-inner{transform:rotateY(0deg)}
 .role-flip-inner{
  position:relative;
  width:100%;
@@ -830,24 +848,31 @@ textarea{min-height:95px;resize:vertical}
 }
 .role-back{
  transform:rotateY(180deg);
- padding:8px;
+ padding:clamp(18px,4vw,30px);
  text-align:center;
+ justify-content:flex-start;
  background:radial-gradient(circle at top,#46351e,#111116 75%);
- overflow:auto
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ gap:10px
 }
 .role-back strong{
  color:var(--gold3);
- font-size:clamp(11px,2.8vw,15px);
- margin-bottom:5px
+ font-size:clamp(20px,5vw,30px);
+ margin:0 0 12px;
+ flex:0 0 auto
 }
 .role-back p{
- margin:3px 0;
- color:#e9dfcc;
- font-size:clamp(9px,2.3vw,12px);
- line-height:1.8;
- overflow-wrap:anywhere
+ margin:7px 0;
+ color:#f1e8d8;
+ font-size:clamp(15px,3.8vw,21px);
+ line-height:2;
+ overflow-wrap:anywhere;
+ white-space:pre-wrap;
+ text-align:right;
+ width:100%
 }
-.role-back .role-team{color:#eacb87;font-size:10px;margin-top:5px}
+.role-back .role-team{color:#eacb87;font-size:clamp(14px,3.4vw,18px);margin-top:12px;flex:0 0 auto}
 .no-roles{
  padding:15px;
  text-align:center;
@@ -2756,7 +2781,16 @@ function makeRoleCard(role){
 }
 
 function flipRoleCard(card){
- card.classList.toggle('flipped');
+ // بار اول: کارت را بزرگ کن؛ بار دوم: ابتدا برگردان و سپس به جای اصلی بازگردان.
+ if(card.classList.contains('flipped')){
+  if(card.classList.contains('closing')) return;
+  card.classList.add('closing');
+  window.setTimeout(()=>{
+   card.classList.remove('flipped','closing');
+  },650);
+  return;
+ }
+ card.classList.add('flipped');
 }
 
 function openScenario(id){
