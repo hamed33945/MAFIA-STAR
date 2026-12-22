@@ -321,17 +321,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  width:100% !important;
  box-sizing:border-box;
  display:grid;
- grid-template-columns:1fr 1fr;
- gap:0;
- overflow:hidden;
+ grid-template-columns:1fr;
+ gap:9px;
+ overflow:visible;
  border:1px solid var(--gold);
  border-radius:10px;
- box-shadow:0 8px 22px #0008
+ border:0;
+ box-shadow:none
 }
 .home-small-buttons button{
  min-width:0;
- aspect-ratio:1/1;
- border-radius:0;
+ aspect-ratio:4/3;
+ border-radius:10px;
  font-size:10px;
  font-weight:900;
  color:#ffe8ad;
@@ -1730,9 +1731,9 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 @keyframes shopSweep{0%,65%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
 .shop-category-tile .shop-tile-icon{font-size:clamp(34px,8.5vw,52px);line-height:1;color:#f2cc78;text-shadow:0 0 12px #d9a74477}
 .shop-category-tile strong{font-size:clamp(15px,4vw,20px);font-weight:950;position:relative;z-index:1}
-.shop-category-tile.shop-diamond-feature{grid-column:2;grid-row:3;min-height:clamp(270px,72vw,380px);border:2px solid #e6bd60;box-shadow:0 0 22px #d9a74477,0 0 42px #d9a74433,inset 0 0 28px #d9a74433}.shop-category-tile.shop-diamond-feature .shop-tile-icon{font-size:clamp(52px,13vw,78px)}.shop-category-tile.shop-diamond-feature strong{font-size:clamp(19px,5vw,25px)}
+.shop-category-tile.shop-diamond-feature{grid-column:1 / -1;grid-row:auto;min-height:clamp(135px,36vw,190px);flex-direction:row;gap:18px;border:2px solid #e6bd60;box-shadow:0 0 22px #d9a74477,0 0 42px #d9a74433,inset 0 0 28px #d9a74433}.shop-category-tile.shop-diamond-feature .shop-tile-icon{font-size:clamp(52px,13vw,78px)}.shop-category-tile.shop-diamond-feature strong{font-size:clamp(19px,5vw,25px)}
 .shop-support-btn{display:block;width:min(100%,340px);margin:24px auto 8px;padding:14px;border:1px solid #d7ad5b;border-radius:14px;background:linear-gradient(110deg,#17130e,#3a2a13,#17130e);color:#fff1c9;font-size:19px;font-weight:950;box-shadow:0 0 16px #d9a74455}
-@media(max-width:380px){.shop-topbar{grid-template-columns:auto 1fr auto;gap:5px}.shop-back{padding:9px;font-size:12px}.shop-wallet{min-width:78px;padding:7px 5px;font-size:10px}.shop-category-grid{gap:10px}.shop-category-tile{border-radius:14px;min-height:clamp(125px,34vw,165px)}.shop-category-tile.shop-diamond-feature{min-height:clamp(250px,68vw,330px)}}
+@media(max-width:380px){.shop-topbar{grid-template-columns:auto 1fr auto;gap:5px}.shop-back{padding:9px;font-size:12px}.shop-wallet{min-width:78px;padding:7px 5px;font-size:10px}.shop-category-grid{gap:10px}.shop-category-tile{border-radius:14px;min-height:clamp(125px,34vw,165px)}.shop-category-tile.shop-diamond-feature{min-height:clamp(125px,34vw,165px)}}
 </style>
 </head>
 
@@ -1769,17 +1770,6 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
    <img src="file_00000000e2ac8210a520629ac16f9d06.png" alt="گروه من">
   </button>
 
-  <div class="home-small-buttons">
-
-   <button class="home-image-button" data-home-button="rules" onclick="showPage('rulesPage')" aria-label="قوانین">
-    <img src="file_00000000cf648210bc29fdd3f5a28c44.png" alt="قوانین">
-   </button>
-
-   <button class="home-image-button" data-home-button="news" onclick="showPage('newsPage')" aria-label="اخبار">
-    <img src="file_00000000d19c8210ab26d92759af6a1a.png" alt="اخبار">
-   </button>
-
-  </div>
  </div>
 
  <nav class="home-right" aria-label="منوی اصلی">
@@ -1803,6 +1793,18 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   <button class="side-btn home-action home-image-button" data-home-button="training" onclick="showPage('trainingPage')" aria-label="آموزش">
    <img src="file_00000000ac648210bbd137a9203a933d.png" alt="آموزش">
   </button>
+
+  <div class="home-small-buttons">
+
+   <button class="home-image-button" data-home-button="rules" onclick="showPage('rulesPage')" aria-label="قوانین">
+    <img src="file_00000000cf648210bc29fdd3f5a28c44.png" alt="قوانین">
+   </button>
+
+   <button class="home-image-button" data-home-button="news" onclick="showPage('newsPage')" aria-label="اخبار">
+    <img src="file_00000000d19c8210ab26d92759af6a1a.png" alt="اخبار">
+   </button>
+
+  </div>
 
  </nav>
 
@@ -2115,7 +2117,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 </section>
 
 <section class="view" id="support">
- <div class="view-head"><h2>پشتیبانی</h2><button class="back-btn" onclick="showPage('start')">بازگشت</button></div>
+ <div class="view-head"><h2>پشتیبانی</h2><button class="back-btn" onclick="showPage(previousPageId==='shop'?'shop':'start')">بازگشت</button></div>
  <div class="card">
   <textarea id="supportText" placeholder="پیام خود را بنویسید"></textarea>
   <button class="gold-btn" onclick="sendMessage('supportText','پشتیبانی')">ارسال پیام</button>
@@ -2408,7 +2410,10 @@ function imageDB(action,key,value){
  });
 }
 
+let previousPageId='home';
 function showPage(id){
+ const current=document.querySelector('.view.active');
+ if(current && current.id!==id) previousPageId=current.id;
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
  $(id)?.classList.add('active');
  window.scrollTo(0,0);
@@ -2755,8 +2760,11 @@ function openMemberProfile(i){
 
 function renderShop(){
  $('shopDiamonds').textContent=Number(data.coins||0).toLocaleString('fa-IR');
- $('shopCategories').innerHTML=CATEGORIES.map(([id,n,ico])=>`
-  <button class="shop-category-tile ${id==='diamonds'?'shop-diamond-feature':''}" onclick="openShopCategory('${id}')">
+ const tiles=[...CATEGORIES.filter(x=>x[0]!=='diamonds'),
+  ['diamonds','الماس','💎'],['diamonds','الماس','💎'],['diamonds','الماس','💎'],['diamonds','الماس','💎'],
+  ['diamonds','الماس','💎','feature']];
+ $('shopCategories').innerHTML=tiles.map(([id,n,ico,size])=>`
+  <button class="shop-category-tile ${size==='feature'?'shop-diamond-feature':''}" onclick="openShopCategory('${id}')">
    <span class="shop-tile-icon">${ico}</span><strong>${n}</strong>
   </button>
  `).join('');
