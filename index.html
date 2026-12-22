@@ -1962,16 +1962,21 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 
 </section>
 
-<section class="view" id="start">
- <div class="view-head"><h1>شروع بازی</h1><button class="back-btn" onclick="showPage('home')">بازگشت</button></div>
- <div class="grid">
-  <button class="category-card" onclick="openAdultRooms()"><span class="big-ico">♛</span><strong>بزرگسالان (+۱۸)</strong></button>
-  <button class="category-card" onclick="openTeenRooms()"><span class="big-ico">♟</span><strong>نوجوانان</strong></button>
-  <button class="category-card" onclick="showPage('stars')"><span class="big-ico">✦</span><strong>ستارگان</strong></button>
-  <button class="category-card" onclick="showPage('league')"><span class="big-ico">🏆</span><strong>لیگ STAR</strong></button>
-  <button class="category-card" onclick="showPage('support')"><span class="big-ico">◈</span><strong>اتاق پشتیبانی</strong></button>
-  <button class="category-card" onclick="showPage('complaints')"><span class="big-ico">✉</span><strong>شکایات</strong></button>
+<section class="view start-screen" id="start">
+ <button class="back-btn start-back" onclick="showPage('home')">بازگشت</button>
+ <div class="start-six-grid">
+  <button class="category-card start-six-card" onclick="openAdultRooms()"><span class="big-ico">♛</span><span class="start-card-label">بزرگسالان (+۱۸)</span></button>
+  <button class="category-card start-six-card" onclick="openTeenRooms()"><span class="big-ico">♟</span><span class="start-card-label">نوجوانان</span></button>
+  <button class="category-card start-six-card" onclick="showPage('league')"><span class="big-ico">🏆</span><span class="start-card-label">لیگ STAR</span></button>
+  <button class="category-card start-six-card" onclick="showPage('support')"><span class="big-ico">◈</span><span class="start-card-label">اتاق پشتیبانی</span></button>
+  <button class="category-card start-six-card" onclick="showPage('watchGames')"><span class="big-ico">▶</span><span class="start-card-label">تماشای بازی‌ها</span></button>
+  <button class="category-card start-six-card" onclick="showPage('history')"><span class="big-ico">◷</span><span class="start-card-label">تاریخچه بازی‌ها</span></button>
  </div>
+</section>
+
+<section class="view" id="watchGames">
+ <div class="view-head"><h2>تماشای بازی‌ها</h2><button class="back-btn" onclick="showPage('start')">بازگشت</button></div>
+ <div class="card">بازی‌های قابل تماشا در این بخش نمایش داده می‌شوند.</div>
 </section>
 
 <section class="view" id="adults">
@@ -4373,4 +4378,29 @@ init();
 #home .home-left .shop-home.shop-text-button{position:relative;display:flex!important;align-items:center;justify-content:center;width:100%!important;aspect-ratio:4/3!important;padding:8px;border:4px solid #e9c36d!important;border-radius:20px!important;background:linear-gradient(135deg,#493216,#171016 48%,#68451b)!important;color:#fff0bf!important;font-size:clamp(20px,5.2vw,29px)!important;font-weight:1000!important;letter-spacing:.5px;text-shadow:none!important;box-shadow:inset 0 0 8px #f3ce7655,inset 0 0 18px #e0a83c44!important;overflow:hidden;animation:mafiaFrameGlow 2.5s ease-in-out infinite alternate}
 #home .home-left .shop-text-button:before{content:"";position:absolute;inset:5px;border:1px solid #ffe6a4;border-radius:12px;opacity:.8;pointer-events:none}
 #home .home-left .shop-text-button:after{content:none!important;display:none!important}
+
+/* صفحه شروع بازی: شش کارت تمام‌صفحه با نوار عنوان چسبیده به پایین */
+#start.start-screen{
+ position:fixed;inset:0;z-index:20;display:none;
+ width:100%;height:100dvh;min-height:100dvh;max-width:none;
+ margin:0;padding:calc(env(safe-area-inset-top) + 58px) 10px calc(env(safe-area-inset-bottom) + 10px);
+ overflow:hidden;box-sizing:border-box;
+}
+#start.start-screen.active{display:block}
+#start .start-back{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:10px;z-index:5;margin:0}
+#start .start-six-grid{
+ height:100%;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-template-rows:repeat(3,minmax(0,1fr));gap:10px;
+}
+#start .start-six-card{
+ min-height:0;padding:0;position:relative;overflow:hidden;display:flex;flex-direction:column;
+ justify-content:space-between;border:2px solid #d5a844;border-radius:17px;
+ background:radial-gradient(ellipse at 50% 35%,#393020 0%,#17151a 55%,#08090e 100%);
+ box-shadow:inset 0 0 16px #e9bd5730,0 0 11px #e5b94b66,0 0 23px #d9a63b33;
+}
+#start .start-six-card::before{content:"";position:absolute;inset:3px;border:1px solid #f5d88a99;border-radius:12px;pointer-events:none;box-shadow:inset 0 0 10px #f0c65b44;animation:startGoldGlow 2.8s ease-in-out infinite alternate}
+#start .start-six-card .big-ico{flex:1;display:flex;align-items:center;justify-content:center;margin:0;font-size:clamp(38px,10vw,76px);text-shadow:0 0 12px #f4ca66,0 0 25px #d99d35;color:#f4d27e}
+#start .start-card-label{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:43px;padding:7px 3px;margin:0 5px 5px;border:1px solid #d9ae55;border-radius:9px;background:linear-gradient(180deg,#302719,#100e0d);color:#ffdf91;font-size:clamp(13px,3.6vw,19px);font-weight:900;text-align:center;box-shadow:inset 0 0 10px #d8a73b33,0 0 8px #d8a73b55}
+@keyframes startGoldGlow{from{box-shadow:inset 0 0 7px #f0c65b22;opacity:.75}to{box-shadow:inset 0 0 16px #f0c65b66;opacity:1}}
+@media(max-height:650px){#start.start-screen{padding-top:calc(env(safe-area-inset-top) + 52px)}#start .start-six-grid{gap:7px}#start .start-card-label{min-height:34px;padding:4px;font-size:13px}}
 </style>
