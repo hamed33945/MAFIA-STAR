@@ -1734,6 +1734,87 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 .shop-category-tile.shop-diamond-feature{grid-column:1 / -1;grid-row:auto;min-height:clamp(135px,36vw,190px);flex-direction:row;gap:18px;border:2px solid #e6bd60;box-shadow:0 0 22px #d9a74477,0 0 42px #d9a74433,inset 0 0 28px #d9a74433}.shop-category-tile.shop-diamond-feature .shop-tile-icon{font-size:clamp(52px,13vw,78px)}.shop-category-tile.shop-diamond-feature strong{font-size:clamp(19px,5vw,25px)}
 .shop-support-btn{display:block;width:min(100%,340px);margin:24px auto 8px;padding:14px;border:1px solid #d7ad5b;border-radius:14px;background:linear-gradient(110deg,#17130e,#3a2a13,#17130e);color:#fff1c9;font-size:19px;font-weight:950;box-shadow:0 0 16px #d9a74455}
 @media(max-width:380px){.shop-topbar{grid-template-columns:auto 1fr auto;gap:5px}.shop-back{padding:9px;font-size:12px}.shop-wallet{min-width:78px;padding:7px 5px;font-size:10px}.shop-category-grid{gap:10px}.shop-category-tile{border-radius:14px;min-height:clamp(125px,34vw,165px)}.shop-category-tile.shop-diamond-feature{min-height:clamp(125px,34vw,165px)}}
+
+/* === اصلاح چیدمان خانه و پروفایل === */
+#home .home-left{
+  left:0 !important;
+  top:50% !important;
+  transform:translateY(-50%) !important;
+  width:clamp(104px,27vw,145px) !important;
+  min-width:0 !important;
+  max-width:none !important;
+  gap:10px !important;
+  align-items:stretch !important;
+}
+#home .home-left .shop-home{
+  width:100% !important;
+  aspect-ratio:4/3 !important;
+}
+#home .home-left .round-btn{
+  width:100% !important;
+  aspect-ratio:1/1 !important;
+  align-self:stretch !important;
+}
+#home .home-small-buttons{
+  position:fixed !important;
+  left:0 !important;
+  top:50% !important;
+  transform:translateY(-50%) !important;
+  width:clamp(42px,11vw,58px) !important;
+  display:flex !important;
+  flex-direction:column !important;
+  gap:8px !important;
+  z-index:8 !important;
+}
+#home .home-small-buttons button{
+  width:100% !important;
+  aspect-ratio:1/1 !important;
+  border-radius:8px !important;
+}
+.profile-hero{
+  display:grid !important;
+  grid-template-columns:minmax(190px, min(48vw,340px)) minmax(0,1fr) !important;
+  grid-template-areas:'avatar identity' 'group group' !important;
+  align-items:center !important;
+  justify-content:stretch !important;
+  gap:18px 26px !important;
+}
+.profile-hero-avatar{
+  grid-area:avatar !important;
+  width:100% !important;
+  height:auto !important;
+  aspect-ratio:1/1 !important;
+  max-width:340px !important;
+}
+.profile-identity{grid-area:identity !important;width:100% !important;text-align:right !important}
+.profile-identity h2{font-size:clamp(27px,5vw,48px) !important}
+.profile-group-line{
+  grid-area:group !important;
+  width:100% !important;
+  box-sizing:border-box !important;
+  margin-top:0 !important;
+  padding:20px !important;
+  min-height:72px !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  text-align:center !important;
+  font-size:clamp(19px,3vw,26px) !important;
+  border:1px solid #e2bd68 !important;
+  background:linear-gradient(120deg,#101827,#172b43,#101827) !important;
+  box-shadow:0 0 18px #d9ad5544,inset 0 0 18px #d9ad5518 !important;
+}
+@media(max-width:600px){
+ #home .home-left{left:0 !important;top:50% !important;transform:translateY(-50%) !important;width:clamp(98px,27vw,122px) !important;gap:7px !important}
+ #home .home-small-buttons{left:0 !important;width:38px !important;gap:6px !important}
+ .profile-hero{grid-template-columns:minmax(0,46vw) minmax(0,1fr) !important;grid-template-areas:'avatar identity' 'group group' !important;gap:12px !important;padding:14px !important}
+ .profile-hero-avatar{width:100% !important;height:auto !important;max-width:none !important;padding:5px !important}
+ .profile-identity{text-align:right !important;width:auto !important}
+ .profile-identity h2{font-size:clamp(21px,5.5vw,32px) !important}
+ .profile-rank-line{font-size:14px !important;padding:9px !important}
+ .profile-group-line{font-size:18px !important;padding:15px !important}
+}
+
 </style>
 </head>
 
