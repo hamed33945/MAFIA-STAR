@@ -1955,10 +1955,37 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
  .home-profile .player-rank{font-size:16px !important}
 }
 
+
+/* تمام‌صفحه آغاز سینمایی MAFIA STAR */
+#mafiaIntro{position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#332617 0%,#111018 43%,#030407 100%);color:#f7df9a;opacity:1;visibility:visible;transition:opacity 1.15s ease,visibility 1.15s ease}
+#mafiaIntro.hide{opacity:0;visibility:hidden;pointer-events:none}
+#mafiaIntro:before{content:"";position:absolute;inset:-30%;background:conic-gradient(from 0deg,transparent,#b98535aa,transparent 18%,transparent 55%,#f5d98b66,transparent 72%);filter:blur(32px);animation:introRays 9s linear infinite}
+#mafiaIntro:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 48%,#0009),repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 4px);pointer-events:none}
+#mafiaIntro .intro-scene{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between;padding:0 5vw;opacity:.72}
+#mafiaIntro .intro-figure{position:relative;width:30vw;max-width:260px;height:57vh;min-height:260px;filter:drop-shadow(0 0 24px #c69a4c66)}
+#mafiaIntro .intro-figure:before{content:"";position:absolute;left:24%;top:0;width:52%;height:40%;border-radius:48% 48% 38% 38%;background:radial-gradient(ellipse at 50% 30%,#3a3328,#090a0d 68%)}
+#mafiaIntro .intro-figure:after{content:"";position:absolute;left:5%;right:5%;bottom:-3%;height:68%;border-radius:48% 48% 0 0;background:linear-gradient(110deg,#08090c,#282019 48%,#050608);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%)}
+#mafiaIntro .intro-figure.citizen:before{background:radial-gradient(ellipse at 50% 30%,#b18a59,#17130f 70%)}
+#mafiaIntro .intro-figure.citizen:after{background:linear-gradient(110deg,#10151b,#48505a 48%,#090b10)}
+#mafiaIntro .intro-logo{position:relative;z-index:2;text-align:center;width:100%;padding:0 10px;transform:translateY(-2vh)}
+#mafiaIntro .intro-kicker{font:700 clamp(10px,2.6vw,16px) Georgia,serif;letter-spacing:.65em;color:#d7b66d;text-shadow:0 0 12px #d6a64c;margin-bottom:20px}
+#mafiaIntro .intro-title{display:block;font-family:Georgia,'Times New Roman',serif;font-weight:1000;font-size:clamp(35px,9.5vw,82px);letter-spacing:clamp(1px,.7vw,7px);line-height:1.2;white-space:nowrap;background:linear-gradient(180deg,#fff9d9 0%,#e9c878 28%,#9c6928 52%,#fff0b3 70%,#a66d2a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #39230d) drop-shadow(0 0 16px #e7bd5d99);animation:introTitleIn 1.4s cubic-bezier(.2,.8,.2,1) both}
+#mafiaIntro .intro-rule{height:2px;width:min(66vw,480px);margin:22px auto 0;background:linear-gradient(90deg,transparent,#f8df9b,transparent);box-shadow:0 0 14px #e8c36d;animation:introRule 2s ease-in-out infinite alternate}
+#mafiaIntro .intro-particle{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffe6a0;box-shadow:0 0 12px 4px #d8a94d99;animation:introFloat 4s ease-in-out infinite}
+@keyframes introRays{to{transform:rotate(360deg)}}@keyframes introTitleIn{from{opacity:0;transform:scale(.78);letter-spacing:12px}to{opacity:1;transform:scale(1);letter-spacing:clamp(1px,.7vw,7px)}}@keyframes introRule{to{opacity:.45;transform:scaleX(.72)}}@keyframes introFloat{0%,100%{transform:translateY(35px);opacity:0}50%{transform:translateY(-45px);opacity:1}}
+@media(max-width:600px){#mafiaIntro .intro-scene{padding:0 0}#mafiaIntro .intro-figure{width:38vw;height:42vh;min-height:190px;opacity:.85}#mafiaIntro .intro-logo{transform:translateY(-1vh)}#mafiaIntro .intro-title{font-size:clamp(32px,9vw,56px);letter-spacing:1px}}
+@media(prefers-reduced-motion:reduce){#mafiaIntro *,#mafiaIntro:before{animation:none!important}}
+
 </style>
 </head>
 
 <body>
+
+<div id="mafiaIntro" aria-label="MAFIA STAR intro">
+ <div class="intro-scene" aria-hidden="true"><div class="intro-figure mafia"></div><div class="intro-figure citizen"></div></div>
+ <span class="intro-particle" style="left:18%;top:24%"></span><span class="intro-particle" style="left:78%;top:19%;animation-delay:1s"></span><span class="intro-particle" style="left:62%;top:72%;animation-delay:2s"></span>
+ <div class="intro-logo"><div class="intro-kicker">THE CITY NEVER SLEEPS</div><div class="intro-title">𝐌𝐀𝐅𝐈𝐀 𝐒𝐓𝐀𝐑</div><div class="intro-rule"></div></div>
+</div>
 <audio id="bgMusic" src="Godfather%20Nino%20Riota.mp3" preload="auto" loop></audio>
 
 <div class="app">
@@ -4578,6 +4605,10 @@ input,select,textarea{max-width:100%;min-width:0;font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){#home .home-right .home-text-action,#home .home-right .home-text-action::before,#home .home-right .settings-gear{animation:none !important}}
 
+
+<script>
+(function(){const intro=document.getElementById('mafiaIntro');if(!intro)return;const finish=()=>intro.classList.add('hide');window.addEventListener('load',()=>setTimeout(finish,3600),{once:true});setTimeout(finish,6500);})();
+</script>
 </body>
 </html>
 
