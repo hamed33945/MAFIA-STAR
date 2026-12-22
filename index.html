@@ -4354,6 +4354,58 @@ function checkMafiaAuth() {
 /* ===== پایان سیستم ثبت نام و ورود ===== */
 init();
 </script>
+
+<style>
+/* نور متحرک محدود به مرز قاب فروشگاه و عنوان پروفایل */
+#home .home-left .shop-home.shop-text-button{animation:none!important;box-shadow:inset 0 0 10px #f3ce7655!important}
+#home .home-left .shop-home.shop-text-button:before,
+#home .home-left .shop-home.shop-text-button:after,
+.profile-heading-frame:after{
+ content:"";display:block!important;position:absolute;inset:0!important;padding:3px;border:0!important;border-radius:inherit!important;
+ background:linear-gradient(110deg,transparent 0%,#fff2b0 18%,#d99b35 28%,transparent 42%,transparent 60%,#fff0a8 76%,transparent 88%);
+ background-size:220% 100%;background-position:200% 0;animation:frameOnlySweep 3.2s linear infinite;
+ pointer-events:none;opacity:.9;
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude;
+}
+.profile-heading-frame{animation:none!important;box-shadow:inset 0 0 9px #e6b95755!important;overflow:hidden}
+.profile-heading-frame:before{inset:3px!important;box-shadow:none!important}
+.shop-title{animation:none!important;box-shadow:inset 0 0 9px #e6b95755!important;overflow:hidden}
+@keyframes frameOnlySweep{0%{background-position:200% 0}100%{background-position:-20% 0}}
+/* کادر تأیید خروج */
+#mafiaExitConfirm{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:22px;background:#000b;backdrop-filter:blur(5px)}
+#mafiaExitConfirm.show{display:flex}
+#mafiaExitConfirm .exit-box{width:min(92vw,390px);padding:25px 20px;border:2px solid #e8c36d;border-radius:20px;background:linear-gradient(145deg,#21190e,#090a10 60%,#30200d);box-shadow:inset 0 0 20px #d9a63b33,0 0 25px #d9a63b55;text-align:center;color:#fff0c5}
+#mafiaExitConfirm .exit-question{font-size:21px;font-weight:950;margin-bottom:22px;line-height:1.8}
+#mafiaExitConfirm .exit-actions{display:flex;gap:14px}
+#mafiaExitConfirm button{flex:1;min-height:48px;border:1px solid #e8c36d;border-radius:12px;background:#211a10;color:#ffe7a2;font-size:18px;font-weight:900}
+#mafiaExitConfirm button:first-child{background:linear-gradient(135deg,#63351d,#25100d)}
+</style>
+<div id="mafiaExitConfirm" aria-hidden="true"><div class="exit-box" role="dialog" aria-modal="true" aria-labelledby="mafiaExitQuestion"><div class="exit-question" id="mafiaExitQuestion">آیا مایل به خروج از بازی هستید؟</div><div class="exit-actions"><button type="button" id="mafiaExitYes">بله</button><button type="button" id="mafiaExitNo">خیر</button></div></div></div>
+<script>
+(function(){
+ const modal=document.getElementById('mafiaExitConfirm');let pendingExit=null;
+ document.addEventListener('click',function(e){
+  const btn=e.target.closest('button,a,[role="button"]');if(!btn)return;
+  const label=(btn.innerText||btn.textContent||btn.getAttribute('aria-label')||'').trim();
+  if(!/^(خروج|خروج از بازی|خروج از حساب|logout)$/i.test(label))return;
+  e.preventDefault();e.stopImmediatePropagation();pendingExit=btn;modal.classList.add('show');modal.setAttribute('aria-hidden','false');
+ },true);
+ function close(){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');pendingExit=null}
+ document.getElementById('mafiaExitNo').addEventListener('click',close);
+ document.getElementById('mafiaExitYes').addEventListener('click',function(){
+  const btn=pendingExit;close();if(!btn)return;
+  const handler=btn.getAttribute('onclick');if(handler){try{Function(handler).call(btn)}catch(err){console.error(err)}}
+  else if(btn.href){location.href=btn.href}
+ });
+ modal.addEventListener('click',e=>{if(e.target===modal)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('show'))close()});
+ // درخواست قفل حالت عمودی؛ در مرورگرهایی که پشتیبانی می‌کنند پس از اولین لمس اجرا می‌شود.
+ let locked=false;async function lockPortrait(){if(locked)return;try{if(screen.orientation&&screen.orientation.lock){await screen.orientation.lock('portrait');locked=true}}catch(_){}}
+ document.addEventListener('pointerdown',lockPortrait,{once:true,passive:true});
+ window.addEventListener('orientationchange',lockPortrait);
+})();
+</script>
 </body>
 </html>
 
