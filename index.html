@@ -126,13 +126,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  width:clamp(185px,29.25vw,279px);
  height:clamp(185px,29.25vw,279px);
  border-radius:50%;
- padding:6px;
- flex:none;
- position:relative;
- z-index:2;
- background:linear-gradient(135deg,#fff1b7,#b17a2e 42%,#fff0bd 68%,#70451b);
- box-shadow:0 0 0 2px #271b0c,0 0 30px #e6bd6877
+ padding:11px;flex:none;position:relative;z-index:2;
+ background:linear-gradient(135deg,#fff1b7,#b17a2e 32%,#fff0bd 58%,#70451b 82%,#f5d98c);
+ box-shadow:0 0 0 3px #271b0c,0 0 22px #e6bd68aa,0 0 42px #e6bd6855;
 }
+.avatar-ring::before{content:"";position:absolute;inset:-5px;border:3px solid #f2d17d;border-radius:50%;pointer-events:none;box-shadow:0 0 7px #fff0bd,0 0 16px #e7c77b,0 0 30px #d9a83f99;animation:avatarGoldGlow 2.8s ease-in-out infinite}
+@keyframes avatarGoldGlow{
+ 0%,100%{opacity:.72;filter:brightness(1);box-shadow:0 0 6px #fff0bd,0 0 13px #e7c77b,0 0 24px #d9a83f88}
+ 50%{opacity:1;filter:brightness(1.35);box-shadow:0 0 10px #fff8d9,0 0 23px #f2ce70,0 0 42px #d9a83fcc}
+}
+.wheat-branches{position:absolute;left:50%;top:calc(100% - 5px);transform:translateX(-50%);width:150%;height:76px;overflow:visible;z-index:4;pointer-events:none;filter:drop-shadow(0 2px 4px #000)}
+.wheat-branches svg{display:block;width:100%;height:100%;overflow:visible}
 .avatar-core{
  width:100%;
  height:100%;
@@ -1995,6 +1999,20 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
  <div class="home-profile" onclick="showPage('profile')" role="button" aria-label="نمایش پروفایل">
   <div class="avatar-ring">
    <div class="avatar-core" id="homeAvatar">👤</div>
+   <div class="wheat-branches" aria-hidden="true">
+    <svg viewBox="0 0 300 90" xmlns="http://www.w3.org/2000/svg">
+     <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M150 2 C132 31 91 59 35 82" stroke="#17130d" stroke-width="8"/><path d="M150 2 C132 31 91 59 35 82" stroke="#d8ad50" stroke-width="3.5"/>
+      <path d="M150 2 C168 31 209 59 265 82" stroke="#17130d" stroke-width="8"/><path d="M150 2 C168 31 209 59 265 82" stroke="#d8ad50" stroke-width="3.5"/>
+      <g stroke="#17130d" stroke-width="7"><path d="M132 24l-18 -13 M125 32l-21 -5 M115 42l-20 -12 M103 51l-21 -4 M90 61l-18 -11 M77 70l-19 -3 M168 24l18 -13 M175 32l21 -5 M185 42l20 -12 M197 51l21 -4 M210 61l18 -11 M223 70l19 -3"/></g>
+      <g stroke="#f0d17c" stroke-width="3.2"><path d="M132 24l-18 -13 M125 32l-21 -5 M115 42l-20 -12 M103 51l-21 -4 M90 61l-18 -11 M77 70l-19 -3 M168 24l18 -13 M175 32l21 -5 M185 42l20 -12 M197 51l21 -4 M210 61l18 -11 M223 70l19 -3"/></g>
+     </g>
+     <g fill="#e8c36c" stroke="#17130d" stroke-width="2">
+      <ellipse cx="114" cy="11" rx="5" ry="10" transform="rotate(-48 114 11)"/><ellipse cx="104" cy="27" rx="5" ry="10" transform="rotate(-72 104 27)"/><ellipse cx="95" cy="39" rx="5" ry="10" transform="rotate(-48 95 39)"/><ellipse cx="82" cy="48" rx="5" ry="10" transform="rotate(-78 82 48)"/><ellipse cx="72" cy="59" rx="5" ry="10" transform="rotate(-48 72 59)"/><ellipse cx="58" cy="67" rx="5" ry="10" transform="rotate(-78 58 67)"/>
+      <ellipse cx="186" cy="11" rx="5" ry="10" transform="rotate(48 186 11)"/><ellipse cx="196" cy="27" rx="5" ry="10" transform="rotate(72 196 27)"/><ellipse cx="205" cy="39" rx="5" ry="10" transform="rotate(48 205 39)"/><ellipse cx="218" cy="48" rx="5" ry="10" transform="rotate(78 218 48)"/><ellipse cx="228" cy="59" rx="5" ry="10" transform="rotate(48 228 59)"/><ellipse cx="242" cy="67" rx="5" ry="10" transform="rotate(78 242 67)"/>
+     </g>
+    </svg>
+   </div>
   </div>
   <div class="profile-labels">
    <div class="player-name-line">
