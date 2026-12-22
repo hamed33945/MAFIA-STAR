@@ -1867,6 +1867,19 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   min-height:34px !important;
 }
 
+
+/* آمار تکمیلی و سوابق پروفایل */
+.profile-top-counters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.profile-top-counters>div{padding:13px 16px;border:1px solid #d4a94e;border-radius:16px;background:linear-gradient(120deg,#17151a,#302313,#101116);box-shadow:0 0 18px #d5a84938,inset 0 0 16px #e7c36a12;text-align:center}
+.profile-top-counters span{display:block;color:#d7c59b;font-size:14px;font-weight:800}
+.profile-top-counters b{display:block;color:#ffe39a;font-size:25px;margin-top:4px;text-shadow:0 0 12px #d6a64288}
+.profile-stats-heading{margin-top:20px}
+.profile-detailed-stats{margin-bottom:18px}
+.profile-kick-history{padding:17px;border:1px solid #a77d3b;border-radius:19px;background:linear-gradient(145deg,#17171b,#0a0c12);box-shadow:0 0 20px #c69a3c22;margin:0 0 25px}
+.profile-kick-item{display:grid;gap:7px;padding:13px;margin:9px 0;border:1px solid #754b3b;border-radius:13px;background:linear-gradient(120deg,#241512,#101116)}
+.profile-kick-item b{color:#ffd38a}.profile-kick-item span{color:#ddd0b7;font-size:14px}.profile-empty{color:#aaa;text-align:center;padding:15px}
+@media(max-width:600px){.profile-top-counters span{font-size:12px}.profile-top-counters b{font-size:22px}.profile-detailed-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 
@@ -2179,6 +2192,10 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 
 <section class="view" id="profile">
  <div class="profile-page-head"><button class="back-btn" onclick="showPage('home')">بازگشت</button><div>پروفایل بازیکن</div><span></span></div>
+ <div class="profile-top-counters">
+  <div><span>تعداد دیسکانکتی</span><b id="profileDis">0</b></div>
+  <div><span>تعداد کیک شدن</span><b id="profileKick">0</b></div>
+ </div>
  <div class="profile-hero">
   <div class="profile-hero-avatar"><div class="avatar-core" id="profileAvatar">👤</div></div>
   <div class="profile-identity">
@@ -2193,11 +2210,25 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   <label>نام بازیکن</label><input id="playerName" placeholder="نام بازیکن">
   <button class="gold-btn" onclick="saveProfile()">ذخیره نام</button>
  </div>
- <div class="profile-stats-grid">
+ <div class="profile-section-title profile-stats-heading">آمار و عملکرد بازیکن</div>
+ <div class="profile-stats-grid profile-detailed-stats">
   <div><span>تعداد بازی‌ها</span><b id="profileGames">0</b></div>
-  <div><span>پیروزی‌ها</span><b id="profileWins">0</b></div>
-  <div><span>شکست‌ها</span><b id="profileLosses">0</b></div>
+  <div><span>تعداد پیروزی‌ها</span><b id="profileWins">0</b></div>
+  <div><span>تعداد شکست‌ها</span><b id="profileLosses">0</b></div>
   <div><span>کد دعوت</span><b id="profileReferral">MS-NEW</b></div>
+  <div><span>جمع تعداد بردها</span><b id="profileTotalWins">0</b></div>
+  <div><span>جمع تعداد باخت‌ها</span><b id="profileTotalLosses">0</b></div>
+  <div><span>برد در ساید شهروند</span><b id="profileCitizenWins">0</b></div>
+  <div><span>برد در ساید مافیا</span><b id="profileMafiaWins">0</b></div>
+  <div><span>برد در ساید سوم</span><b id="profileThirdWins">0</b></div>
+  <div><span>برد در ساید مستقل</span><b id="profileIndependentWins">0</b></div>
+  <div><span>جمع ساعت‌های بازی</span><b id="profileHours">0</b></div>
+  <div><span>تعداد نظارت</span><b id="profileModerations">0</b></div>
+  <div><span>جمع ساعت‌های نظارت</span><b id="profileModerationHours">0</b></div>
+ </div>
+ <div class="profile-kick-history">
+  <div class="profile-section-title">دلایل کیک شدن در بازی</div>
+  <div id="profileKickReasons" class="profile-kick-list"><div class="profile-empty">هنوز سابقه کیک شدنی ثبت نشده است.</div></div>
  </div>
 </section>
 
@@ -2768,10 +2799,23 @@ function renderProfile(){
  $('profileGroup').textContent=groupName&&groupName!=='بدون گروه'
   ?'گروه شما: '+groupName
   :'شما در هیچ گروهی عضو نیستید';
+ $('profileDis').textContent=p.dis??0;
+ $('profileKick').textContent=p.kick??0;
  $('profileGames').textContent=p.games??0;
  $('profileWins').textContent=p.wins??0;
  $('profileLosses').textContent=p.losses??0;
  $('profileReferral').textContent=p.referral||'MS-NEW';
+ $('profileTotalWins').textContent=p.wins??0;
+ $('profileTotalLosses').textContent=p.losses??0;
+ $('profileCitizenWins').textContent=p.citizenWins??0;
+ $('profileMafiaWins').textContent=p.mafiaWins??0;
+ $('profileThirdWins').textContent=p.thirdWins??0;
+ $('profileIndependentWins').textContent=p.independentWins??0;
+ $('profileHours').textContent=p.hours??0;
+ $('profileModerations').textContent=p.moderations??0;
+ $('profileModerationHours').textContent=p.moderationHours??0;
+ const kickItems=(p.kickReasons||[]).map(x=>`<article class="profile-kick-item"><b>دلیل: ${safe(x.reason||'ثبت نشده')}</b><span>توسط: ${safe(x.by||'نامشخص')}</span><span>گروه: ${safe(x.group||'نامشخص')}</span></article>`).join('');
+ $('profileKickReasons').innerHTML=kickItems||'<div class="profile-empty">هنوز سابقه کیک شدنی ثبت نشده است.</div>';
  $('profileAvatar').innerHTML=p.avatar
   ?`<img src="${safe(p.avatar)}" alt="تصویر پروفایل">`
   :'👤';
