@@ -1880,6 +1880,79 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 .profile-kick-item b{color:#ffd38a}.profile-kick-item span{color:#ddd0b7;font-size:14px}.profile-empty{color:#aaa;text-align:center;padding:15px}
 @media(max-width:600px){.profile-top-counters span{font-size:12px}.profile-top-counters b{font-size:22px}.profile-detailed-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+
+/* پروفایل صفحه اصلی: نشان ویژه نام و رتبه، با چیدمان عمودی و واکنش‌گرا */
+.home-profile .profile-labels{
+ width:clamp(118px,25vw,235px) !important;
+ min-width:0 !important;
+ max-width:calc(100vw - clamp(145px,29.25vw,279px) - 12px) !important;
+ height:auto !important;
+ min-height:clamp(112px,16vw,158px) !important;
+ margin:0 8px 0 0 !important;
+ padding:clamp(12px,2vw,20px) 9px !important;
+ display:flex !important;
+ flex-direction:column !important;
+ align-items:center !important;
+ justify-content:center !important;
+ gap:clamp(12px,2vw,20px) !important;
+ text-align:center !important;
+ border:1px solid #e7c77b !important;
+ border-radius:18px 5px 18px 5px !important;
+ background:linear-gradient(145deg,rgba(30,24,15,.96),rgba(5,7,12,.94) 65%,rgba(94,62,22,.72)) !important;
+ box-shadow:inset 0 0 18px #e7c77b22,0 0 14px #d4a64a55,0 8px 22px #000b !important;
+ overflow:visible !important;
+}
+.home-profile .profile-labels::before,
+.home-profile .profile-labels::after{
+ right:12% !important;
+ width:76% !important;
+ height:1px !important;
+}
+.home-profile .profile-labels::before{top:5px !important}
+.home-profile .profile-labels::after{bottom:5px !important}
+.home-profile .player-name-line{
+ display:block !important;
+ width:100% !important;
+ font-size:clamp(22px,4vw,34px) !important;
+ line-height:1.35 !important;
+ font-weight:1000 !important;
+ text-align:center !important;
+ white-space:normal !important;
+ overflow-wrap:anywhere !important;
+ text-overflow:clip !important;
+ color:#fff0bd !important;
+ -webkit-text-fill-color:#fff0bd !important;
+ text-shadow:0 0 5px #fff1bd,0 0 14px #d9a844aa,0 2px 3px #000 !important;
+}
+.home-profile .player-rank{
+ display:block !important;
+ width:auto !important;
+ max-width:100% !important;
+ margin:0 !important;
+ padding:5px 13px !important;
+ border:1px solid #d9b568 !important;
+ border-radius:999px !important;
+ background:linear-gradient(100deg,#4b3215,#17120b 50%,#4b3215) !important;
+ color:#ffe0  !important;
+ color:#ffe2a0 !important;
+ font-size:clamp(17px,2.8vw,24px) !important;
+ line-height:1.4 !important;
+ font-weight:950 !important;
+ text-shadow:0 0 9px #e4b85a99 !important;
+ box-shadow:inset 0 0 9px #e7c77b22,0 0 9px #d5a64a44 !important;
+}
+@media(max-width:600px){
+ .home-profile .profile-labels{width:clamp(112px,30vw,185px) !important;min-height:112px !important;padding:12px 6px !important;margin-right:6px !important;gap:12px !important}
+ .home-profile .player-name-line{font-size:clamp(20px,5.2vw,29px) !important}
+ .home-profile .player-rank{font-size:clamp(16px,4vw,21px) !important;padding:5px 9px !important}
+}
+@media(max-width:380px){
+ .home-profile .profile-labels{width:clamp(105px,31vw,130px) !important;min-height:100px !important;margin-right:4px !important}
+ .home-profile .player-name-line{font-size:clamp(18px,5.5vw,22px) !important}
+ .home-profile .player-rank{font-size:16px !important}
+}
+
 </style>
 </head>
 
@@ -1918,25 +1991,17 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 
  <nav class="home-right" aria-label="منوی اصلی">
 
-  <button class="side-btn home-action home-image-button" data-home-button="settings" onclick="showPage('settings')" aria-label="تنظیمات">
-   <img src="file_00000000928c8210a7b3aa6f782f94f9.png" alt="تنظیمات">
+  <button class="side-btn home-action home-text-action settings-text-action" data-home-button="settings" onclick="showPage('settings')" aria-label="تنظیمات">
+   <span class="settings-gear" aria-hidden="true">⚙</span><span>تنظیمات</span>
   </button>
 
-  <button class="side-btn home-action home-image-button" data-home-button="invite" onclick="showPage('invite')" aria-label="دعوتنامه">
-   <img src="file_000000003f088210bb4dddea2bf139f0.png" alt="دعوتنامه">
-  </button>
+  <button class="side-btn home-action home-text-action" data-home-button="invite" onclick="showPage('invite')" aria-label="دعوتنامه">دعوتنامه</button>
 
-  <button class="side-btn home-action home-image-button" data-home-button="sendDiamonds" onclick="showPage('sendDiamonds')" aria-label="ارسال الماس">
-   <img src="file_0000000091dc8210ab97e5a8c6e975cb.png" alt="ارسال الماس">
-  </button>
+  <button class="side-btn home-action home-text-action" data-home-button="sendDiamonds" onclick="showPage('sendDiamonds')" aria-label="ارسال الماس">ارسال الماس</button>
 
-  <button class="side-btn home-action home-image-button" data-home-button="connections" onclick="showPage('connections')" aria-label="ارتباطات">
-   <img src="file_0000000033788210813674f46dd1383e.png" alt="ارتباطات">
-  </button>
+  <button class="side-btn home-action home-text-action" data-home-button="connections" onclick="showPage('connections')" aria-label="ارتباطات">ارتباطات</button>
 
-  <button class="side-btn home-action home-image-button" data-home-button="training" onclick="showPage('trainingPage')" aria-label="آموزش">
-   <img src="file_00000000ac648210bbd137a9203a933d.png" alt="آموزش">
-  </button>
+  <button class="side-btn home-action home-text-action" data-home-button="training" onclick="showPage('trainingPage')" aria-label="آموزش">آموزش</button>
 
   <div class="home-small-buttons">
 
@@ -4406,6 +4471,111 @@ init();
  window.addEventListener('orientationchange',lockPortrait);
 })();
 </script>
+
+
+<!-- Mobile compatibility and responsive safety layer -->
+<style id="mafia-mobile-compat">
+*,*::before,*::after{box-sizing:border-box}
+html{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{width:100%;max-width:100%;margin:0;overflow-x:hidden}
+.app,.view{width:100%;max-width:100%;min-width:0}
+.view{padding-left:clamp(10px,3vw,22px);padding-right:clamp(10px,3vw,22px)}
+img,video,canvas,svg{max-width:100%;height:auto}
+button,a,[role="button"],input,select,textarea{font-family:inherit;touch-action:manipulation}
+button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
+button{min-width:0;max-width:100%;white-space:normal}
+input,select,textarea{max-width:100%;min-width:0;font-size:16px}
+.card,.modal,.modal-box,[class*="modal-box"],[class*="panel"],[class*="grid"]{min-width:0}
+.scenarios-grid,.roles-grid,.shop-grid,.start-six-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.scenario-card,.role-flip,.start-six-card,.shop-category-tile{min-width:0;max-width:100%}
+.scenario-card img,.role-face img,.start-six-card img,.home-image-button img{width:100%;height:100%;max-width:100%;object-fit:cover}
+/* decorative layers must never block taps */
+.shop-title::before,.shop-title::after,.profile-heading-frame::before,.profile-heading-frame::after,.shop-home::before,.shop-home::after{pointer-events:none}
+/* safer modal sizing on phones with browser bars */
+.profile-modal,.room-modal,.admin-panel{overflow:auto;overscroll-behavior:contain}
+.profile-modal-box,.room-modal-box{max-height:calc(100dvh - 24px);max-height:calc(100vh - 24px);overflow:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:380px){
+ .view{padding-left:9px;padding-right:9px}
+ .scenarios-grid{gap:9px}
+ .view-head{gap:7px;flex-wrap:wrap}
+ .shop-topbar{grid-template-columns:minmax(0,auto) minmax(0,1fr) minmax(0,auto);gap:5px}
+ .shop-title{font-size:clamp(19px,5.5vw,25px);padding:8px 10px;white-space:normal;text-align:center}
+ .shop-wallet{min-width:0}
+ .start-six-grid{gap:7px}
+ .start-card-label{font-size:clamp(10px,3.2vw,13px);overflow-wrap:anywhere}
+}
+@media(max-height:650px){
+ .start-screen{height:100vh;height:100dvh;min-height:0;overflow:auto}
+ .start-six-grid{min-height:470px}
+ .start-home{min-height:52px}
+ .profile-modal-box{max-height:94vh;max-height:94dvh}
+}
+@media(hover:none){button:hover,a:hover{filter:none}}
+</style>
+<script id="mafia-mobile-compat-js">
+(function(){
+ if(window.__mafiaMobileCompatInstalled)return;window.__mafiaMobileCompatInstalled=true;
+ function setViewport(){document.documentElement.style.setProperty('--mafia-vh',(window.innerHeight*.01)+'px');}
+ setViewport();window.addEventListener('resize',setViewport,{passive:true});window.addEventListener('orientationchange',function(){setTimeout(setViewport,250);},{passive:true});
+ // Ignore taps on decorative overlays; preserve native click handlers and prevent double activation.
+ document.addEventListener('click',function(e){
+  var el=e.target&&e.target.closest&&e.target.closest('button,a,[role="button"]');
+  if(!el)return;
+  if(el.disabled||el.getAttribute('aria-disabled')==='true')return;
+  if(el.dataset.mafiaTapLock==='1')return;
+  el.dataset.mafiaTapLock='1';setTimeout(function(){delete el.dataset.mafiaTapLock;},350);
+ },true);
+})();
+</script>
+
+
+
+/* طراحی لوکس دکمه‌های متنی منوی اصلی */
+#home .home-right .home-text-action{
+  position:relative !important; isolation:isolate; overflow:hidden;
+  box-sizing:border-box !important; width:100% !important; min-height:clamp(48px,6.2vw,62px) !important;
+  padding:10px 15px !important; margin:0 !important;
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  gap:12px !important; border:1.5px solid #d9b45f !important; border-radius:14px !important;
+  color:#fff0bd !important; font-size:clamp(18px,4.1vw,24px) !important;
+  line-height:1.2 !important; font-weight:950 !important; letter-spacing:.2px;
+  text-shadow:0 1px 5px #000,0 0 12px #e8c36a55;
+  background:linear-gradient(110deg,#080a0f 0%,#292014 35%,#10141c 68%,#342718 100%) !important;
+  box-shadow:0 5px 18px #000b,0 0 10px #d9ad5544,inset 0 0 14px #e7c77b20,inset 0 1px #fff5 !important;
+  cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  transition:transform .18s ease,box-shadow .25s ease,filter .25s ease;
+  animation:homeButtonGlow 3.8s ease-in-out infinite alternate;
+}
+#home .home-right .home-text-action::before{
+  content:""; position:absolute; z-index:-1; inset:1px; border-radius:12px;
+  background:linear-gradient(115deg,transparent 15%,#fff2 34%,#f7d98b22 43%,transparent 62%);
+  transform:translateX(-125%); animation:homeButtonSweep 4.6s ease-in-out infinite; pointer-events:none;
+}
+#home .home-right .home-text-action::after{
+  content:""; position:absolute; inset:0; border-radius:inherit; padding:1px; pointer-events:none;
+  background:linear-gradient(125deg,#fff0b8,#8b642b 24%,#f7d77d 48%,#68451d 72%,#ffe8a1);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude; opacity:.9;
+}
+#home .home-right .home-text-action:active{transform:scale(.97);filter:brightness(1.25);box-shadow:0 0 22px #e9c56b99,inset 0 0 18px #e9c56b33 !important}
+#home .home-right .settings-text-action{justify-content:center !important}
+#home .home-right .settings-gear{
+  display:inline-flex; align-items:center; justify-content:center; flex:none;
+  width:31px; height:31px; border-radius:50%; color:#ffe29a; font-size:27px; line-height:1;
+  background:radial-gradient(circle at 35% 30%,#67502b,#17130d 68%);
+  border:1px solid #e8c77d; box-shadow:0 0 12px #e5bf5b88,inset 0 0 8px #fff2;
+  animation:gearTurn 16s linear infinite;
+}
+@keyframes homeButtonSweep{0%,20%{transform:translateX(-125%)}55%,100%{transform:translateX(125%)}}
+@keyframes homeButtonGlow{from{filter:brightness(.96);box-shadow:0 5px 18px #000b,0 0 7px #d9ad5533,inset 0 0 12px #e7c77b18}to{filter:brightness(1.12);box-shadow:0 5px 20px #000b,0 0 17px #e5c36b77,inset 0 0 18px #e7c77b30}}
+@keyframes gearTurn{to{transform:rotate(360deg)}}
+@media(max-width:600px){
+ #home .home-right{gap:9px !important; width:clamp(116px,34vw,150px) !important; min-width:0 !important; right:7px !important}
+ #home .home-right .home-text-action{min-height:46px !important;padding:8px 7px !important;font-size:clamp(17px,4.5vw,21px) !important;border-radius:12px !important}
+ #home .home-right .settings-gear{width:27px;height:27px;font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){#home .home-right .home-text-action,#home .home-right .home-text-action::before,#home .home-right .settings-gear{animation:none !important}}
+
 </body>
 </html>
 
