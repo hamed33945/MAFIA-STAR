@@ -4478,17 +4478,31 @@ init();
 <div id="mafiaExitConfirm" aria-hidden="true"><div class="exit-box" role="dialog" aria-modal="true" aria-labelledby="mafiaExitQuestion"><div class="exit-question" id="mafiaExitQuestion">آیا مایل به خروج از بازی هستید؟</div><div class="exit-actions"><button type="button" id="mafiaExitYes">بله</button><button type="button" id="mafiaExitNo">خیر</button></div></div></div>
 <script>
 (function(){
- const modal=document.getElementById('mafiaExitConfirm');let pendingExit=null;
+ const modal=document.getElementById('mafiaExitConfirm');let pendingExit=null;let backDialogOpen=false;let allowBackExit=false;
+ // جلوگیری از بسته‌شدن ناگهانی بازی با دکمه برگشت اندروید
+ try{history.pushState({mafiaStarExitGuard:true},'',location.href)}catch(_){}
+ window.addEventListener('popstate',function(){
+  if(allowBackExit)return;
+  backDialogOpen=true;
+  modal.classList.add('show');modal.setAttribute('aria-hidden','false');
+  // نگه‌داشتن یک وضعیت در تاریخچه تا برگشت بعدی نیز قابل کنترل باشد
+  try{history.pushState({mafiaStarExitGuard:true},'',location.href)}catch(_){}
+ });
  document.addEventListener('click',function(e){
   const btn=e.target.closest('button,a,[role="button"]');if(!btn)return;
   const label=(btn.innerText||btn.textContent||btn.getAttribute('aria-label')||'').trim();
   if(!/^(خروج|خروج از بازی|خروج از حساب|logout)$/i.test(label))return;
   e.preventDefault();e.stopImmediatePropagation();pendingExit=btn;modal.classList.add('show');modal.setAttribute('aria-hidden','false');
  },true);
- function close(){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');pendingExit=null}
- document.getElementById('mafiaExitNo').addEventListener('click',close);
+ function close(){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');pendingExit=null;backDialogOpen=false}
+ document.getElementById('mafiaExitNo').addEventListener('click',function(){close();
+  // با انتخاب «خیر» بازی باز می‌ماند و محافظ دکمه برگشت فعال می‌ماند
+  try{history.pushState({mafiaStarExitGuard:true},'',location.href)}catch(_){}
+ });
  document.getElementById('mafiaExitYes').addEventListener('click',function(){
-  const btn=pendingExit;close();if(!btn)return;
+  const btn=pendingExit;const wasBack=backDialogOpen;close();
+  if(wasBack){allowBackExit=true;try{history.back()}catch(_){window.close()}return;}
+  if(!btn)return;
   const handler=btn.getAttribute('onclick');if(handler){try{Function(handler).call(btn)}catch(err){console.error(err)}}
   else if(btn.href){location.href=btn.href}
  });
