@@ -4500,11 +4500,19 @@ init();
   try{history.pushState({mafiaStarExitGuard:true},'',location.href)}catch(_){}
  });
  document.getElementById('mafiaExitYes').addEventListener('click',function(){
-  const btn=pendingExit;const wasBack=backDialogOpen;close();
-  if(wasBack){allowBackExit=true;try{history.back()}catch(_){window.close()}return;}
-  if(!btn)return;
-  const handler=btn.getAttribute('onclick');if(handler){try{Function(handler).call(btn)}catch(err){console.error(err)}}
-  else if(btn.href){location.href=btn.href}
+  const wasBack=backDialogOpen;
+  close();
+  // تلاش برای بستن پنجره/اپ؛ در مرورگر عادی اجازه بستن تب فقط در شرایطی
+  // وجود دارد که پنجره توسط اسکریپت باز شده باشد. سپس خروج از صفحه به‌عنوان جایگزین.
+  allowBackExit=true;
+  try{window.open('','_self');window.close()}catch(_){}
+  setTimeout(function(){
+   try{
+    if(wasBack){history.go(-2);return;}
+    if(history.length>1){history.go(-2);return;}
+    location.replace('about:blank');
+   }catch(_){try{location.replace('about:blank')}catch(__){}}
+  },180);
  });
  modal.addEventListener('click',e=>{if(e.target===modal)close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('show'))close()});
