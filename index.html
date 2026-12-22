@@ -1977,6 +1977,24 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 @media(prefers-reduced-motion:reduce){#mafiaIntro *,#mafiaIntro:before{animation:none!important}}
 
 </style>
+
+<style id="settings-design">
+#settings{padding-top:max(18px,env(safe-area-inset-top));}
+.settings-topbar{max-width:850px;margin:0 auto 22px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:13px 15px;border:1px solid #e7c77b99;border-radius:16px;background:linear-gradient(145deg,#292116f2,#090a0ef5);box-shadow:0 10px 28px #0008;}
+.settings-topbar h2{margin:0;text-align:center;color:var(--gold3);font-size:clamp(22px,5vw,30px);font-weight:900;}
+.settings-topbar .back-btn{justify-self:start;padding:8px 13px;}
+.settings-list{max-width:850px;margin:0 auto;display:flex;flex-direction:column;gap:12px;}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 14px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#19191ff5,#0b0c11f5);box-shadow:0 8px 22px #0007;}
+.setting-name{font-size:clamp(14px,3.7vw,17px);font-weight:900;color:#fff0c1;}
+.setting-options{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;}
+.setting-options button{min-width:64px;padding:8px 11px;border:1px solid #b58b4d;border-radius:10px;background:#17151a;color:#e8d6b2;font-size:12px;font-weight:800;transition:.18s;}
+.setting-options button.selected{color:#171008;background:linear-gradient(135deg,#ffe9a9,#b9853b);border-color:#fff0bd;box-shadow:0 0 13px #e7c77b55;}
+.settings-save-note{max-width:850px;margin:16px auto 0;text-align:center;color:#c9b78f;font-size:12px;}
+@media(max-width:520px){.setting-row{align-items:flex-start;flex-direction:column;gap:10px;padding:13px 12px}.setting-options{width:100%;justify-content:flex-start}.setting-options button{flex:1;min-width:0;padding:8px 6px}.settings-topbar{margin-bottom:16px}}
+html[data-graphics="normal"] .view.active{animation-duration:.25s}
+html[data-graphics="advanced"] .view.active{animation-duration:.5s}
+</style>
+
 </head>
 
 <body>
@@ -2337,14 +2355,18 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 </section>
 
 <section class="view" id="settings">
- <div class="view-head"><h2>تنظیمات</h2><button class="back-btn" onclick="showPage('home')">بازگشت</button></div>
- <div class="card">
-  <h3>تنظیمات حساب</h3>
-  <button class="gold-btn" onclick="showPage('profile')">پروفایل من</button>
-  <button class="back-btn" onclick="showPage('history')">تاریخچه بازی‌ها</button>
-  <div class="music-state" id="musicStatus">موسیقی پس‌زمینه در صورت اجازه مرورگر پخش می‌شود.</div>
-  <button class="back-btn" onclick="adminLogin()">ورود مدیر</button>
+ <div class="settings-topbar"><button class="back-btn" onclick="showPage('home')">بازگشت</button><h2>تنظیمات</h2><span aria-hidden="true"></span></div>
+ <div class="settings-list" id="settingsList">
+  <div class="setting-row"><div class="setting-name">صدای بازیکنان</div><div class="setting-options" data-setting="playerVolume"><button data-value="max">حداکثر</button><button data-value="normal">معمولی</button><button data-value="high">زیاد</button></div></div>
+  <div class="setting-row"><div class="setting-name">دیده شدن لیبل گروه</div><div class="setting-options" data-setting="groupLabel"><button data-value="on">فعال</button><button data-value="off">غیرفعال</button></div></div>
+  <div class="setting-row"><div class="setting-name">میکروفون</div><div class="setting-options" data-setting="microphone"><button data-value="external">خارجی</button><button data-value="internal">داخلی</button></div></div>
+  <div class="setting-row"><div class="setting-name">گرافیک</div><div class="setting-options" data-setting="graphics"><button data-value="normal">عادی</button><button data-value="advanced">پیشرفته</button></div></div>
+  <div class="setting-row"><div class="setting-name">افکت صدا</div><div class="setting-options" data-setting="soundEffects"><button data-value="on">فعال</button><button data-value="off">غیرفعال</button></div></div>
+  <div class="setting-row"><div class="setting-name">اعلان دریافت الماس</div><div class="setting-options" data-setting="diamondNotice"><button data-value="on">فعال</button><button data-value="off">غیرفعال</button></div></div>
+  <div class="setting-row"><div class="setting-name">راوی</div><div class="setting-options" data-setting="narrator"><button data-value="on">فعال</button><button data-value="off">غیرفعال</button></div></div>
+  <div class="setting-row"><div class="setting-name">انتخاب زبان</div><div class="setting-options" data-setting="language"><button data-value="fa">فارسی</button><button data-value="ar">عربی</button><button data-value="en">English</button></div></div>
  </div>
+ <div class="settings-save-note" id="settingsSaveNote">تنظیمات به‌صورت خودکار ذخیره می‌شوند.</div>
 </section>
 
 <section class="view" id="invite">
@@ -2674,6 +2696,7 @@ function showPage(id){
 }
 
 function refreshPage(id){
+ if(id==='settings')renderSettings();
  if(id==='home')renderHome();
  if(id==='adults'){renderRooms();loadRemoteRooms();}
  if(id==='rooms')renderRooms();
@@ -4041,7 +4064,42 @@ function importData(){
 
 /* اجرای برنامه */
 
-async function init(){
+async const SETTINGS_KEY='mafiaStarUserSettings';
+const SETTINGS_DEFAULTS={playerVolume:'normal',groupLabel:'on',microphone:'internal',graphics:'normal',soundEffects:'on',diamondNotice:'on',narrator:'on',language:'fa'};
+let userSettings={...SETTINGS_DEFAULTS};
+function loadUserSettings(){
+ try{const saved=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}');userSettings={...SETTINGS_DEFAULTS,...saved};}catch(e){userSettings={...SETTINGS_DEFAULTS};}
+ applyUserSettings();
+}
+function saveUserSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(userSettings));}catch(e){console.warn('Settings save failed',e);}}
+function renderSettings(){
+ document.querySelectorAll('#settings .setting-options').forEach(group=>{
+  const key=group.dataset.setting;
+  group.querySelectorAll('button').forEach(btn=>btn.classList.toggle('selected',userSettings[key]===btn.dataset.value));
+ });
+}
+function chooseSetting(key,value){
+ if(!Object.prototype.hasOwnProperty.call(SETTINGS_DEFAULTS,key))return;
+ userSettings[key]=value;saveUserSettings();applyUserSettings();renderSettings();
+ const note=$('settingsSaveNote');if(note){note.textContent='تنظیمات ذخیره شد.';clearTimeout(window.settingsNoteTimer);window.settingsNoteTimer=setTimeout(()=>note.textContent='تنظیمات به‌صورت خودکار ذخیره می‌شوند.',1800);}
+}
+function applyUserSettings(){
+ const music=$('bgMusic');
+ if(music){const volumes={max:1,normal:.35,high:.7};music.volume=volumes[userSettings.playerVolume]??.35;}
+ document.documentElement.dataset.graphics=userSettings.graphics;
+ document.documentElement.dataset.soundEffects=userSettings.soundEffects;
+ document.documentElement.dataset.narrator=userSettings.narrator;
+ document.documentElement.lang=userSettings.language;
+ document.documentElement.dir=userSettings.language==='en'?'ltr':'rtl';
+ document.querySelectorAll('.player-group').forEach(el=>el.style.display=userSettings.groupLabel==='on'?'':'none');
+}
+document.addEventListener('click',function(e){
+ const btn=e.target.closest('#settings .setting-options button');if(!btn)return;
+ const group=btn.closest('.setting-options');chooseSetting(group.dataset.setting,btn.dataset.value);
+});
+loadUserSettings();
+
+function init(){
  load();
 
  try{
