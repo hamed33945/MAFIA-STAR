@@ -1877,7 +1877,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 
 <section class="view active" id="home">
 
- <div class="home-profile" onclick="openProfileModal()" role="button" aria-label="نمایش پروفایل">
+ <div class="home-profile" onclick="showPage('profile')" role="button" aria-label="نمایش پروفایل">
   <div class="avatar-ring">
    <div class="avatar-core" id="homeAvatar">👤</div>
   </div>
@@ -2185,8 +2185,8 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
    <div class="profile-kicker">MAFIA STAR PLAYER</div>
    <h2 id="profileName"></h2>
    <div class="profile-rank-line">رتبه: <b id="profileRank"></b></div>
-   <div class="profile-group-line" id="profileGroup">شما در هیچ گروهی عضو نیستید</div>
   </div>
+  <div class="profile-group-line" id="profileGroup">شما در هیچ گروهی عضو نیستید</div>
  </div>
  <div class="profile-edit-card">
   <div class="profile-section-title">تنظیمات پروفایل</div>
@@ -2894,7 +2894,7 @@ function openMemberProfile(i){
 function renderShop(){
  $('shopDiamonds').textContent=Number(data.coins||0).toLocaleString('fa-IR');
  const tiles=[...CATEGORIES.filter(x=>x[0]!=='diamonds'),
-  ['diamonds','الماس','💎'],['diamonds','الماس','💎'],['diamonds','الماس','💎'],['diamonds','الماس','💎'],
+  ['diamonds','الماس','💎'],['diamonds','الماس','💎'],['diamonds','الماس','💎'],
   ['diamonds','الماس','💎','feature']];
  $('shopCategories').innerHTML=tiles.map(([id,n,ico,size])=>`
   <button class="shop-category-tile ${size==='feature'?'shop-diamond-feature':''}" onclick="openShopCategory('${id}')">
@@ -4317,3 +4317,13 @@ init();
 </script>
 </body>
 </html>
+
+<style>
+/* اصلاحات نهایی پروفایل و اندازه دکمه‌ها */
+#home .home-right .home-small-buttons button{width:50% !important;min-height:0 !important;aspect-ratio:4/3 !important;align-self:flex-start !important;}
+.profile-hero{grid-template-columns:minmax(0, min(52vw,390px)) minmax(0,1fr) !important;grid-template-areas:'avatar identity' 'group group' !important;gap:20px 28px !important;}
+.profile-hero-avatar{width:100% !important;height:auto !important;aspect-ratio:1/1 !important;max-width:390px !important;}
+.profile-identity{grid-area:identity !important;text-align:right !important;align-self:center !important;}
+.profile-group-line{grid-area:group !important;width:100% !important;box-sizing:border-box !important;min-height:82px !important;font-size:clamp(20px,3.5vw,30px) !important;font-weight:950 !important;border:1.5px solid #f0cc79 !important;border-radius:18px !important;background:linear-gradient(115deg,#10131c,#302311,#10131c) !important;box-shadow:0 0 20px #d9ad5555,inset 0 0 22px #e9c36b20 !important;}
+@media(max-width:600px){.profile-hero{grid-template-columns:minmax(0,54vw) minmax(0,1fr) !important;grid-template-areas:'avatar identity' 'group group' !important;gap:14px !important;padding:13px !important}.profile-hero-avatar{width:100% !important;max-width:none !important;padding:5px !important}.profile-identity{text-align:right !important}.profile-identity h2{font-size:clamp(22px,6vw,34px) !important}.profile-rank-line{font-size:13px !important;padding:8px !important}.profile-group-line{min-height:70px !important;padding:14px !important;font-size:clamp(17px,4.5vw,22px) !important}}
+</style>
