@@ -4609,6 +4609,25 @@ input,select,textarea{max-width:100%;min-width:0;font-size:16px}
 <script>
 (function(){const intro=document.getElementById('mafiaIntro');if(!intro)return;const finish=()=>intro.classList.add('hide');window.addEventListener('load',()=>setTimeout(finish,3600),{once:true});setTimeout(finish,6500);})();
 </script>
+
+<style>
+/* جلوگیری از بیرون‌زدن نوشته‌های تنظیمات و ارسال الماس از قاب */
+#home .home-right .home-text-action{
+  min-width:0 !important; padding:7px 4px !important; gap:5px !important;
+  white-space:nowrap !important; overflow:hidden !important;
+  font-size:clamp(15px,4.15vw,20px) !important; letter-spacing:0 !important;
+  line-height:1.15 !important;
+}
+#home .home-right .settings-text-action{gap:4px !important}
+#home .home-right .settings-gear{width:22px !important;height:22px !important;
+  flex:0 0 22px !important;font-size:19px !important}
+#home .home-right .home-text-action > span:not(.settings-gear){
+  min-width:0 !important; flex:0 1 auto !important;
+}
+@media(max-width:600px){
+ #home .home-right .home-text-action{font-size:clamp(15px,4.2vw,19px) !important;padding:7px 3px !important}
+}
+</style>
 </body>
 </html>
 
