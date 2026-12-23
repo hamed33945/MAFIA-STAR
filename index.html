@@ -2124,6 +2124,70 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 }
 </style>
 
+
+<style id="profile-frame-restored-shop-border-removed">
+/* پروفایل: بازگرداندن قاب طلایی قبلی روی عکس، با اندازه بزرگ‌تر عکس */
+#home .home-profile .avatar-ring.home-avatar-frame{
+  width:clamp(145px,29.25vw,171px) !important;
+  height:calc(clamp(145px,29.25vw,171px) * 1.31) !important;
+  padding:0 !important;position:relative !important;flex:none !important;
+  border:0 !important;border-radius:0 !important;
+  background:transparent !important;box-shadow:none !important;
+  overflow:visible !important;filter:none !important;
+}
+#home .home-profile .avatar-ring.home-avatar-frame::before,
+#home .home-profile .avatar-ring.home-avatar-frame::after{
+  content:none !important;display:none !important;animation:none !important;
+  box-shadow:none !important;filter:none !important;
+}
+#home .home-profile .home-avatar-frame .avatar-core{
+  position:absolute !important;left:5% !important;top:10% !important;
+  width:90% !important;height:75% !important;padding:0 !important;margin:0 !important;
+  border:0 !important;border-radius:50% !important;overflow:hidden !important;
+  background:transparent !important;box-shadow:none !important;z-index:1 !important;
+}
+#home .home-profile .home-avatar-frame .avatar-core img{
+  display:block !important;width:100% !important;height:100% !important;
+  max-width:none !important;max-height:none !important;
+  object-fit:cover !important;object-position:center center !important;
+  border:0 !important;border-radius:50% !important;margin:0 !important;
+}
+#home .home-profile .home-avatar-frame-art{
+  display:block !important;position:absolute !important;inset:0 !important;
+  width:100% !important;height:100% !important;object-fit:fill !important;
+  z-index:3 !important;pointer-events:none !important;
+  border:0 !important;border-radius:0 !important;background:transparent !important;
+}
+/* فروشگاه: حذف کامل کادر طلایی قدیمی و تمام افکت‌های دور دکمه */
+#home .home-left .shop-home.shop-text-button{
+  display:block !important;width:100% !important;aspect-ratio:4/3 !important;
+  min-height:0 !important;padding:0 !important;margin:0 !important;
+  border:0 !important;outline:0 !important;border-radius:0 !important;
+  background:transparent !important;box-shadow:none !important;
+  text-shadow:none !important;filter:none !important;
+  animation:none !important;transition:none !important;
+  backdrop-filter:none !important;overflow:visible !important;
+}
+#home .home-left .shop-home.shop-text-button:focus,
+#home .home-left .shop-home.shop-text-button:focus-visible,
+#home .home-left .shop-home.shop-text-button:active{
+  border:0 !important;outline:0 !important;box-shadow:none !important;
+  background:transparent !important;filter:none !important;
+}
+#home .home-left .shop-home.shop-text-button::before,
+#home .home-left .shop-home.shop-text-button::after{
+  content:none !important;display:none !important;animation:none !important;
+  box-shadow:none !important;filter:none !important;background:none !important;
+}
+#home .home-left .shop-home-art{
+  display:block !important;width:100% !important;height:100% !important;
+  object-fit:fill !important;object-position:center !important;
+  margin:0 !important;padding:0 !important;border:0 !important;
+  border-radius:0 !important;background:transparent !important;
+  box-shadow:none !important;filter:none !important;animation:none !important;
+}
+</style>
+
 </head>
 
 <body>
