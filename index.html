@@ -5086,5 +5086,45 @@ input,select,textarea{max-width:100%;min-width:0;font-size:16px}
 })();
 </script>
 
+
+<style id="shop-border-and-glow-final-override">
+/* فقط حاشیه طلایی و هاله نور دکمه فروشگاه حذف شود؛ تصویر و پروفایل دست‌نخورده بمانند */
+#home .home-left > button.shop-home.shop-text-button,
+#home .home-left > button.shop-home.shop-text-button:hover,
+#home .home-left > button.shop-home.shop-text-button:focus,
+#home .home-left > button.shop-home.shop-text-button:focus-visible,
+#home .home-left > button.shop-home.shop-text-button:active{
+  border:0 !important;
+  outline:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  filter:none !important;
+  animation:none !important;
+  transition:none !important;
+}
+#home .home-left > button.shop-home.shop-text-button::before,
+#home .home-left > button.shop-home.shop-text-button::after{
+  content:none !important;
+  display:none !important;
+  opacity:0 !important;
+  animation:none !important;
+  background:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+  filter:none !important;
+}
+#home .home-left > button.shop-home.shop-text-button > .shop-home-art{
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  object-fit:fill !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  filter:none !important;
+}
+</style>
+
 </body>
 </html>
