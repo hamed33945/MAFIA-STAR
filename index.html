@@ -2265,6 +2265,29 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   }
 }
 </style>
+
+<style id="home-image-buttons-final-position">
+/* اندازه و جایگاه نهایی سه تصویر زیر پروفایل */
+#home nav.home-right {
+  right: 0 !important;
+  align-items: flex-start !important;
+}
+#home nav.home-right > button.home-image-replacement {
+  width: 120% !important; /* ۲۰٪ کوچک‌تر از نسخه قبلی */
+  align-self: flex-start !important; /* چسبیده به لبه راست در چیدمان راست‌به‌چپ */
+}
+@media (max-width: 600px) {
+  #home nav.home-right {
+    right: 0 !important;
+    top: 210px !important; /* فاصله بیشتر از پروفایل */
+  }
+  #home nav.home-right > button.home-image-replacement {
+    width: 120% !important;
+    align-self: flex-start !important;
+  }
+}
+</style>
+
 </head>
 
 <body>
