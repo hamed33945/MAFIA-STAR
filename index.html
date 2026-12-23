@@ -2340,6 +2340,31 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 }
 </style>
 
+
+
+<style id="training-news-right-wall-alignment">
+/* فقط تراز افقی دکمه‌های آموزش و اخبار: لبه شروع تصویر روی لبه دیوار سمت راست قرار بگیرد */
+#home nav.home-right {
+  right: 0 !important;
+  direction: rtl !important;
+}
+#home nav.home-right > button[data-home-button="training"].training-image-button {
+  align-self: flex-start !important;
+  margin-inline-start: 0 !important;
+  margin-inline-end: 0 !important;
+}
+#home nav.home-right > .home-small-buttons {
+  align-self: flex-start !important;
+  direction: rtl !important;
+}
+#home nav.home-right > .home-small-buttons > button[data-home-button="news"] {
+  align-self: stretch !important;
+}
+@media (max-width: 600px) {
+  #home nav.home-right { right: 0 !important; }
+}
+</style>
+
 </head>
 
 <body>
