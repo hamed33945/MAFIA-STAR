@@ -2193,6 +2193,78 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 
 
 
+
+<style id="home-image-buttons-balanced-size">
+/* سه تصویر زیر پروفایل: فقط ۵۰٪ بزرگ‌تر از اندازه پایه؛ سایر دکمه‌ها بدون تغییر */
+#home nav.home-right {
+  width: 60% !important;
+  max-width: 162px !important;
+  min-width: 126px !important;
+  gap: 7px !important;
+  align-items: stretch !important;
+}
+#home nav.home-right > button.home-image-replacement {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 150% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 2.55 / 1 !important;
+  align-self: flex-end !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  animation: none !important;
+  transition: none !important;
+  overflow: visible !important;
+  transform: none !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+#home nav.home-right > button.home-image-replacement::before,
+#home nav.home-right > button.home-image-replacement::after {
+  content: none !important;
+  display: none !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#home nav.home-right > button.home-image-replacement img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+}
+@media (max-width: 600px) {
+  #home nav.home-right {
+    right: 8px !important;
+    top: 174px !important;
+    width: 27.6vw !important;
+    min-width: 108px !important;
+    max-width: 118px !important;
+    gap: 7px !important;
+  }
+  #home nav.home-right > button.home-image-replacement {
+    width: 150% !important;
+    aspect-ratio: 2.55 / 1 !important;
+  }
+}
+</style>
 </head>
 
 <body>
@@ -5193,160 +5265,6 @@ input,select,textarea{max-width:100%;min-width:0;font-size:16px}
 </style>
 
 
-<style id="mafia-home-image-buttons-final-v2">
-/* نسخه نهایی: تصاویر سه دکمه دو برابر بزرگ‌تر؛ فقط خود تصاویر دیده شوند */
-#home .home-right{
-  width:clamp(216px,54.4vw,240px) !important;
-  min-width:0 !important;
-  max-width:240px !important;
-  gap:7px !important;
-  background:transparent !important;
-  border:0 !important;
-  box-shadow:none !important;
-}
-#home .home-right .home-image-replacement,
-#home .home-right .home-image-replacement:hover,
-#home .home-right .home-image-replacement:focus,
-#home .home-right .home-image-replacement:focus-visible{
-  display:block !important;
-  width:100% !important;
-  height:auto !important;
-  min-height:0 !important;
-  aspect-ratio:2.55 / 1 !important;
-  margin:0 !important;
-  padding:0 !important;
-  border:0 !important;
-  outline:0 !important;
-  border-radius:0 !important;
-  background:transparent !important;
-  box-shadow:none !important;
-  text-shadow:none !important;
-  filter:none !important;
-  backdrop-filter:none !important;
-  animation:none !important;
-  overflow:visible !important;
-}
-#home .home-right .home-image-replacement::before,
-#home .home-right .home-image-replacement::after{
-  content:none !important;
-  display:none !important;
-  visibility:hidden !important;
-  opacity:0 !important;
-  border:0 !important;
-  background:none !important;
-  box-shadow:none !important;
-  filter:none !important;
-  animation:none !important;
-}
-#home .home-right .home-image-replacement img{
-  display:block !important;
-  width:100% !important;
-  height:100% !important;
-  object-fit:contain !important;
-  object-position:center !important;
-  border:0 !important;
-  outline:0 !important;
-  border-radius:0 !important;
-  background:transparent !important;
-  box-shadow:none !important;
-  filter:none !important;
-  pointer-events:none !important;
-}
-#home .home-right .home-image-replacement:active{
-  transform:scale(.985) !important;
-  filter:none !important;
-  box-shadow:none !important;
-}
-@media(max-width:600px){
-  #home .home-right{
-    width:clamp(232px,68vw,300px) !important;
-    min-width:0 !important;
-    max-width:300px !important;
-    right:5px !important;
-    gap:7px !important;
-  }
-  #home .home-right .home-image-replacement{width:100% !important;aspect-ratio:2.55 / 1 !important}
-}
-</style>
-
 </body>
 </html>
 
-<style id="home-image-buttons-final-fix">
-/* Final override: make the three replacement images substantially larger and remove all old button chrome. */
-#home nav.home-right {
-  width: min(540px, 58vw) !important;
-  max-width: 540px !important;
-  min-width: 0 !important;
-  gap: 12px !important;
-  align-items: stretch !important;
-}
-#home nav.home-right > button.home-image-replacement,
-#home nav.home-right > button.home-image-replacement:hover,
-#home nav.home-right > button.home-image-replacement:focus,
-#home nav.home-right > button.home-image-replacement:focus-visible,
-#home nav.home-right > button.home-image-replacement:active {
-  display: block !important;
-  box-sizing: border-box !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: none !important;
-  height: auto !important;
-  min-height: 0 !important;
-  aspect-ratio: auto !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  outline: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  background-image: none !important;
-  box-shadow: none !important;
-  text-shadow: none !important;
-  filter: none !important;
-  animation: none !important;
-  transition: none !important;
-  overflow: visible !important;
-  transform: none !important;
-  -webkit-appearance: none !important;
-  appearance: none !important;
-}
-#home nav.home-right > button.home-image-replacement::before,
-#home nav.home-right > button.home-image-replacement::after {
-  content: none !important;
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  border: 0 !important;
-  background: none !important;
-  box-shadow: none !important;
-  filter: none !important;
-  animation: none !important;
-}
-#home nav.home-right > button.home-image-replacement > img {
-  display: block !important;
-  width: 100% !important;
-  max-width: none !important;
-  height: auto !important;
-  max-height: none !important;
-  object-fit: contain !important;
-  object-position: center !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  outline: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  filter: none !important;
-  pointer-events: none !important;
-}
-@media (max-width: 600px) {
-  #home nav.home-right {
-    width: min(600px, 92vw) !important;
-    max-width: 600px !important;
-    right: 4px !important;
-    gap: 8px !important;
-  }
-}
-</style>
