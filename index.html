@@ -2037,35 +2037,53 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 }
 </style>
 \n
+
 <style id="home-profile-clean-avatar">
-/* حذف قاب بیضی و افکت‌های نورانی؛ عکس پروفایل به‌تنهایی و بدون حاشیه */
+/* قاب تصویری جدید حفظ می‌شود؛ فقط حلقه و هاله قدیمی دور آن حذف می‌شود */
 #home .home-profile{filter:none !important}
 #home .home-profile .avatar-ring.home-avatar-frame{
   width:clamp(145px,29.25vw,171px) !important;
-  height:clamp(145px,29.25vw,171px) !important;
-  padding:0 !important;border:0 !important;border-radius:50% !important;
+  height:calc(clamp(145px,29.25vw,171px) * 1.31) !important;
+  padding:0 !important;flex:none !important;position:relative !important;
+  border:0 !important;border-radius:0 !important;
   background:transparent !important;box-shadow:none !important;
-  overflow:hidden !important;position:relative !important;
+  overflow:visible !important;
 }
 #home .home-profile .avatar-ring.home-avatar-frame::before,
 #home .home-profile .avatar-ring.home-avatar-frame::after{
   content:none !important;display:none !important;animation:none !important;
   box-shadow:none !important;filter:none !important;
 }
+/* عکس دقیقاً در بخش خالی وسط قاب قرار می‌گیرد */
 #home .home-profile .home-avatar-frame .avatar-core{
-  position:absolute !important;inset:0 !important;width:100% !important;
-  height:100% !important;padding:0 !important;margin:0 !important;
-  border:0 !important;border-radius:50% !important;overflow:hidden !important;
+  position:absolute !important;left:9% !important;top:13% !important;
+  width:82% !important;height:62% !important;
+  padding:0 !important;margin:0 !important;border:0 !important;
+  border-radius:50% !important;overflow:hidden !important;
+  display:grid !important;place-items:center !important;
   background:transparent !important;box-shadow:none !important;z-index:1 !important;
 }
 #home .home-profile .home-avatar-frame .avatar-core img{
   display:block !important;width:100% !important;height:100% !important;
-  max-width:none !important;max-height:none !important;object-fit:cover !important;
-  object-position:center center !important;border:0 !important;
-  border-radius:50% !important;margin:0 !important;
+  max-width:none !important;max-height:none !important;
+  object-fit:cover !important;object-position:center center !important;
+  border:0 !important;border-radius:50% !important;margin:0 !important;
 }
-#home .home-profile .home-avatar-frame-art{display:none !important}
+/* قاب طلایی جدید روی عکس قرار می‌گیرد */
+#home .home-profile .home-avatar-frame-art{
+  display:block !important;position:absolute !important;inset:0 !important;
+  width:100% !important;height:100% !important;object-fit:fill !important;
+  z-index:3 !important;pointer-events:none !important;
+  border:0 !important;border-radius:0 !important;background:transparent !important;
+}
+@media(max-width:600px){
+  #home .home-profile .avatar-ring.home-avatar-frame{
+    width:clamp(145px,29.25vw,171px) !important;
+    height:calc(clamp(145px,29.25vw,171px) * 1.31) !important;
+  }
+}
 </style>
+
 
 </head>
 
@@ -2089,7 +2107,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   </div>
   <div class="profile-labels">
    <div class="player-name-line">
-        <span id="homePlayerName"></span>
+    <span id="homePlayerName"></span>
     <span class="player-rank" id="homePlayerRank"></span>
    </div>
   </div>
@@ -3974,7 +3992,7 @@ function readImage(file){
    const img=new Image();
 
    img.onload=()=>{
-        const scale=Math.min(1,1400/Math.max(img.width,img.height));
+    const scale=Math.min(1,1400/Math.max(img.width,img.height));
     const c=document.createElement('canvas');
 
     c.width=Math.round(img.width*scale);
