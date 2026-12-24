@@ -2379,6 +2379,37 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   }
 }
 </style>
+
+<style id="training-match-connections-size">
+/* اندازه تصویر آموزش دقیقاً برابر تصویر ارتباطات */
+#home nav.home-right > button[data-home-button="training"].training-image-button {
+  display:block !important; box-sizing:border-box !important;
+  width:105% !important; max-width:none !important; min-width:0 !important;
+  height:auto !important; min-height:0 !important; aspect-ratio:1536 / 784 !important;
+  align-self:flex-start !important; margin:0 !important; padding:0 !important;
+  border:0 !important; outline:0 !important; border-radius:0 !important;
+  background:transparent !important; background-image:none !important;
+  box-shadow:none !important; text-shadow:none !important; filter:none !important;
+  animation:none !important; transition:none !important; overflow:visible !important;
+  transform:none !important; -webkit-appearance:none !important; appearance:none !important;
+}
+#home nav.home-right > button[data-home-button="training"].training-image-button::before,
+#home nav.home-right > button[data-home-button="training"].training-image-button::after {
+  content:none !important; display:none !important; background:none !important; box-shadow:none !important;
+}
+#home nav.home-right > button[data-home-button="training"].training-image-button > img {
+  display:block !important; width:100% !important; height:100% !important;
+  object-fit:fill !important; object-position:center !important;
+  border:0 !important; border-radius:0 !important; background:transparent !important;
+  box-shadow:none !important; filter:none !important; pointer-events:none !important;
+}
+@media(max-width:600px) {
+  #home nav.home-right > button[data-home-button="training"].training-image-button {
+    width:105% !important; aspect-ratio:1536 / 784 !important; align-self:flex-start !important;
+  }
+}
+</style>
+
 </head>
 
 <body>
