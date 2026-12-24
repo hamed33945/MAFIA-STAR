@@ -5708,18 +5708,31 @@ input, textarea, select, button { font-size: max(12px, 1em); }
 
 
 
-<style id="rules-right-under-training-and-profile-overlap-final">
-/* دکمه قوانین زیر آموزش، هم‌اندازه آموزش و چسبیده به لبه راست */
+<style id="restore-original-image-sizes-and-adjust-profile-final">
+/* اندازه تمام تصاویر و دکمه‌ها به تنظیمات نسخه قبل برگردد؛ فقط قوانین هم‌اندازه آموزش باشد */
 #home nav.home-right > button.rules-image-button{
-  display:block !important; box-sizing:border-box !important;
-  width:120% !important; max-width:none !important; min-width:0 !important;
-  height:auto !important; min-height:0 !important; aspect-ratio:2.55 / 1 !important;
-  flex:0 0 auto !important; align-self:flex-start !important;
-  margin:0 !important; padding:0 !important;
-  border:0 !important; outline:0 !important; border-radius:0 !important;
-  background:transparent !important; box-shadow:none !important;
-  filter:none !important; animation:none !important; transition:none !important;
-  transform:none !important; overflow:visible !important;
+  display:block !important;
+  box-sizing:border-box !important;
+  width:150% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  height:auto !important;
+  min-height:0 !important;
+  aspect-ratio:2.55 / 1 !important;
+  flex:0 0 auto !important;
+  align-self:flex-start !important;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  outline:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  filter:none !important;
+  animation:none !important;
+  transition:none !important;
+  transform:none !important;
+  overflow:visible !important;
 }
 #home nav.home-right > button.rules-image-button::before,
 #home nav.home-right > button.rules-image-button::after{content:none !important;display:none !important}
@@ -5729,34 +5742,21 @@ input, textarea, select, button { font-size: max(12px, 1em); }
   border:0 !important;border-radius:0 !important;background:transparent !important;
   box-shadow:none !important;filter:none !important;pointer-events:none !important;
 }
-/* ستون راست به جایگاه اصلی زیر پروفایل برگردد؛ اندازه دکمه‌های دیگر حفظ شود */
-#home nav.home-right{
-  right:14px !important;
-  top:calc(clamp(185px,29.25vw,279px) + 50px + env(safe-area-inset-top)) !important;
-  width:60% !important;max-width:162px !important;min-width:126px !important;
-  display:flex !important;flex-direction:column !important;align-items:stretch !important;
-  gap:17px !important;
-}
-#home nav.home-right > button.rules-image-button{margin-top:0 !important}
-@media(max-width:600px){
- #home nav.home-right{right:8px !important;top:calc(clamp(185px,29.25vw,279px) + 50px + env(safe-area-inset-top)) !important;width:60% !important;max-width:162px !important;min-width:126px !important;gap:12px !important}
- #home nav.home-right > button.rules-image-button{width:120% !important}
-}
-/* پلاک نام و رتبه زیر آواتار قرار می‌گیرد و پشت عکس می‌ماند */
-#home .home-profile{position:absolute !important;overflow:visible !important}
-#home .home-profile .avatar-ring.home-avatar-frame{position:relative !important;z-index:3 !important}
+/* کادر نام و رتبه در چیدمان افقی، در سمت چپ آواتار و جلوی پروفایل قرار بگیرد */
+#home .home-profile{position:absolute !important;display:flex !important;flex-direction:row !important;direction:rtl !important;align-items:center !important;overflow:visible !important}
+#home .home-profile .avatar-ring.home-avatar-frame{position:relative !important;z-index:3 !important;flex:none !important}
 #home .home-profile .profile-labels{
-  position:absolute !important;
-  top:72% !important;
-  right:0 !important;
+  position:relative !important;
+  top:auto !important;right:auto !important;bottom:auto !important;left:auto !important;
   transform:translateX(30%) !important;
-  z-index:1 !important;
-  margin:0 !important;
+  z-index:4 !important;
+  flex:none !important;
+  margin:0 8px 0 0 !important;
   pointer-events:none !important;
 }
-#home .home-profile .player-name-line{z-index:2 !important}
 @media(max-width:600px){
- #home .home-profile .profile-labels{top:72% !important;transform:translateX(30%) !important}
+ #home nav.home-right > button.rules-image-button{width:150% !important}
+ #home .home-profile .profile-labels{transform:translateX(30%) !important}
 }
 </style>
 
