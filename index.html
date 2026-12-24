@@ -5444,6 +5444,55 @@ input,select,textarea{max-width:100%;min-width:0;font-size:16px}
 @media(max-width:600px){#home nav.home-right > button[data-home-button="connections"].connections-image-button{width:105%!important;align-self:flex-start!important}}
 </style>
 
+
+
+<style id="cross-device-responsive-normalization">
+/* یکسان‌سازی نسبت‌ها و جلوگیری از بریده‌شدن اجزا در موبایل، تبلت، iOS و دسکتاپ */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+html { width:100%; min-width:0; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+body { width:100%; min-width:0; min-height:100vh; min-height:100dvh; overflow-x:hidden; }
+.app { width:100%; max-width:1500px; min-height:100vh; min-height:100dvh; margin-inline:auto; }
+.view { width:100%; min-width:0; min-height:100vh; min-height:100dvh; padding-left:clamp(10px,2.2vw,24px); padding-right:clamp(10px,2.2vw,24px); }
+#home { min-height:100vh; min-height:100dvh; background-size:cover; background-position:center center; }
+/* تصاویر محتوایی هرگز از قاب والد بیرون نزنند یا به‌صورت پیش‌فرض بریده نشوند */
+img, svg, video, canvas { max-width:100%; }
+.view img { height:auto; }
+button, input, select, textarea { max-width:100%; min-width:0; }
+/* حفظ نسبت تصاویر دکمه‌های تصویری در تمام نسبت‌های صفحه */
+#home nav.home-right > button.home-image-replacement,
+#home nav.home-right > button[data-home-button="connections"],
+#home nav.home-right > button[data-home-button="training"] {
+  flex:0 0 auto !important;
+  height:auto !important;
+}
+#home nav.home-right > button.home-image-replacement img,
+#home nav.home-right > button[data-home-button="connections"] img,
+#home nav.home-right > button[data-home-button="training"] img {
+  display:block !important; width:100% !important; height:100% !important;
+  object-fit:contain !important; object-position:center !important;
+}
+/* پشتیبانی از بریدگی صفحه و نوارهای سیستم در آیفون */
+@supports (padding: max(0px)) {
+  #home .start-home { bottom:max(12px, var(--safe-bottom)) !important; }
+}
+/* در نمایشگرهای عریض، اندازه عناصر اصلی با نسبت صفحه رشد کنترل‌شده داشته باشد */
+@media (min-width:601px) {
+  #home .home-profile { max-width:min(96vw,700px); }
+  #home .home-right { max-width:min(20vw,190px); }
+  .view { padding-top:clamp(16px,2.2vh,28px); }
+}
+/* نمایشگرهای خیلی باریک: جلوگیری از بیرون‌زدگی دکمه‌ها و پنل‌ها */
+@media (max-width:380px) {
+  .view { padding-left:9px; padding-right:9px; }
+  .modal, .dialog, .panel, .card { max-width:100%; }
+}
+/* جلوگیری از کوچک‌نمایی خودکار فونت‌ها در Safari */
+input, textarea, select, button { font-size: max(12px, 1em); }
+</style>
+
 </body>
 </html>
 
