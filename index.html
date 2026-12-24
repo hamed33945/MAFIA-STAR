@@ -1980,6 +1980,70 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 @media(max-width:600px){#mafiaIntro .intro-scene{padding:0 0}#mafiaIntro .intro-figure{width:38vw;height:42vh;min-height:190px;opacity:.85}#mafiaIntro .intro-logo{transform:translateY(-1vh)}#mafiaIntro .intro-title{font-size:clamp(32px,9vw,56px);letter-spacing:1px}}
 @media(prefers-reduced-motion:reduce){#mafiaIntro *,#mafiaIntro:before{animation:none!important}}
 
+
+
+/* MAFIA STAR — افکت‌های شروع بازی فقط روی پیکسل‌های غیرشفاف تصویر */
+.start-home{
+  position:absolute !important;
+  isolation:isolate;
+  overflow:visible !important;
+  padding:0 !important;
+  border:0 !important;
+  outline:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  animation:none !important;
+  filter:none !important;
+}
+.start-home img{
+  position:relative;
+  z-index:1;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  transform-origin:center;
+  animation:startArtMotion 5s ease-in-out infinite, startArtGlow 3.2s ease-in-out infinite;
+  will-change:transform,filter;
+}
+/* برق طلایی متحرک با ماسک آلفای خود تصویر؛ نواحی شفاف هیچ افکتی نمی‌گیرند */
+.start-home::after{
+  content:"";
+  position:absolute;
+  z-index:2;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(112deg,transparent 0%,rgba(255,255,255,0) 34%,rgba(255,229,153,.78) 48%,rgba(255,255,255,.18) 53%,transparent 66%);
+  background-size:240% 100%;
+  background-position:150% 0;
+  -webkit-mask-image:var(--start-art-mask);
+  mask-image:var(--start-art-mask);
+  -webkit-mask-size:100% 100%;
+  mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;
+  mask-repeat:no-repeat;
+  -webkit-mask-mode:alpha;
+  mask-mode:alpha;
+  animation:startArtShine 5.5s ease-in-out infinite;
+}
+@keyframes startArtMotion{
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-2px) scale(1.012)}
+}
+@keyframes startArtGlow{
+  0%,100%{filter:drop-shadow(0 0 5px rgba(255,25,25,.48)) drop-shadow(0 0 10px rgba(226,166,55,.30)) brightness(1)}
+  50%{filter:drop-shadow(0 0 10px rgba(255,35,20,.78)) drop-shadow(0 0 19px rgba(255,190,65,.66)) brightness(1.07) saturate(1.08)}
+}
+@keyframes startArtShine{
+  0%,30%{background-position:150% 0;opacity:0}
+  42%{opacity:.9}
+  62%{background-position:-80% 0;opacity:.72}
+  72%,100%{background-position:-100% 0;opacity:0}
+}
+@media (prefers-reduced-motion:reduce){
+ .start-home img,.start-home::after{animation:none !important}
+}
+
 </style>
 
 <style id="home-profile-frame-v4">
@@ -5626,6 +5690,90 @@ input, textarea, select, button { font-size: max(12px, 1em); }
   }
 }
 </style>
+
+
+<script>
+/* ماسک افکت نور از شفافیت خود تصویر دکمه ساخته می‌شود */
+(function(){
+ function setStartArtMask(){
+  const btn=document.querySelector('.start-home');
+  const img=btn && btn.querySelector('img');
+  if(!btn || !img || !img.src) return;
+  btn.style.setProperty('--start-art-mask','url("'+img.src.replace(/"/g,'%22')+'")');
+ }
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',setStartArtMask,{once:true});
+ else setStartArtMask();
+})();
+</script>
+
+
+
+<style id="rules-right-under-training-and-profile-overlap-final">
+/* دکمه قوانین زیر آموزش، هم‌اندازه آموزش و چسبیده به لبه راست */
+#home nav.home-right > button.rules-image-button{
+  display:block !important; box-sizing:border-box !important;
+  width:120% !important; max-width:none !important; min-width:0 !important;
+  height:auto !important; min-height:0 !important; aspect-ratio:2.55 / 1 !important;
+  flex:0 0 auto !important; align-self:flex-start !important;
+  margin:0 !important; padding:0 !important;
+  border:0 !important; outline:0 !important; border-radius:0 !important;
+  background:transparent !important; box-shadow:none !important;
+  filter:none !important; animation:none !important; transition:none !important;
+  transform:none !important; overflow:visible !important;
+}
+#home nav.home-right > button.rules-image-button::before,
+#home nav.home-right > button.rules-image-button::after{content:none !important;display:none !important}
+#home nav.home-right > button.rules-image-button > img{
+  display:block !important;width:100% !important;height:100% !important;
+  object-fit:fill !important;object-position:center !important;
+  border:0 !important;border-radius:0 !important;background:transparent !important;
+  box-shadow:none !important;filter:none !important;pointer-events:none !important;
+}
+/* ستون راست به جایگاه اصلی زیر پروفایل برگردد؛ اندازه دکمه‌های دیگر حفظ شود */
+#home nav.home-right{
+  right:14px !important;
+  top:calc(clamp(185px,29.25vw,279px) + 50px + env(safe-area-inset-top)) !important;
+  width:60% !important;max-width:162px !important;min-width:126px !important;
+  display:flex !important;flex-direction:column !important;align-items:stretch !important;
+  gap:17px !important;
+}
+#home nav.home-right > button.rules-image-button{margin-top:0 !important}
+@media(max-width:600px){
+ #home nav.home-right{right:8px !important;top:calc(clamp(185px,29.25vw,279px) + 50px + env(safe-area-inset-top)) !important;width:60% !important;max-width:162px !important;min-width:126px !important;gap:12px !important}
+ #home nav.home-right > button.rules-image-button{width:120% !important}
+}
+/* پلاک نام و رتبه زیر آواتار قرار می‌گیرد و پشت عکس می‌ماند */
+#home .home-profile{position:absolute !important;overflow:visible !important}
+#home .home-profile .avatar-ring.home-avatar-frame{position:relative !important;z-index:3 !important}
+#home .home-profile .profile-labels{
+  position:absolute !important;
+  top:72% !important;
+  right:0 !important;
+  transform:translateX(30%) !important;
+  z-index:1 !important;
+  margin:0 !important;
+  pointer-events:none !important;
+}
+#home .home-profile .player-name-line{z-index:2 !important}
+@media(max-width:600px){
+ #home .home-profile .profile-labels{top:72% !important;transform:translateX(30%) !important}
+}
+</style>
+
+<script id="move-rules-button-under-training-final">
+(function(){
+ function placeRulesButton(){
+  const rules=document.querySelector('#home .rules-image-button');
+  const nav=document.querySelector('#home nav.home-right');
+  const training=nav && nav.querySelector('[data-home-button="training"]');
+  if(rules && nav && training && rules.parentElement!==nav){
+   training.insertAdjacentElement('afterend',rules);
+  }
+ }
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',placeRulesButton,{once:true});
+ else placeRulesButton();
+})();
+</script>
 
 </body>
 </html>
