@@ -5775,6 +5775,23 @@ input, textarea, select, button { font-size: max(12px, 1em); }
 })();
 </script>
 
+
+<style id="final-profile-layer-and-rules-size-fix">
+/* جای هیچ‌کدام تغییر نکند؛ فقط قاب دور پروفایل روی پلاک نام و رتبه بیفتد */
+#home .home-profile .profile-labels{z-index:2 !important}
+#home .home-profile .avatar-ring.home-avatar-frame{z-index:5 !important}
+/* دکمه قوانین ۳۰ درصد کوچک‌تر، با حفظ نسبت تصویر و محل فعلی */
+#home nav.home-right > button.rules-image-button{
+  width:105% !important;
+  max-width:none !important;
+  flex:0 0 auto !important;
+  transform:none !important;
+}
+@media(max-width:600px){
+ #home nav.home-right > button.rules-image-button{width:105% !important}
+}
+</style>
+
 </body>
 </html>
 
