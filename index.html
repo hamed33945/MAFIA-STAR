@@ -2076,6 +2076,32 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   background:transparent!important;position:relative;z-index:1;
 }
 
+
+/* دکمه تصویری بازگشت؛ فقط ظاهر دکمه عوض شده و onclick اصلی حفظ شده است */
+.back-btn{
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  color:transparent !important;
+  text-shadow:none !important;
+  filter:none !important;
+  overflow:visible !important;
+}
+.back-btn .back-button-art{
+  display:block;
+  width:clamp(112px, 22vw, 165px);
+  height:auto;
+  object-fit:contain;
+  mix-blend-mode:screen;
+  pointer-events:none;
+}
+.back-btn:active{
+  transform:scale(.96);
+  filter:none !important;
+}
+
 </style>
 
 <style id="home-profile-frame-v4">
@@ -2688,7 +2714,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 </section>
 
 <section class="view start-screen" id="start">
- <button class="back-btn start-back" onclick="showPage('home')">بازگشت</button>
+ <button class="back-btn start-back" onclick="showPage('home')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button>
  <div class="start-six-grid">
   <button class="category-card start-six-card adult-image-card" onclick="openAdultRooms()" aria-label="بزرگسالان"><img class="adult-category-art" src="./images/start-page/adults-card.png" alt="بزرگسالان"></button>
   <button class="category-card start-six-card teen-image-card" onclick="openTeenRooms()" aria-label="نوجوانان"><img class="teen-category-art" src="./images/start-page/teens-card.png" alt="نوجوانان"></button>
@@ -2700,7 +2726,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 </section>
 
 <section class="view" id="watchGames">
- <div class="view-head"><h2>تماشای بازی‌ها</h2><button class="back-btn" onclick="showPage('start')">بازگشت</button></div>
+ <div class="view-head"><h2>تماشای بازی‌ها</h2><button class="back-btn" onclick="showPage('start')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button></div>
  <div class="card">بازی‌های قابل تماشا در این بخش نمایش داده می‌شوند.</div>
 </section>
 
@@ -2785,17 +2811,17 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 </div>
 
 <section class="view" id="teens">
- <div class="view-head"><h2>نوجوانان</h2><button class="back-btn" onclick="showPage('start')">بازگشت</button></div>
+ <div class="view-head"><h2>نوجوانان</h2><button class="back-btn" onclick="showPage('start')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button></div>
  <div class="card"><button class="gold-btn" onclick="showPage('rooms')">مشاهده اتاق‌ها</button></div>
 </section>
 
 <section class="view" id="stars">
- <div class="view-head"><h2>ستارگان</h2><button class="back-btn" onclick="showPage('start')">بازگشت</button></div>
+ <div class="view-head"><h2>ستارگان</h2><button class="back-btn" onclick="showPage('start')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button></div>
  <div class="card" id="starsList">هنوز بازیکنی ثبت نشده است.</div>
 </section>
 
 <section class="view" id="rooms">
- <div class="view-head"><h2>اتاق‌های بازی</h2><button class="back-btn" onclick="showPage('start')">بازگشت</button></div>
+ <div class="view-head"><h2>اتاق‌های بازی</h2><button class="back-btn" onclick="showPage('start')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button></div>
  <div class="card">
   <h3>ساخت اتاق جدید</h3>
   <label>نام اتاق</label><input id="legacyRoomName" placeholder="نام اتاق">
@@ -2814,7 +2840,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 </section>
 
 <section class="view" id="lobby">
- <div class="view-head"><h2>اتاق انتظار</h2><button class="back-btn" onclick="showPage('rooms')">بازگشت</button></div>
+ <div class="view-head"><h2>اتاق انتظار</h2><button class="back-btn" onclick="showPage('rooms')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button></div>
  <div class="card">
   <h3 id="lobbyTitle"></h3>
   <p>کد اتاق: <b id="lobbyCode"></b></p>
@@ -2826,7 +2852,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 </section>
 
 <section class="view" id="roles">
- <div class="view-head"><h2>مدیریت نقش‌ها</h2><button class="back-btn" onclick="showPage('lobby')">بازگشت</button></div>
+ <div class="view-head"><h2>مدیریت نقش‌ها</h2><button class="back-btn" onclick="showPage('lobby')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button></div>
  <div class="card">
   <label>تعداد مافیا</label><input id="mafiaCount" type="number" value="3">
   <label>تعداد شهروندان</label><input id="citizenCount" type="number" value="7">
@@ -2836,7 +2862,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 </section>
 
 <section class="view" id="scenarios">
- <div class="view-head"><h2>سناریوها</h2><button class="back-btn" onclick="showPage('home')">بازگشت</button></div>
+ <div class="view-head"><h2>سناریوها</h2><button class="back-btn" onclick="showPage('home')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button></div>
  <div class="card">
   <div id="scenariosList" class="scenarios-grid"><div class="empty">در حال دریافت سناریوها...</div></div>
  </div>
@@ -2845,7 +2871,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 <section class="view" id="scenarioDetail">
  <div class="view-head">
   <h2 id="scenarioDetailTitle">جزئیات سناریو</h2>
-  <button class="back-btn" onclick="showPage('scenarios')">بازگشت</button>
+  <button class="back-btn" onclick="showPage('scenarios')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button>
  </div>
  <div class="card">
   <div class="scenario-hero">
@@ -2871,7 +2897,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 </section>
 
 <section class="view" id="myGroup">
- <div class="view-head"><h2>گروه من</h2><button class="back-btn" onclick="showPage('home')">بازگشت</button></div>
+ <div class="view-head"><h2>گروه من</h2><button class="back-btn" onclick="showPage('home')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button></div>
  <div class="card">
   <h1 id="groupTitle" class="gold-text" style="font-size:clamp(28px,7vw,64px);text-align:center;margin:15px 0">بدون گروه</h1>
   <p id="groupDescription" style="text-align:center"></p>
@@ -2888,7 +2914,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 <section class="view" id="rulesPage">
  <div class="view-head">
   <h2>قوانین بازی</h2>
-  <button class="back-btn" onclick="showPage('home')">بازگشت</button>
+  <button class="back-btn" onclick="showPage('home')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button>
  </div>
  <div class="card">
   <h3>قوانین MAFIA STAR</h3>
@@ -2899,7 +2925,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 <section class="view" id="newsPage">
  <div class="view-head">
   <h2>اخبار</h2>
-  <button class="back-btn" onclick="showPage('home')">بازگشت</button>
+  <button class="back-btn" onclick="showPage('home')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button>
  </div>
  <div class="card">
   <h3>آخرین اخبار MAFIA STAR</h3>
@@ -2910,7 +2936,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 <section class="view" id="trainingPage">
  <div class="view-head">
   <h2>آموزش بازی</h2>
-  <button class="back-btn" onclick="showPage('home')">بازگشت</button>
+  <button class="back-btn" onclick="showPage('home')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button>
  </div>
  <div class="card">
   <h3>آموزش MAFIA STAR</h3>
@@ -2919,7 +2945,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 </section>
 
 <section class="view" id="profile">
- <div class="profile-page-head"><button class="back-btn" onclick="showPage('home')">بازگشت</button><div class="profile-heading-frame">پروفایل بازیکن</div><span></span></div>
+ <div class="profile-page-head"><button class="back-btn" onclick="showPage('home')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button><div class="profile-heading-frame">پروفایل بازیکن</div><span></span></div>
  <div class="profile-top-counters">
   <div><span>تعداد دیسکانکتی</span><b id="profileDis">0</b></div>
   <div><span>تعداد کیک شدن</span><b id="profileKick">0</b></div>
@@ -2963,12 +2989,12 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 </section>
 
 <section class="view" id="shopCategory">
- <div class="view-head"><h2 id="shopCategoryTitle">دسته فروشگاه</h2><button class="back-btn" onclick="showPage('shop')">بازگشت</button></div>
+ <div class="view-head"><h2 id="shopCategoryTitle">دسته فروشگاه</h2><button class="back-btn" onclick="showPage('shop')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button></div>
  <div class="card"><div id="shopCategoryItems" class="gallery"></div></div>
 </section>
 
 <section class="view" id="settings">
- <div class="view-head"><h2>تنظیمات</h2><button class="back-btn" onclick="showPage('home')">بازگشت</button></div>
+ <div class="view-head"><h2>تنظیمات</h2><button class="back-btn" onclick="showPage('home')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button></div>
  <div class="card">
   <h3>تنظیمات حساب</h3>
   <button class="gold-btn" onclick="showPage('profile')">پروفایل من</button>
@@ -2979,7 +3005,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 </section>
 
 <section class="view" id="invite">
- <div class="view-head"><h2>دعوتنامه</h2><button class="back-btn" onclick="showPage('home')">بازگشت</button></div>
+ <div class="view-head"><h2>دعوتنامه</h2><button class="back-btn" onclick="showPage('home')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button></div>
  <div class="card">
   <p>کد دعوت شما:</p>
   <h2 id="referralCode" class="gold-text"></h2>
@@ -2988,7 +3014,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 </section>
 
 <section class="view" id="sendDiamonds">
- <div class="view-head"><h2>ارسال الماس</h2><button class="back-btn" onclick="showPage('home')">بازگشت</button></div>
+ <div class="view-head"><h2>ارسال الماس</h2><button class="back-btn" onclick="showPage('home')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button></div>
  <div class="card">
   <p>ارسال الماس به بازیکنان پس از اتصال تراکنش امن به سرور فعال می‌شود.</p>
   <p>موجودی فعلی: <b id="sendDiamondCount"></b></p>
@@ -2996,12 +3022,12 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 </section>
 
 <section class="view" id="connections">
- <div class="view-head"><h2>ارتباطات</h2><button class="back-btn" onclick="showPage('home')">بازگشت</button></div>
+ <div class="view-head"><h2>ارتباطات</h2><button class="back-btn" onclick="showPage('home')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button></div>
  <div class="card"><p>بخش ارتباطات و دوستان در مرحله اتصال به سرور تکمیل می‌شود.</p></div>
 </section>
 
 <section class="view" id="support">
- <div class="view-head"><h2>پشتیبانی</h2><button class="back-btn" onclick="showPage(previousPageId==='shop'?'shop':'start')">بازگشت</button></div>
+ <div class="view-head"><h2>پشتیبانی</h2><button class="back-btn" onclick="showPage(previousPageId==='shop'?'shop':'start')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button></div>
  <div class="card">
   <textarea id="supportText" placeholder="پیام خود را بنویسید"></textarea>
   <button class="gold-btn" onclick="sendMessage('supportText','پشتیبانی')">ارسال پیام</button>
@@ -3009,7 +3035,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 </section>
 
 <section class="view" id="complaints">
- <div class="view-head"><h2>شکایات</h2><button class="back-btn" onclick="showPage('start')">بازگشت</button></div>
+ <div class="view-head"><h2>شکایات</h2><button class="back-btn" onclick="showPage('start')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button></div>
  <div class="card">
   <textarea id="complaintText" placeholder="متن شکایت یا پیشنهاد"></textarea>
   <button class="gold-btn" onclick="sendMessage('complaintText','شکایت')">ثبت پیام</button>
@@ -3017,12 +3043,12 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 </section>
 
 <section class="view" id="league">
- <div class="view-head"><h2>لیگ STAR</h2><button class="back-btn" onclick="showPage('start')">بازگشت</button></div>
+ <div class="view-head"><h2>لیگ STAR</h2><button class="back-btn" onclick="showPage('start')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button></div>
  <div class="card" id="leagueList">جدول رتبه‌بندی پس از ثبت نتایج واقعی نمایش داده می‌شود.</div>
 </section>
 
 <section class="view" id="history">
- <div class="view-head"><h2>تاریخچه بازی‌ها</h2><button class="back-btn" onclick="showPage('settings')">بازگشت</button></div>
+ <div class="view-head"><h2>تاریخچه بازی‌ها</h2><button class="back-btn" onclick="showPage('settings')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button></div>
  <div class="card" id="historyList"></div>
 </section>
 
