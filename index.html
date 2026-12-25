@@ -6051,6 +6051,49 @@ input, textarea, select, button { font-size: max(12px, 1em); }
   box-shadow:none !important;color:#ffe3a0 !important;text-shadow:0 2px 5px #000 !important;
 }
 </style>
+
+<style id="profile-stats-box-github-image">
+/* یک تصویر مشترک برای ۱۲ کادر آمار؛ ابعاد، چیدمان و متن‌ها حفظ می‌شوند */
+#profile .profile-top-counters > div,
+#profile .profile-detailed-stats > div{
+  background-image:url('./images/profile/stats-box.png') !important;
+  background-position:center !important;
+  background-repeat:no-repeat !important;
+  background-size:100% 100% !important;
+  background-color:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+}
+</style>
+
+
+<style id="profile-kick-history-github-image">
+/* قاب تاریخچه کیک از GitHub؛ پس‌زمینه مشکی تصویر با screen محو می‌شود */
+#profile .profile-kick-history{
+  position:relative !important;
+  isolation:isolate !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  overflow:hidden !important;
+}
+#profile .profile-kick-history::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background-image:url('./images/profile/kick-history-box.png');
+  background-position:center;
+  background-repeat:no-repeat;
+  background-size:100% 100%;
+  mix-blend-mode:screen;
+  pointer-events:none;
+}
+#profile .profile-kick-history > *{position:relative;z-index:1}
+</style>
+
 </body>
 </html>
 
