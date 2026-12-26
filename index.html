@@ -6182,3 +6182,74 @@ button.back-btn .back-button-art{
   box-shadow:none!important; animation:none!important;
 }
 </style>
+
+<style id="start-page-background-and-transparent-cards-final">
+/* پس‌زمینه تمام‌صفحه بخش شش کارت شروع بازی */
+#start.start-screen{
+  background-image:url("./images/start-page/start-page-bg.png") !important;
+  background-position:center center !important;
+  background-repeat:no-repeat !important;
+  background-size:cover !important;
+  background-color:#08090d !important;
+}
+/* حذف کامل قاب، زمینه، حاشیه و افکت CSS اطراف هر شش کارت */
+#start .start-six-card,
+#start .start-six-card.adult-image-card,
+#start .start-six-card.teen-image-card,
+#start .start-six-card.league-image-card,
+#start .start-six-card.support-image-card,
+#start .start-six-card.watch-image-card,
+#start .start-six-card.history-image-card{
+  padding:0 !important;
+  border:0 !important;
+  outline:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  filter:none !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  overflow:hidden !important;
+}
+#start .start-six-card::before,
+#start .start-six-card::after{
+  content:none !important;
+  display:none !important;
+  border:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  animation:none !important;
+  filter:none !important;
+}
+/* ترکیب Screen سیاهی بیرونی فایل کارت‌ها را با پس‌زمینه یکی می‌کند */
+#start .start-six-card > img{
+  display:block !important;
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  max-width:none !important;
+  object-fit:fill !important;
+  border:0 !important;
+  border-radius:0 !important;
+  outline:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  filter:none !important;
+  mix-blend-mode:screen !important;
+  pointer-events:none !important;
+}
+/* دکمه بازگشت نیز بدون کادر، زمینه یا سایه باقی می‌ماند */
+#start .start-back,
+#start .start-back::before,
+#start .start-back::after{
+  border:0 !important;
+  outline:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  filter:none !important;
+}
+</style>
+
