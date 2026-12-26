@@ -2633,19 +2633,6 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   z-index:1;
 }
 </style>
-
-<style id="start-page-background-github-final">
-/* پس‌زمینه صفحه شش کارت؛ تصویر از GitHub خوانده می‌شود و داخل HTML جاسازی نشده است */
-#start.start-screen{
-  background-color:#08090d!important;
-  background-image:url('./images/start-page/start-page-bg.png')!important;
-  background-position:center center!important;
-  background-size:cover!important;
-  background-repeat:no-repeat!important;
-}
-#start .start-six-grid{position:relative;z-index:1}
-#start .start-back{z-index:5}
-</style>
 </head>
 
 <body>
@@ -3699,11 +3686,12 @@ function renderShop(){
  const tiles=[...CATEGORIES.filter(x=>x[0]!=='diamonds'),
   ['diamonds','الماس','💎'],['diamonds','الماس','💎'],['diamonds','الماس','💎'],
   ['diamonds','الماس','💎','feature']];
- $('shopCategories').innerHTML=tiles.map(([id,n,ico,size])=>`
-  <button class="shop-category-tile ${size==='feature'?'shop-diamond-feature':''}" onclick="openShopCategory('${id}')">
-   <span class="shop-tile-icon">${ico}</span><strong>${n}</strong>
-  </button>
- `).join('');
+ $('shopCategories').innerHTML=tiles.map(([id,n,ico,size])=>{
+  const art=id==='avatars'?'./images/shop/avatars-category.png':id==='frames'?'./images/shop/frames-category.png':'';
+  return art
+   ? `<button class="shop-category-tile shop-image-category shop-image-${id}" onclick="openShopCategory('${id}')" aria-label="${n}"><img src="${art}" alt=""></button>`
+   : `<button class="shop-category-tile ${size==='feature'?'shop-diamond-feature':''}" onclick="openShopCategory('${id}')"><span class="shop-tile-icon">${ico}</span><strong>${n}</strong></button>`;
+ }).join('');
 }
 
 function openShopCategory(id){
@@ -6109,6 +6097,63 @@ input, textarea, select, button { font-size: max(12px, 1em); }
   pointer-events:none;
 }
 #profile .profile-kick-history > *{position:relative;z-index:1}
+</style>
+
+
+<style id="transparent-image-categories-final">
+/* کارت‌های تصویری فروشگاه: فقط خود تصویر دیده شود؛ بدون قاب، زمینه، عنوان و افکت قبلی */
+#shopCategories .shop-category-tile.shop-image-category{
+  display:block!important;position:relative!important;min-width:0!important;min-height:0!important;
+  width:100%!important;aspect-ratio:3/4!important;height:auto!important;padding:0!important;
+  overflow:hidden!important;border:0!important;border-radius:0!important;
+  outline:0!important;background:transparent!important;box-shadow:none!important;
+  color:transparent!important;filter:none!important;animation:none!important;
+}
+#shopCategories .shop-category-tile.shop-image-category::before,
+#shopCategories .shop-category-tile.shop-image-category::after{
+  content:none!important;display:none!important;opacity:0!important;box-shadow:none!important;
+  background:none!important;animation:none!important;
+}
+#shopCategories .shop-category-tile.shop-image-category img{
+  display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;filter:none!important;mix-blend-mode:screen!important;
+  position:relative!important;z-index:1!important;pointer-events:none!important;
+}
+#shopCategories .shop-category-tile.shop-image-category:active{transform:scale(.98)!important;filter:none!important}
+
+/* شش کارت صفحه شروع: حذف کامل زمینه و قاب سیاه/افکت CSS بیرونی؛ مشکیِ حاشیه تصویر با ترکیب روشن محو می‌شود */
+#start .start-six-card{
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;outline:0!important;
+  overflow:hidden!important;filter:none!important;animation:none!important;
+}
+#start .start-six-card::before,#start .start-six-card::after{
+  content:none!important;display:none!important;opacity:0!important;
+  border:0!important;background:none!important;box-shadow:none!important;animation:none!important;
+}
+#start .start-six-card img{
+  display:block!important;width:100%!important;height:100%!important;max-width:100%!important;
+  object-fit:fill!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;filter:none!important;
+  mix-blend-mode:screen!important;position:relative!important;z-index:1!important;
+}
+#start .start-six-card:active{transform:scale(.985)!important;filter:none!important}
+
+/* دکمه‌های بازگشت تصویری: زمینه مشکی و هرگونه قاب یا افکت بیرونی شفاف باشد */
+button.back-btn{
+  border:0!important;outline:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  filter:none!important;text-shadow:none!important;
+}
+button.back-btn::before,button.back-btn::after{
+  content:none!important;display:none!important;background:none!important;
+  box-shadow:none!important;animation:none!important;
+}
+button.back-btn .back-button-art{
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;filter:none!important;mix-blend-mode:screen!important;
+}
 </style>
 
 </body>
