@@ -2632,6 +2632,23 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   position:relative!important;
   z-index:1;
 }
+
+
+/* فروشگاه آواتارهای تفکیک‌شده */
+#shopCategoryItems:has(.avatar-gender-tabs){display:block}
+.avatar-gender-tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 18px}
+.avatar-gender-tabs button{padding:13px 8px;border:1px solid #98713a;border-radius:13px;background:linear-gradient(145deg,#191a20,#090a0f);color:#e8d7b1;font-weight:900;font-size:17px}
+.avatar-gender-tabs button.active{background:linear-gradient(145deg,#80602c,#30200e);color:#fff2c5;box-shadow:0 0 15px #d5a64a55;border-color:#f0d18a}
+.avatar-shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.avatar-shop-card{min-width:0;padding:6px;border:1px solid #74572e;border-radius:12px;background:#101116;color:#e9d39f}
+.avatar-shop-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.avatar-shop-card span{display:block;padding-top:5px;font-size:11px}
+.avatar-shop-card.selected{border:2px solid #ffe19a;box-shadow:0 0 14px #d5a64a88}
+.avatar-preview-panel{max-width:360px;margin:0 auto 18px;padding:12px;border:1px solid #d5a64a;border-radius:18px;background:linear-gradient(145deg,#211b12,#090a0f);text-align:center;box-shadow:0 0 22px #d5a64a33}
+.avatar-preview-panel>img{display:block;width:min(72vw,300px);height:min(72vw,300px);object-fit:contain;margin:0 auto 12px;border-radius:13px}
+.avatar-preview-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.avatar-preview-actions button{margin:0;width:100%;min-height:44px}
+@media(min-width:650px){.avatar-shop-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 </head>
 
@@ -3704,9 +3721,76 @@ function openShopCategory(id){
  showPage('shopCategory');
 }
 
-function renderShopItems(){
- const arr=data.shopItems[activeCategory]||[];
+let avatarGender='men';
+let expandedAvatar=null;
 
+function avatarFileName(gender,index){
+ return `${gender}-${String(index).padStart(4,'0')}.png`;
+}
+function avatarImagePath(gender,index){
+ return `./images/shop/avatars/${gender}/${avatarFileName(gender,index)}`;
+}
+function setAvatarGender(gender){
+ avatarGender=gender;
+ expandedAvatar=null;
+ renderShopItems();
+}
+function toggleAvatarPreview(index){
+ expandedAvatar=expandedAvatar===index?null:index;
+ renderShopItems();
+}
+function buyAvatar(index){
+ const src=avatarImagePath(avatarGender,index);
+ const img=new Image();
+ img.onload=()=>{
+  data.profile.avatar=src;
+  save();
+  renderHome();
+  renderProfile();
+  alert('آواتار با موفقیت برای پروفایل شما انتخاب شد.');
+  expandedAvatar=null;
+  renderShopItems();
+ };
+ img.onerror=()=>alert('فایل این آواتار هنوز در پوشه مربوطه بارگذاری نشده است.');
+ img.src=src;
+}
+
+function renderAvatarShop(){
+ const genderLabel=avatarGender==='men'?'آقایان':'بانوان';
+ const tabs=`
+  <div class="avatar-gender-tabs">
+   <button class="${avatarGender==='men'?'active':''}" onclick="setAvatarGender('men')">آقایان</button>
+   <button class="${avatarGender==='women'?'active':''}" onclick="setAvatarGender('women')">بانوان</button>
+  </div>`;
+ const preview=expandedAvatar===null?'':`
+  <div class="avatar-preview-panel">
+   <img src="${avatarImagePath(avatarGender,expandedAvatar)}" alt="آواتار بزرگ‌شده"
+    onerror="this.closest('.avatar-preview-panel').innerHTML='<p>تصویر این آواتار هنوز بارگذاری نشده است.</p>'">
+   <div class="avatar-preview-actions">
+    <button class="gold-btn" onclick="buyAvatar(${expandedAvatar})">خرید</button>
+    <button class="back-btn" onclick="toggleAvatarPreview(${expandedAvatar})">انصراف</button>
+   </div>
+  </div>`;
+ let cards='';
+ for(let n=1;n<=1000;n++){
+  const path=avatarImagePath(avatarGender,n);
+  cards+=`<button type="button" class="avatar-shop-card ${expandedAvatar===n?'selected':''}"
+   onclick="toggleAvatarPreview(${n})" aria-label="آواتار ${genderLabel} ${n}">
+   <img loading="lazy" decoding="async" src="${path}" alt="${genderLabel} ${n}"
+    onerror="this.parentElement.classList.add('avatar-missing');this.remove()">
+   <span>${String(n).padStart(4,'0')}</span>
+  </button>`;
+ }
+ $('shopCategoryItems').innerHTML=tabs+preview+
+  `<div class="avatar-shop-grid">${cards}</div>`;
+}
+
+function renderShopItems(){
+ if(activeCategory==='avatars'){
+  renderAvatarShop();
+  return;
+ }
+ const arr=data.shopItems[activeCategory]||[];
  $('shopCategoryItems').innerHTML=arr.length?arr.map((it,i)=>`
   <div class="gallery-item">
    <img src="${safe(it.src)}" alt="${safe(it.name)}">
