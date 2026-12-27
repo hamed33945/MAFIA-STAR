@@ -2650,48 +2650,6 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 .avatar-preview-actions button{margin:0;width:100%;min-height:44px}
 @media(min-width:650px){.avatar-shop-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
-
-<style id="avatar-center-and-store-ownership">
-/* آواتار دقیقاً در مرکز قاب، بدون جابه‌جایی */
-#home .home-profile .home-avatar-frame .avatar-core{
- position:absolute!important;inset:0!important;left:0!important;top:0!important;
- width:100%!important;height:100%!important;padding:0!important;margin:0!important;
- display:grid!important;place-items:center!important;overflow:hidden!important;
-}
-#home .home-profile .home-avatar-frame .avatar-core img,
-#profile .profile-hero-avatar #profileAvatar img{
- display:block!important;width:100%!important;height:100%!important;
- max-width:none!important;max-height:none!important;
- object-fit:cover!important;object-position:center center!important;
- margin:0!important;border-radius:50%!important;
-}
-/* اندازه و جای قاب‌های پروفایل عمداً دست‌نخورده می‌ماند؛ فقط خود عکس وسط‌چین است. */
-#home .home-profile .home-avatar-frame .avatar-core{
- display:grid!important;place-items:center!important;
-}
-#profile .profile-hero-avatar #profileAvatar{
- display:grid!important;place-items:center!important;
-}
-
-#profile .profile-hero-avatar{display:grid!important;place-items:center!important;overflow:hidden!important}
-#profile .profile-hero-avatar #profileAvatar{width:100%!important;height:100%!important;display:grid!important;place-items:center!important;overflow:hidden!important}
-.avatar-shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.avatar-shop-card{min-width:0;padding:7px;border:1px solid #80632e;border-radius:13px;background:linear-gradient(145deg,#19191d,#08090d);position:relative}
-.avatar-card-image{display:block;width:100%;aspect-ratio:1/1;border:0;padding:0;border-radius:9px;overflow:hidden;background:#050505;position:relative}
-.avatar-card-image img{width:100%;height:100%;display:block;object-fit:cover;object-position:center}
-.avatar-owned-check{position:absolute;top:6px;right:6px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#13834b;color:white;border:2px solid #d5ffd9;font-style:normal;font-weight:900;box-shadow:0 2px 9px #000}
-.avatar-active-mark{position:absolute;bottom:0;left:0;right:0;background:#b8872b;color:#100d07;font-size:10px;font-weight:900;padding:3px;font-style:normal}
-.avatar-shop-card.active-avatar{border:2px solid #ffe08a;box-shadow:0 0 12px #e7c77b88}
-.avatar-shop-card.avatar-missing{display:none}
-.avatar-meta-row{display:grid;grid-template-columns:1fr 1.2fr;gap:5px;margin-top:7px}
-.avatar-code-box,.avatar-price-box{min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;padding:5px 3px;border:1px solid #70572e;border-radius:7px;background:#050608;color:#ffe4a3;font-size:11px}
-.avatar-price-box input{width:100%;min-width:0;max-width:54px;background:transparent;color:#fff;border:0;outline:0;text-align:center;font-size:12px}
-.avatar-price-box span{font-size:14px}
-.avatar-use-btn,.avatar-buy-btn{width:100%;margin-top:6px;padding:6px 2px;border:1px solid #b68b3d;border-radius:7px;background:#17130c;color:#ffe5a6;font-size:11px;font-weight:800}
-.avatar-use-btn{border-color:#258d55;background:#0d281b;color:#baffd2}
-.avatar-preview-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-@media(max-width:390px){.avatar-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
 </head>
 
 <body>
@@ -3289,7 +3247,6 @@ const defaults={
   league:'ثبت نشده',joined:new Date().toLocaleDateString('fa-IR')
  },
  coins:250,
- avatarPrices:{},
  rooms:[],
  scenarios:[],
  shopItems:{
@@ -3344,7 +3301,7 @@ function load(){
    data={
     ...defaults,
     ...s,
-    profile:{...defaults.profile,...(s.profile||{}),ownedAvatars:[...new Set(s.profile?.ownedAvatars||[])]},
+    profile:{...defaults.profile,...(s.profile||{})},
     group:{...defaults.group,...(s.group||{})},
     shopItems:{...defaults.shopItems,...(s.shopItems||{})},
     homeButtonImages:{...defaults.homeButtonImages,...(s.homeButtonImages||{})}
@@ -3782,45 +3739,17 @@ function toggleAvatarPreview(index){
  expandedAvatar=expandedAvatar===index?null:index;
  renderShopItems();
 }
-function avatarKey(gender,index){return `${gender}:${Number(index)}`;}
-function avatarOwned(gender,index){
- return (data.profile.ownedAvatars||[]).includes(avatarKey(gender,index));
-}
-function avatarPrice(gender,index){
- const key=avatarKey(gender,index);
- return Math.max(0,Number(data.avatarPrices?.[key]??100));
-}
-function setAvatarPrice(gender,index,value){
- data.avatarPrices=data.avatarPrices||{};
- data.avatarPrices[avatarKey(gender,index)]=Math.max(0,Math.floor(Number(value)||0));
- save();
-}
-function selectOwnedAvatar(gender,index){
- if(!avatarOwned(gender,index)){
-  expandedAvatar=index; avatarGender=gender; renderShopItems(); return;
- }
- data.profile.avatar=avatarImagePath(gender,index);
- data.profile.activeAvatar=avatarKey(gender,index);
- save(); renderHome(); renderProfile(); renderShopItems();
-}
 function buyAvatar(index){
- const gender=avatarGender, key=avatarKey(gender,index), src=avatarImagePath(gender,index);
- if(avatarOwned(gender,index)){selectOwnedAvatar(gender,index);return;}
- const price=avatarPrice(gender,index);
- if(Number(data.coins||0)<price){
-  alert(`الماس شما کافی نیست. قیمت این آواتار ${price} 💎 است.`);
-  return;
- }
+ const src=avatarImagePath(avatarGender,index);
  const img=new Image();
  img.onload=()=>{
-  data.coins=Number(data.coins||0)-price;
-  data.profile.ownedAvatars=data.profile.ownedAvatars||[];
-  if(!data.profile.ownedAvatars.includes(key))data.profile.ownedAvatars.push(key);
   data.profile.avatar=src;
-  data.profile.activeAvatar=key;
-  save(); renderHome(); renderProfile();
-  alert('آواتار خریداری شد و برای همیشه به فهرست آواتارهای شما اضافه شد.');
-  expandedAvatar=null; renderShopItems();
+  save();
+  renderHome();
+  renderProfile();
+  alert('آواتار با موفقیت برای پروفایل شما انتخاب شد.');
+  expandedAvatar=null;
+  renderShopItems();
  };
  img.onerror=()=>alert('فایل این آواتار هنوز در پوشه مربوطه بارگذاری نشده است.');
  img.src=src;
@@ -3833,38 +3762,24 @@ function renderAvatarShop(){
    <button class="${avatarGender==='men'?'active':''}" onclick="setAvatarGender('men')">آقایان</button>
    <button class="${avatarGender==='women'?'active':''}" onclick="setAvatarGender('women')">بانوان</button>
   </div>`;
- const preview=expandedAvatar===null?'':(()=>{
-  const owned=avatarOwned(avatarGender,expandedAvatar);
-  const price=avatarPrice(avatarGender,expandedAvatar);
-  return `<div class="avatar-preview-panel">
-   <img src="${avatarImagePath(avatarGender,expandedAvatar)}" alt="آواتار بزرگ‌شده">
+ const preview=expandedAvatar===null?'':`
+  <div class="avatar-preview-panel">
+   <img src="${avatarImagePath(avatarGender,expandedAvatar)}" alt="آواتار بزرگ‌شده"
+    onerror="this.closest('.avatar-preview-panel').innerHTML='<p>تصویر این آواتار هنوز بارگذاری نشده است.</p>'">
    <div class="avatar-preview-actions">
-    ${owned
-      ?`<button class="gold-btn" onclick="selectOwnedAvatar('${avatarGender}',${expandedAvatar})">استفاده از آواتار</button>`
-      :`<button class="gold-btn" onclick="buyAvatar(${expandedAvatar})">خرید · ${price} 💎</button>`}
-    <button class="back-btn" onclick="toggleAvatarPreview(${expandedAvatar})">بستن</button>
+    <button class="gold-btn" onclick="buyAvatar(${expandedAvatar})">خرید</button>
+    <button class="back-btn" onclick="toggleAvatarPreview(${expandedAvatar})">انصراف</button>
    </div>
   </div>`;
- })();
  let cards='';
  for(let n=1;n<=1000;n++){
-  const path=avatarImagePath(avatarGender,n), owned=avatarOwned(avatarGender,n);
-  const active=data.profile.activeAvatar===avatarKey(avatarGender,n);
-  const price=avatarPrice(avatarGender,n);
-  cards+=`<div class="avatar-shop-card ${expandedAvatar===n?'selected':''} ${owned?'owned':''} ${active?'active-avatar':''}">
-   <button type="button" class="avatar-card-image" onclick="toggleAvatarPreview(${n})" aria-label="آواتار ${genderLabel} ${n}">
-    <img loading="lazy" decoding="async" src="${path}" alt="${genderLabel} ${n}"
-     onerror="this.closest('.avatar-shop-card').classList.add('avatar-missing')">
-    ${owned?'<i class="avatar-owned-check" title="خریداری شده">✓</i>':''}
-    ${active?'<i class="avatar-active-mark">در حال استفاده</i>':''}
-   </button>
-   <div class="avatar-meta-row">
-    <label class="avatar-code-box" title="کد آواتار">${String(n).padStart(4,'0')}</label>
-    <label class="avatar-price-box"><input type="number" min="0" step="1" value="${price}" aria-label="قیمت آواتار ${n}" onchange="setAvatarPrice('${avatarGender}',${n},this.value)"><span>💎</span></label>
-   </div>
-   ${owned?`<button class="avatar-use-btn" onclick="selectOwnedAvatar('${avatarGender}',${n})">${active?'آواتار فعال':'استفاده'}</button>`:
-   `<button class="avatar-buy-btn" onclick="toggleAvatarPreview(${n})">خرید · ${price} 💎</button>`}
-  </div>`;
+  const path=avatarImagePath(avatarGender,n);
+  cards+=`<button type="button" class="avatar-shop-card ${expandedAvatar===n?'selected':''}"
+   onclick="toggleAvatarPreview(${n})" aria-label="آواتار ${genderLabel} ${n}">
+   <img loading="lazy" decoding="async" src="${path}" alt="${genderLabel} ${n}"
+    onerror="this.parentElement.classList.add('avatar-missing');this.remove()">
+   <span>${String(n).padStart(4,'0')}</span>
+  </button>`;
  }
  $('shopCategoryItems').innerHTML=tabs+preview+
   `<div class="avatar-shop-grid">${cards}</div>`;
