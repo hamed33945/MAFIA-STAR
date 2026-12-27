@@ -3779,8 +3779,20 @@ function setAvatarGender(gender){
  renderShopItems();
 }
 function toggleAvatarPreview(index){
- expandedAvatar=expandedAvatar===index?null:index;
- renderShopItems();
+ const next=expandedAvatar===index?null:Number(index);
+ expandedAvatar=next;
+ const host=$('shopCategoryItems');
+ const grid=host?.querySelector('.avatar-shop-grid');
+ if(!grid){renderShopItems();return;}
+ host.querySelector('.avatar-preview-panel')?.remove();
+ host.querySelectorAll('.avatar-shop-card.selected').forEach(el=>el.classList.remove('selected'));
+ if(next!==null){
+  const card=[...host.querySelectorAll('.avatar-shop-card')].find(el=>el.querySelector('.avatar-card-image')?.getAttribute('aria-label')===`آواتار ${avatarGender==='men'?'آقایان':'بانوان'} ${next}`);
+  card?.classList.add('selected');
+  const owned=avatarOwned(avatarGender,next), price=avatarPrice(avatarGender,next);
+  const panel=`<div class="avatar-preview-panel"><img src="${avatarImagePath(avatarGender,next)}" alt="آواتار بزرگ‌شده"><div class="avatar-preview-actions">${owned?`<button class="gold-btn" onclick="selectOwnedAvatar('${avatarGender}',${next})">استفاده از آواتار</button>`:`<button class="gold-btn" onclick="buyAvatar(${next})">خرید · ${price} 💎</button>`}<button class="back-btn" onclick="toggleAvatarPreview(${next})">بستن</button></div></div>`;
+  grid.insertAdjacentHTML('beforebegin',panel);
+ }
 }
 function avatarKey(gender,index){return `${gender}:${Number(index)}`;}
 function avatarOwned(gender,index){
@@ -6510,4 +6522,31 @@ button.back-btn .back-button-art{
   object-position:center center !important;
   border-radius:50% !important;
 }
+</style>
+
+
+<style id="mafia-star-avatar-frame-speed-fix">
+/* قاب طلایی در بالاترین لایه می‌ماند؛ اندازه، ضخامت و جای قاب دست‌نخورده است. */
+#home .home-profile .avatar-ring.home-avatar-frame{isolation:isolate !important;position:relative !important;}
+#home .home-profile .home-avatar-frame .avatar-core{z-index:0 !important;}
+#home .home-profile .avatar-ring.home-avatar-frame::after{
+  content:"" !important;display:block !important;position:absolute !important;inset:0 !important;
+  border:4px solid #d6ad62 !important;border-radius:50% !important;
+  background:transparent !important;box-shadow:0 0 0 1px #271b0c,0 0 10px #e6bd6870 !important;
+  pointer-events:none !important;z-index:8 !important;
+}
+/* باز و بسته شدن پیش‌نمایش و واکنش دکمه‌های آواتار سریع و بدون مکث */
+#shopCategoryItems .avatar-preview-panel,
+#shopCategoryItems .avatar-shop-card,
+#shopCategoryItems .avatar-card-image,
+#shopCategoryItems .avatar-gender-tabs button,
+#shopCategoryItems .avatar-preview-actions button,
+#shopCategoryItems .avatar-use-btn,
+#shopCategoryItems .avatar-buy-btn{
+  transition:transform .08s ease,opacity .08s ease,background-color .08s ease,border-color .08s ease,box-shadow .08s ease !important;
+  animation:none !important;
+}
+#shopCategoryItems button:active{transform:scale(.97) !important;transition-duration:.04s !important;}
+#shopCategoryItems .avatar-preview-panel{animation:none !important;}
+@media(prefers-reduced-motion:reduce){#shopCategoryItems *{transition:none !important;animation:none !important;}}
 </style>
