@@ -2635,7 +2635,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 
 
 /* فروشگاه آواتارهای تفکیک‌شده */
-#shopCategoryItems:has(.avatar-gender-tabs){display:block}
+#shopCategoryItems:has(.avatar-shop-shell),#shopCategoryItems:has(.grave-shop-shell){display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;grid-column:1/-1!important} .avatar-shop-shell,.grave-shop-shell{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box} #shopCategoryItems:has(.avatar-gender-tabs){display:block}
 .avatar-gender-tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 18px}
 .avatar-gender-tabs button{padding:13px 8px;border:1px solid #98713a;border-radius:13px;background:linear-gradient(145deg,#191a20,#090a0f);color:#e8d7b1;font-weight:900;font-size:17px}
 .avatar-gender-tabs button.active{background:linear-gradient(145deg,#80602c,#30200e);color:#fff2c5;box-shadow:0 0 15px #d5a64a55;border-color:#f0d18a}
@@ -3728,7 +3728,7 @@ let avatarCatalog={men:[],women:[]};
 let avatarCatalogLoaded=false;
 let avatarCatalogLoading=false;
 const AVATAR_PRICE=50;
-const AVATAR_REPO='hamed33945/hamed33945.github.io';
+const AVATAR_REPO='hamed33945/MAFIA-STAR';
 const AVATAR_FOLDER='images/shop/avatars';
 
 function avatarOwnerKey(){
@@ -3807,14 +3807,20 @@ async function loadAvatarCatalog(force=false){
  try{
   const results=await Promise.all(dirs.map(async gender=>{
    const url=`https://api.github.com/repos/${AVATAR_REPO}/contents/${AVATAR_FOLDER}/${gender}`;
-   const response=await fetch(url,{headers:{Accept:'application/vnd.github+json'}});
-   if(!response.ok)throw new Error(`GitHub ${response.status}`);
-   const files=await response.json();
-   return [gender,Array.isArray(files)?files.filter(f=>f.type==='file'&&/\.(png|jpe?g|webp|gif)$/i.test(f.name)).map(f=>{
-    const code=f.name.replace(/\.[^.]+$/,'');
-    return {gender,code,name:code,src:f.download_url||`https://raw.githubusercontent.com/${AVATAR_REPO}/HEAD/${AVATAR_FOLDER}/${gender}/${encodeURIComponent(f.name)}`,price:AVATAR_PRICE};
-   }):[]];
+   try{
+    const response=await fetch(url,{headers:{Accept:'application/vnd.github+json'}});
+    if(response.status===404)return [gender,[],true];
+    if(!response.ok)throw new Error(`GitHub ${response.status}`);
+    const files=await response.json();
+    const items=Array.isArray(files)?files.filter(f=>f.type==='file'&&/\.(png|jpe?g|webp|gif)$/i.test(f.name)).map(f=>{
+     const code=f.name.replace(/\.[^.]+$/,'');
+     return {gender,code,name:code,src:f.download_url||`https://raw.githubusercontent.com/${AVATAR_REPO}/main/${AVATAR_FOLDER}/${gender}/${encodeURIComponent(f.name)}`,price:AVATAR_PRICE};
+    }):[];
+    return [gender,items,true];
+   }catch(error){return [gender,[],false,error];}
   }));
+  const success=results.some(r=>r[2]);
+  if(!success)throw (results.find(r=>r[3])?.[3]||new Error('GitHub unavailable'));
   results.forEach(([gender,items])=>avatarCatalog[gender]=items.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})));
   avatarCatalogLoaded=true;
  }catch(error){
@@ -3868,7 +3874,82 @@ function refreshAvatarCatalog(){
  renderAvatarShop();
 }
 
+
+/* فروشگاه قبرها: تصاویر از پوشه عمومی GitHub خوانده می‌شوند. */
+const GRAVE_REPO='hamed33945/MAFIA-STAR';
+const GRAVE_FOLDER='images/shop/graves';
+const GRAVE_PRICE=50;
+let graveCatalog=[];
+let graveCatalogLoaded=false;
+let graveCatalogLoading=false;
+let expandedGrave=null;
+function graveOwnerKey(){return avatarOwnerKey();}
+function ownedGraveKeys(){
+ data.ownedGraves=data.ownedGraves||{};
+ const key=graveOwnerKey();
+ if(!Array.isArray(data.ownedGraves[key]))data.ownedGraves[key]=[];
+ return data.ownedGraves[key];
+}
+function graveItemKey(item){return item.code;}
+async function loadGraveCatalog(force=false){
+ if(graveCatalogLoading|| (graveCatalogLoaded&&!force))return;
+ graveCatalogLoading=true;
+ try{
+  const url=`https://api.github.com/repos/${GRAVE_REPO}/contents/${GRAVE_FOLDER}`;
+  const response=await fetch(url,{headers:{Accept:'application/vnd.github+json'}});
+  if(response.status===404){graveCatalog=[];graveCatalogLoaded=true;return;}
+  if(!response.ok)throw new Error(`GitHub ${response.status}`);
+  const files=await response.json();
+  graveCatalog=Array.isArray(files)?files.filter(f=>f.type==='file'&&/\.(png|jpe?g|webp|gif)$/i.test(f.name)).map(f=>({
+   code:f.name.replace(/\.[^.]+$/,''),name:f.name,
+   src:f.download_url||`https://raw.githubusercontent.com/${GRAVE_REPO}/main/${GRAVE_FOLDER}/${encodeURIComponent(f.name)}`,
+   price:GRAVE_PRICE
+  })).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})):[];
+  graveCatalogLoaded=true;
+ }catch(error){console.warn('Grave catalog load failed:',error);graveCatalogLoaded=false;}
+ finally{graveCatalogLoading=false;}
+}
+function toggleGravePreview(code){expandedGrave=expandedGrave===code?null:code;renderGraveShop();}
+function cancelGravePreview(){expandedGrave=null;renderGraveShop();}
+function buyGrave(code){
+ const item=graveCatalog.find(x=>graveItemKey(x)===code);if(!item)return;
+ const owned=ownedGraveKeys();if(owned.includes(code)){selectOwnedGrave(code);return;}
+ const price=Number(item.price||GRAVE_PRICE);
+ if(Number(data.coins||0)<price){alert('موجودی الماس شما برای خرید این عکس قبر کافی نیست.');return;}
+ const img=new Image();
+ img.onload=()=>{
+  data.coins=Number(data.coins||0)-price;owned.push(code);
+  save();$('shopDiamonds').textContent=Number(data.coins||0).toLocaleString('fa-IR');
+  alert('عکس قبر با موفقیت خریداری شد و به مجموعه شما اضافه شد.');
+  renderGraveShop();
+ };
+ img.onerror=()=>alert('بارگذاری تصویر انجام نشد. اتصال اینترنت را بررسی کنید.');img.src=item.src;
+}
+function selectOwnedGrave(code){
+ if(!ownedGraveKeys().includes(code)){alert('این عکس قبر هنوز خریداری نشده است.');return;}
+ data.profile.grave=code;
+ const item=graveCatalog.find(x=>x.code===code);if(item)data.profile.graveImage=item.src;
+ save();alert('این عکس قبر برای استفاده انتخاب شد.');expandedGrave=null;renderGraveShop();
+}
+async function renderGraveShop(){
+ const root=$('shopCategoryItems');if(!root)return;
+ $('shopCategoryTitle').textContent='قبر';
+ root.innerHTML='<div class="grave-shop-shell"><div class="grave-shop-heading">قبر</div><div class="avatar-shop-loading">در حال دریافت عکس‌های قبر از گیت‌هاب…</div></div>';
+ await loadGraveCatalog();
+ if(!graveCatalogLoaded){root.innerHTML='<div class="grave-shop-shell"><div class="grave-shop-heading">قبر</div><div class="avatar-shop-empty">دریافت تصاویر از GitHub انجام نشد. عمومی بودن مخزن و وجود پوشه تصاویر را بررسی کنید.</div><button class="gold-btn" onclick="refreshGraveCatalog()">تلاش دوباره</button></div>';return;}
+ const selected=graveCatalog.find(x=>x.code===expandedGrave);
+ const owned=ownedGraveKeys();
+ const preview=selected?`<div class="grave-preview-panel"><img src="${safe(selected.src)}" alt="پیش‌نمایش قبر ${safe(selected.code)}"><div class="grave-preview-code">کد تصویر: <b>${safe(selected.code)}</b></div><div class="grave-preview-price">${Number(selected.price||GRAVE_PRICE).toLocaleString('fa-IR')} 💎</div><div class="grave-preview-actions">${owned.includes(selected.code)?`<button class="gold-btn" onclick="selectOwnedGrave('${safe(selected.code)}')">انتخاب برای استفاده ✓</button>`:`<button class="gold-btn" onclick="buyGrave('${safe(selected.code)}')">خرید · ${Number(selected.price||GRAVE_PRICE).toLocaleString('fa-IR')} 💎</button>`}<button class="back-btn" onclick="cancelGravePreview()">انصراف</button></div></div>`:'';
+ const cards=graveCatalog.map(item=>{const key=graveItemKey(item),isOwned=owned.includes(key),active=data.profile.grave===key;return `<button type="button" class="grave-shop-card ${expandedGrave===key?'selected':''}" onclick="toggleGravePreview('${safe(key)}')"><span class="grave-image-wrap"><img loading="lazy" src="${safe(item.src)}" alt="قبر ${safe(key)}">${isOwned?'<i class="avatar-owned-check">✓</i>':''}${active?'<i class="avatar-active-mark">انتخاب‌شده</i>':''}</span><b class="grave-code">${safe(key)}</b><span class="grave-price">${GRAVE_PRICE.toLocaleString('fa-IR')} 💎</span></button>`;}).join('');
+ root.innerHTML=`<div class="grave-shop-shell"><div class="grave-shop-heading">قبر</div>${preview}${graveCatalog.length?`<div class="grave-shop-grid">${cards}</div>`:'<div class="avatar-shop-empty">هنوز هیچ عکس قبری بارگذاری نشده است.</div>'}</div>`;
+}
+function refreshGraveCatalog(){graveCatalogLoaded=false;renderGraveShop();}
+
 function renderShopItems(){
+ if(activeCategory==='graves'){
+  renderGraveShop();
+  return;
+ }
  if(activeCategory==='avatars'){
   renderAvatarShop();
   return;
@@ -6449,5 +6530,20 @@ button.back-btn .back-button-art{
 .avatar-preview-actions button{margin:0;min-height:46px}
 .avatar-shop-loading,.avatar-shop-empty{padding:24px 12px;text-align:center;border:1px solid #98743c;border-radius:14px;background:#0b172a;color:#e8d6ac;line-height:1.9}
 @media(min-width:650px){.avatar-shop-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* فروشگاه قبرها */
+#shopCategory:has(.grave-shop-shell){background:radial-gradient(ellipse at 50% 0%,#26395b 0%,#111d35 43%,#07101f 100%)!important}
+#shopCategory:has(.grave-shop-shell) .view-head{display:none!important}
+#shopCategory:has(.grave-shop-shell)>.card{background:transparent!important;border:0!important;box-shadow:none!important;padding:10px!important}
+.grave-shop-shell{color:#f5e6bf;padding:8px 2px 24px}
+.grave-shop-heading{margin:0 auto 18px;max-width:520px;text-align:center;padding:15px 12px;border:1px solid #e8c879;border-radius:15px;background:linear-gradient(135deg,#182945,#0b1427 55%,#342513);color:#ffe7a7;font-size:23px;font-weight:900;box-shadow:inset 0 0 18px #e6bd6430,0 8px 24px #0009;text-shadow:0 2px 12px #e7bd65aa}
+.grave-shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grave-shop-card{position:relative;min-width:0;padding:8px;border:1px solid #98743c;border-radius:15px;background:linear-gradient(155deg,#1b2b47,#0b1528 72%);color:#f3dfae;box-shadow:inset 0 0 15px #d7ad5b18,0 8px 18px #0009;text-align:center}
+.grave-shop-card.selected{border:2px solid #ffe4a0;box-shadow:0 0 18px #e9c56c88}
+.grave-image-wrap{display:block;position:relative}.grave-shop-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid #d6b66e;background:#081225}
+.grave-code{display:block;margin:8px 0 4px;color:#ffe4a1;overflow-wrap:anywhere}.grave-price{display:block;color:#ffe09a;font-weight:900}
+.grave-preview-panel{max-width:390px;margin:0 auto 18px;padding:14px;border:1px solid #e5c16e;border-radius:19px;background:linear-gradient(145deg,#1d304e,#091426 75%);text-align:center;box-shadow:inset 0 0 22px #d5a64a20,0 12px 30px #000b}
+.grave-preview-panel>img{display:block;width:min(78vw,330px);max-height:420px;object-fit:contain;margin:0 auto 12px;border-radius:14px;border:2px solid #e7c77b;box-shadow:0 0 24px #d5a64a55}
+.grave-preview-code,.grave-preview-price{margin:8px auto;color:#f4dfae;font-weight:900}.grave-preview-price{font-size:21px;color:#ffe09a}.grave-preview-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.grave-preview-actions button{margin:0;min-height:46px}
+@media(min-width:650px){.grave-shop-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 
