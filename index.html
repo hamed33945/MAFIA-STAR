@@ -2662,9 +2662,17 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 #profile .profile-hero-avatar #profileAvatar img{
  display:block!important;width:100%!important;height:100%!important;
  max-width:none!important;max-height:none!important;
- object-fit:cover!important;object-position:50% 50%!important;
+ object-fit:cover!important;object-position:center center!important;
  margin:0!important;border-radius:50%!important;
 }
+/* اندازه و جای قاب‌های پروفایل عمداً دست‌نخورده می‌ماند؛ فقط خود عکس وسط‌چین است. */
+#home .home-profile .home-avatar-frame .avatar-core{
+ display:grid!important;place-items:center!important;
+}
+#profile .profile-hero-avatar #profileAvatar{
+ display:grid!important;place-items:center!important;
+}
+
 #profile .profile-hero-avatar{display:grid!important;place-items:center!important;overflow:hidden!important}
 #profile .profile-hero-avatar #profileAvatar{width:100%!important;height:100%!important;display:grid!important;place-items:center!important;overflow:hidden!important}
 .avatar-shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
