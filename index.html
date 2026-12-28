@@ -4393,7 +4393,8 @@ async function loadRemoteRooms(){
 
  try{
   const response=await fetch(
-   PB_URL+'/api/collections/rooms/records?perPage=100&sort=-created'
+   PB_URL+'/api/collections/rooms/records?perPage=100&sort=-created',
+   { headers: mafiaAuthHeaders({ 'Accept':'application/json' }) }
   );
 
   const result=await response.json();
@@ -4528,19 +4529,29 @@ async function createRoom(){
   }
  };
 
+ const session = readMafiaSession();
+ if(!session || !session.token || !session.record || !session.record.id){
+  alert('حساب مهمان هنوز به سرور متصل نشده است. صفحه را یک‌بار تازه‌سازی کن.');
+  button.disabled=false;
+  button.textContent='ساخت اتاق';
+  return;
+ }
+
+ const playerId = session.record.id;
  const payload={
   title:name,
-  capacity:capacity,
+  capacity:String(capacity),
   max_players:capacity,
-  owner:data.profile.name||'بازیکن',
+  owner:playerId,
+  owner_user:playerId,
+  moderator:[playerId],
   room_code:code,
   room_status:'waiting',
   status:'waiting',
   scenario:scenario,
-  scenario_relation:scenario,
+  scenario_rel:scenario,
   background:$('roomBackground').value,
-  is_private:$('roomPrivate').checked,
-  settings:settings
+  is_private:$('roomPrivate').checked
  };
 
  try{
@@ -4548,9 +4559,9 @@ async function createRoom(){
    PB_URL+'/api/collections/rooms/records',
    {
     method:'POST',
-    headers:{
+    headers:mafiaAuthHeaders({
      'Content-Type':'application/json'
-    },
+    }),
     body:JSON.stringify(payload)
    }
   );
@@ -5170,7 +5181,135 @@ if ('serviceWorker' in navigator) {
 
  /* ===== سیستم ثبت نام و ورود MAFIA STAR ===== */
 
+
 const AUTH_KEY = 'mafiaStarAuth';
+const GUEST_KEY = 'mafiaStarGuestCredentials';
+
+function readMafiaSession() {
+  try {
+    return JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+  } catch (_) {
+    return null;
+  }
+}
+
+function mafiaAuthHeaders(extra = {}) {
+  const session = readMafiaSession();
+  return {
+    ...extra,
+    ...(session && session.token ? { Authorization: session.token } : {})
+  };
+}
+
+async function ensureMafiaGuestSession() {
+  let session = readMafiaSession();
+
+  // First try to renew an existing guest or regular account session.
+  if (session && session.token) {
+    try {
+      const refreshed = await fetch(PB_URL + '/api/collections/users/auth-refresh', {
+        method: 'POST',
+        headers: mafiaAuthHeaders({ 'Content-Type': 'application/json' })
+      });
+      const body = await refreshed.json();
+      if (refreshed.ok && body.token && body.record) {
+        session = { token: body.token, record: body.record };
+        localStorage.setItem(AUTH_KEY, JSON.stringify(session));
+        data.profile.name = body.record.name || data.profile.name || 'بازیکن';
+        save();
+        return session;
+      }
+    } catch (error) {
+      console.warn('Auth refresh failed:', error);
+    }
+  }
+
+  // Re-authenticate the previously created guest if its token expired.
+  let credentials = null;
+  try {
+    credentials = JSON.parse(localStorage.getItem(GUEST_KEY) || 'null');
+  } catch (_) {}
+
+  if (credentials && credentials.username && credentials.password) {
+    try {
+      const loginResponse = await fetch(PB_URL + '/api/collections/users/auth-with-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          identity: credentials.username,
+          password: credentials.password
+        })
+      });
+      const loginBody = await loginResponse.json();
+      if (loginResponse.ok && loginBody.token && loginBody.record) {
+        session = { token: loginBody.token, record: loginBody.record };
+        localStorage.setItem(AUTH_KEY, JSON.stringify(session));
+        data.profile.name = loginBody.record.name || 'مهمان';
+        save();
+        return session;
+      }
+    } catch (error) {
+      console.warn('Guest re-login failed:', error);
+    }
+  }
+
+  // Create a unique guest auth record for this browser/device.
+  const randomPart = (window.crypto && crypto.randomUUID)
+    ? crypto.randomUUID().replace(/-/g, '').slice(0, 20)
+    : (Date.now().toString(36) + Math.random().toString(36).slice(2, 14));
+  const username = 'guest_' + randomPart;
+  const password = 'Gst!' + randomPart + 'a9Z#';
+  const guestName = (data && data.profile && data.profile.name)
+    ? data.profile.name
+    : 'مهمان';
+
+  const createResponse = await fetch(PB_URL + '/api/collections/users/records', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username,
+      phone: 'guest_' + randomPart,
+      name: guestName,
+      password,
+      passwordConfirm: password
+    })
+  });
+  const createBody = await createResponse.json();
+
+  if (!createResponse.ok) {
+    const details = createBody.data
+      ? Object.entries(createBody.data).map(([field, info]) =>
+          field + ': ' + (info.message || JSON.stringify(info))
+        ).join(' | ')
+      : '';
+    throw new Error(
+      'ساخت حساب مهمان در سرور انجام نشد: ' +
+      (createBody.message || createResponse.status) +
+      (details ? ' — ' + details : '') +
+      '. قوانین ساخت کالکشن users و فیلدهای اجباری آن باید بررسی شود.'
+    );
+  }
+
+  localStorage.setItem(GUEST_KEY, JSON.stringify({ username, password }));
+
+  const loginResponse = await fetch(PB_URL + '/api/collections/users/auth-with-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ identity: username, password })
+  });
+  const loginBody = await loginResponse.json();
+
+  if (!loginResponse.ok || !loginBody.token || !loginBody.record) {
+    throw new Error(loginBody.message || 'حساب مهمان ساخته شد اما ورود خودکار ناموفق بود.');
+  }
+
+  session = { token: loginBody.token, record: loginBody.record };
+  localStorage.setItem(AUTH_KEY, JSON.stringify(session));
+  data.profile.name = loginBody.record.name || guestName || 'مهمان';
+  save();
+  return session;
+}
+
 
 function authRequest(path, options = {}) {
   return fetch(PB_URL + path, {
@@ -5476,7 +5615,20 @@ function checkMafiaAuth() {
 }
 
 /* ===== پایان سیستم ثبت نام و ورود ===== */
-init();
+async function initMafiaStarWithGuest() {
+  try {
+    await ensureMafiaGuestSession();
+    console.info('MAFIA STAR guest session is ready.');
+  } catch (error) {
+    console.error('Guest account setup failed:', error);
+    setTimeout(() => {
+      alert('ورود خودکار مهمان به سرور ناموفق بود.\\n' + error.message);
+    }, 700);
+  }
+  await init();
+}
+
+initMafiaStarWithGuest();
 </script>
 
 <style>
