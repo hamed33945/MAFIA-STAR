@@ -2674,6 +2674,14 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 .adult-room-settings-box{width:min(100%,520px);max-height:88vh;overflow:auto;background:#11131a;border:1px solid var(--gold);border-radius:18px;padding:18px;color:#fff}
 .adult-room-settings-box label{display:block;margin:12px 0 6px}
 .adult-room-settings-box input,.adult-room-settings-box select{width:100%;padding:11px;border-radius:9px;background:#08090d;color:#fff;border:1px solid #66552f}
+.edit-scenario-trigger{width:100%;padding:11px;border-radius:9px;background:#08090d;color:#fff;border:1px solid #66552f;text-align:right}
+.edit-room-scenario-grid{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;max-height:230px;overflow:auto;padding:3px}
+.edit-room-scenario-grid.open{display:grid}
+.edit-room-scenario-card{min-width:0;padding:5px;background:#090b10;border:1px solid #55472b;border-radius:9px;color:#fff;overflow:hidden;text-align:center}
+.edit-room-scenario-card.selected{border:2px solid #e7c77b;box-shadow:0 0 9px #e7c77b66}
+.edit-room-scenario-card img{display:block;width:100%;height:66px;object-fit:cover;border-radius:6px;margin-bottom:5px}
+.edit-room-scenario-card b{display:block;font-size:10px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+.edit-room-scenario-placeholder{height:66px;display:grid;place-items:center;font-size:25px;background:#171923;border-radius:6px;margin-bottom:5px}
 .adult-room-settings-actions{display:flex;gap:10px;margin-top:18px}
 .adult-room-settings-actions button{flex:1;padding:12px;border-radius:10px;font-weight:900}
 
@@ -2827,7 +2835,10 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
  <div class="adult-room-settings-box">
   <h3>⚙ تنظیمات اتاق</h3>
   <label>پس‌زمینه اتاق</label><select id="editRoomBackground"><option value="dark">مشکی</option><option value="red">قرمز</option><option value="blue">آبی</option><option value="green">سبز</option></select>
-  <label>سناریو</label><select id="editRoomScenario"><option value="">در حال دریافت سناریوها...</option></select>
+  <label>سناریو</label>
+  <button type="button" class="edit-scenario-trigger" id="editRoomScenarioTrigger" onclick="toggleRoomScenarioPicker()">انتخاب سناریو</button>
+  <select id="editRoomScenario" style="display:none"><option value="">انتخاب سناریو</option></select>
+  <div class="edit-room-scenario-grid" id="editRoomScenarioGrid"></div>
   <label>نوع اتاق</label><select id="editRoomPrivacy"><option value="false">عمومی</option><option value="true">خصوصی</option></select>
   <label>رمز ورود (برای اتاق خصوصی)</label><input id="editRoomPassword" type="text" maxlength="40" placeholder="در صورت نیاز رمز وارد کن">
   <label>صندلی بازیکن</label><select id="editRoomSeat"><option value="auto">انتخاب خودکار</option></select>
@@ -4667,17 +4678,27 @@ function joinAdultRoom(silent=false){
  if(!silent)alert('وارد اتاق شدی.');
 }
 function leaveAdultRoom(){
+ // خروج فوری و بدون پیام تأیید؛ بازگشت مستقیم به فهرست اتاق‌ها
  if(activeAdultRoomId){const members=getAdultRoomMembers(activeAdultRoomId);const session=readMafiaSession();const pid=session?.record?.id||'';adultRoomMembers[activeAdultRoomId]=members.filter(m=>pid?m.playerId!==pid:m.name!==(data.profile.name||'بازیکن'));saveAdultRoomMembers(activeAdultRoomId);}
- activeAdultRoomId=null;adultRoomJoined=false;data.currentRoom=null;showPage('adults');
+ closeAdultRoomSettings();activeAdultRoomId=null;adultRoomJoined=false;data.currentRoom=null;showPage('adults');
 }
+function renderRoomScenarioPicker(selectedId=''){
+ const list=getAllScenarios();const select=$('editRoomScenario'),grid=$('editRoomScenarioGrid');
+ select.innerHTML='<option value="">انتخاب سناریو</option>'+list.map(x=>`<option value="${safe(x.id)}">${safe(x.title||x.name||'سناریو')}</option>`).join('');
+ select.value=selectedId||'';
+ grid.innerHTML=list.map(x=>{const id=String(x.id||'');const title=x.title||x.name||'سناریو';const img=x.image||x.imageUrl||'';return `<button type="button" class="edit-room-scenario-card ${id===String(selectedId)?'selected':''}" onclick="selectRoomScenario('${safe(id)}')">${img?`<img src="${safe(img)}" alt="">`:'<div class="edit-room-scenario-placeholder">🎭</div>'}<b>${safe(title)}</b></button>`;}).join('')||'<div class="adult-room-empty">سناریویی پیدا نشد.</div>';
+ const chosen=list.find(x=>String(x.id)===String(selectedId));$('editRoomScenarioTrigger').textContent=chosen?(chosen.title||chosen.name):'انتخاب سناریو';
+}
+function toggleRoomScenarioPicker(){$('editRoomScenarioGrid').classList.toggle('open');}
+function selectRoomScenario(id){$('editRoomScenario').value=id;const item=getAllScenarios().find(x=>String(x.id)===String(id));$('editRoomScenarioTrigger').textContent=item?(item.title||item.name):'انتخاب سناریو';renderRoomScenarioPicker(id);$('editRoomScenarioGrid').classList.add('open');}
 function openAdultRoomSettings(){
  if(!adultRoomJoined||!activeAdultRoomId)return;
  const r=remoteRooms.find(x=>String(x.id)===String(activeAdultRoomId));if(!r)return;
  $('editRoomBackground').value=r.background||'dark';$('editRoomPrivacy').value=String(!!r.is_private);$('editRoomPassword').value=r.room_password||'';
- const scenarioSelect=$('editRoomScenario');scenarioSelect.innerHTML='<option value="">انتخاب سناریو</option>'+(Array.isArray(scenarios)?scenarios.map(x=>`<option value="${safe(x.id)}">${safe(x.title||x.name||'سناریو')}</option>`).join(''):'');
- scenarioSelect.value=r.scenario||'';
+ renderRoomScenarioPicker(r.scenario||'');
  const seat=$('editRoomSeat');seat.innerHTML='<option value="auto">انتخاب خودکار</option>'+Array.from({length:Number(r.capacity)||16},(_,i)=>`<option value="${i+1}">صندلی ${i+1}</option>`).join('');
  $('adultRoomSettingsPanel').classList.add('open');
+ if(!data.scenarios?.length)loadRemoteScenarios(true).then(()=>renderRoomScenarioPicker(r.scenario||''));
 }
 function closeAdultRoomSettings(){$('adultRoomSettingsPanel').classList.remove('open');}
 async function saveAdultRoomSettings(){
