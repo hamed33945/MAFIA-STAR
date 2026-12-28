@@ -2650,6 +2650,36 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 .avatar-preview-actions button{margin:0;width:100%;min-height:44px}
 @media(min-width:650px){.avatar-shop-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
+
+<style id="adult-room-flow-final">
+#createRoomModal .room-modal-box{padding-bottom:18px}
+#createRoomModal .room-action-row-single{display:block;margin-top:16px}
+#createRoomModal .create-room-green{display:block;width:100%;min-height:54px;margin:18px 0 2px;border:1px solid #78f0a0;border-radius:13px;background:linear-gradient(135deg,#19a94e,#08652c);color:#fff;font:900 19px "Vazirmatn",sans-serif;box-shadow:0 0 15px #19c65b55,inset 0 1px 0 #ffffff35}
+#createRoomModal .create-room-green:disabled{opacity:.6}
+#adults .rooms-list{display:flex;flex-direction:column;gap:10px;max-height:none;overflow:visible}
+#adults .room-card{width:100%;min-height:82px;text-align:right;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border:1px solid #8e6d37;border-radius:13px;background:linear-gradient(105deg,#171b23,#08090d 72%);color:#fff;box-shadow:0 5px 16px #0009}
+#adults .room-card-info{display:flex;flex-direction:column;gap:5px;min-width:0}
+#adults .room-card-info strong{font-size:15px;color:#f5d991}
+#adults .room-card-info small{font-size:11px;color:#c7c1b4;line-height:1.6}
+#adults .room-card-open{flex:none;padding:9px 10px;border-radius:9px;background:#30220e;border:1px solid #b78a43;color:#ffe5a7;font-size:11px;font-weight:900}
+.adult-room-detail{padding:12px!important;background:radial-gradient(ellipse at 50% 0%,#26202a 0%,#0a0b10 55%,#050608 100%);}
+.adult-room-detail-top{display:grid;grid-template-columns:1fr 1fr;gap:12px;direction:rtl}
+.adult-room-detail-top button{min-height:54px;border-radius:13px;font:900 16px "Vazirmatn",sans-serif}
+.adult-room-enter{background:linear-gradient(135deg,#19a94e,#075b2b);border:1px solid #76e99b;color:#fff;box-shadow:0 0 13px #16c45a55}
+.adult-room-exit{background:linear-gradient(135deg,#651515,#210909);border:1px solid #c34a4a;color:#fff}
+.adult-room-detail-content{min-height:calc(100dvh - 100px);margin-top:16px;padding:22px 15px;border:1px solid #8b6a36;border-radius:18px;background:linear-gradient(155deg,#151923eF,#08090df2);box-shadow:0 12px 35px #0009}
+.adult-room-detail-content h2{text-align:center;color:#f4d58c;font-size:clamp(22px,6vw,32px);margin:12px 0 20px}
+.adult-room-meta{text-align:center;color:#d4c8ad;line-height:2.2;font-size:14px;padding:12px;border-radius:12px;background:#080a10;border:1px solid #514126}
+.adult-room-meta b{color:#ffe2a0}
+.adult-room-players-title{text-align:center;color:#e8c77d;font-weight:900;font-size:17px;margin:28px 0 16px}
+.adult-room-players{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:16px;min-height:140px;padding:18px;border-radius:14px;background:#05060988;border:1px dashed #70552e}
+.adult-room-empty{width:100%;align-self:center;text-align:center;color:#8f8b82;font-size:13px}
+.adult-room-player{width:88px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.adult-room-player img,.adult-room-player-placeholder{width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid #e4c477;box-shadow:0 0 14px #d5a84c55;background:#111}
+.adult-room-player-placeholder{display:grid;place-items:center;font-size:30px}
+.adult-room-player b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f6e5bc;font-size:12px}
+</style>
+
 </head>
 
 <body>
@@ -2768,6 +2798,21 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 
 </section>
 
+<section class="view adult-room-detail" id="adultRoomDetail">
+ <div class="adult-room-detail-top">
+  <button type="button" class="adult-room-enter" onclick="joinAdultRoom()">ورود به اتاق</button>
+  <button type="button" class="adult-room-exit" onclick="leaveAdultRoom()">خروج</button>
+ </div>
+ <div class="adult-room-detail-content">
+  <h2 id="adultRoomDetailName">نام اتاق</h2>
+  <div class="adult-room-meta" id="adultRoomDetailMeta"></div>
+  <div class="adult-room-players-title">بازیکنان داخل اتاق</div>
+  <div class="adult-room-players" id="adultRoomPlayers">
+   <div class="adult-room-empty">هنوز بازیکنی وارد اتاق نشده است.</div>
+  </div>
+ </div>
+</section>
+
 <div class="room-modal" id="createRoomModal">
 
  <div class="room-modal-box">
@@ -2806,9 +2851,8 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
    اتاق خصوصی باشد
   </label>
 
-  <div class="room-action-row">
+  <div class="room-action-row room-action-row-single">
    <button type="button" class="room-time-toggle" onclick="toggleRoomTimes()">⏱ مدیریت زمان‌ها</button>
-   <button type="button" class="gold-btn" id="createRoomSubmit" onclick="createRoom()">＋ ایجاد اتاق</button>
   </div>
 
   <div class="room-time-panel" id="roomTimePanel">
@@ -2823,6 +2867,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
    </div>
    <div class="room-time-note">برای هر مرحله زمان را به ثانیه وارد کن؛ مقدار صفر یعنی بدون محدودیت زمانی.</div>
   </div>
+  <button type="button" class="create-room-green" id="createRoomSubmit" onclick="createRoom()">ساخت</button>
 
  </div>
 </div>
@@ -4403,19 +4448,14 @@ function renderRooms(){
  }
 
  list.innerHTML=rooms.map(r=>`
-  <div class="room-card">
-
-   <div class="room-card-info">
-    <h3>${safe(r.name)}</h3>
-    <p>کد اتاق: ${safe(r.code||'ثبت نشده')}</p>
-    <p>ظرفیت: ${safe(r.capacity)} نفر</p>
-   </div>
-
-   <button onclick="openRoom('${safe(r.id)}')">
-    ورود
-   </button>
-
-  </div>
+  <button type="button" class="room-card" onclick="openRoom('${safe(r.id)}')">
+   <span class="room-card-info">
+    <strong>${safe(r.name)}</strong>
+    <small>کد: ${safe(r.code||'ثبت نشده')}　|　ظرفیت: ${safe(r.capacity)} نفر</small>
+    <small>وضعیت: ${safe(r.status||'در انتظار')}　|　جایزه: ${safe(r.prize||0)} 💎</small>
+   </span>
+   <span class="room-card-open">مشاهده اتاق ←</span>
+  </button>
  `).join('');
 }
 
@@ -4521,19 +4561,59 @@ async function createRoom(){
  }
 }
 
+let activeAdultRoomId=null;
+const adultRoomMembers={};
+function getAdultRoomMembers(id){
+ if(!adultRoomMembers[id]){
+  try{adultRoomMembers[id]=JSON.parse(localStorage.getItem('mafiaStarRoomMembers_'+id)||'[]');}
+  catch(e){adultRoomMembers[id]=[];}
+ }
+ return adultRoomMembers[id];
+}
+function saveAdultRoomMembers(id){
+ try{localStorage.setItem('mafiaStarRoomMembers_'+id,JSON.stringify(getAdultRoomMembers(id)));}catch(e){}
+}
+function renderAdultRoomMembers(){
+ const r=remoteRooms.find(x=>String(x.id)===String(activeAdultRoomId));
+ const host=$('adultRoomPlayers');
+ if(!host||!r)return;
+ const members=getAdultRoomMembers(activeAdultRoomId);
+ if(!members.length){host.innerHTML='<div class="adult-room-empty">هنوز بازیکنی وارد اتاق نشده است.</div>';return;}
+ host.innerHTML=members.map(m=>`<div class="adult-room-player">${m.avatar?`<img src="${safe(m.avatar)}" alt="آواتار">`:'<div class="adult-room-player-placeholder">👤</div>'}<b>${safe(m.name||'بازیکن')}</b></div>`).join('');
+}
 function openRoom(id){
  const r=remoteRooms.find(x=>String(x.id)===String(id));
-
  if(!r)return;
-
+ activeAdultRoomId=id;
  data.currentRoom=id;
-
- $('lobbyTitle').textContent=r.name;
- $('lobbyCode').textContent=r.code;
- $('lobbyCapacity').textContent=r.capacity;
- $('lobbyPlayers').textContent='هنوز بازیکنی وارد نشده است.';
-
- showPage('lobby');
+ $('adultRoomDetailName').textContent=r.name;
+ $('adultRoomDetailMeta').innerHTML=`کد اتاق: <b>${safe(r.code||'ثبت نشده')}</b><br>ظرفیت: <b>${safe(r.capacity)} نفر</b><br>جایزه: <b>${safe(r.prize||0)} 💎</b>`;
+ renderAdultRoomMembers();
+ showPage('adultRoomDetail');
+}
+function joinAdultRoom(){
+ if(!activeAdultRoomId)return;
+ const members=getAdultRoomMembers(activeAdultRoomId);
+ const name=data.profile.name||'بازیکن';
+ const avatar=data.profile.avatar||'';
+ const existing=members.findIndex(m=>m.name===name);
+ const member={name,avatar};
+ if(existing>=0)members[existing]=member;else members.push(member);
+ saveAdultRoomMembers(activeAdultRoomId);
+ renderAdultRoomMembers();
+ $('adultRoomDetailName').textContent=$('adultRoomDetailName').textContent;
+ alert('وارد اتاق شدی.');
+}
+function leaveAdultRoom(){
+ if(activeAdultRoomId){
+  const members=getAdultRoomMembers(activeAdultRoomId);
+  const name=data.profile.name||'بازیکن';
+  adultRoomMembers[activeAdultRoomId]=members.filter(m=>m.name!==name);
+  saveAdultRoomMembers(activeAdultRoomId);
+ }
+ activeAdultRoomId=null;
+ data.currentRoom=null;
+ showPage('adults');
 }
 
 function deleteRoom(id){
