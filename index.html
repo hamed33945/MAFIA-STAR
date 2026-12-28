@@ -3006,7 +3006,11 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 </section>
 
 <section class="view" id="shopCategory">
- <div class="view-head"><h2 id="shopCategoryTitle">دسته فروشگاه</h2><button class="back-btn" onclick="showPage('shop')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button></div>
+ <div class="shop-topbar shop-category-topbar">
+  <button class="shop-back" type="button" onclick="showPage('shop')">بازگشت</button>
+  <div class="shop-title"><span id="shopCategoryTitle">دسته فروشگاه</span></div>
+  <div class="shop-wallet"><span>تعداد الماس‌های من</span><strong id="shopCategoryDiamonds">250</strong><b>💎</b></div>
+ </div>
  <div class="card"><div id="shopCategoryItems" class="gallery"></div></div>
 </section>
 
@@ -3712,12 +3716,16 @@ function renderShop(){
  }).join('');
 }
 
+function refreshShopCategoryHeader(){
+ const title=$('shopCategoryTitle');
+ const diamonds=$('shopCategoryDiamonds');
+ const cat=CATEGORIES.find(x=>x[0]===activeCategory);
+ if(title)title.textContent=cat?cat[1]:'فروشگاه';
+ if(diamonds)diamonds.textContent=Number(data.coins||0).toLocaleString('fa-IR');
+}
 function openShopCategory(id){
  activeCategory=id;
-
- const cat=CATEGORIES.find(x=>x[0]===id);
- $('shopCategoryTitle').textContent=cat?cat[1]:'فروشگاه';
-
+ refreshShopCategoryHeader();
  renderShopItems();
  showPage('shopCategory');
 }
@@ -6404,6 +6412,17 @@ button.back-btn .back-button-art{
 }
 </style>
 
+
+<style id="shop-category-unified-header">
+#shopCategory .shop-category-topbar{direction:rtl;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:clamp(4px,1.5vw,12px);align-items:center;margin:2px 0 18px}
+#shopCategory .shop-category-topbar .shop-back{justify-self:start;white-space:nowrap;min-width:0;padding:10px clamp(8px,2.4vw,16px)}
+#shopCategory .shop-category-topbar .shop-title{justify-self:center;max-width:100%;min-width:0;text-align:center;white-space:normal;overflow-wrap:anywhere;font-size:clamp(18px,4.8vw,32px);padding:9px clamp(8px,2vw,24px)}
+#shopCategory .shop-category-topbar .shop-wallet{justify-self:end;min-width:0;max-width:100%;gap:3px;padding:8px clamp(5px,1.6vw,11px);font-size:clamp(9px,2.5vw,12px);text-align:center}
+#shopCategory .shop-category-topbar .shop-wallet strong{font-size:clamp(13px,3.8vw,18px)}
+#shopCategory>.card{min-width:0}
+@media(max-width:380px){#shopCategory .shop-category-topbar{grid-template-columns:auto minmax(0,1fr) auto;gap:4px}#shopCategory .shop-category-topbar .shop-back{font-size:11px;padding:8px 7px}#shopCategory .shop-category-topbar .shop-title{font-size:17px;padding:7px 5px}#shopCategory .shop-category-topbar .shop-wallet{font-size:8px;padding:6px 4px}#shopCategory .shop-category-topbar .shop-wallet strong{font-size:12px}}
+</style>
+
 </body>
 </html>
 
@@ -6504,6 +6523,7 @@ button.back-btn .back-button-art{
 <style id="premium-avatar-store-v2">
 #shopCategory:has(.avatar-shop-shell){background:radial-gradient(ellipse at 50% 0%,#26395b 0%,#111d35 43%,#07101f 100%)!important}
 #shopCategory:has(.avatar-shop-shell) .view-head{display:none!important}
+#shopCategory:has(.avatar-shop-shell) .avatar-shop-heading{display:none!important}
 #shopCategory:has(.avatar-shop-shell)>.card{background:transparent!important;border:0!important;box-shadow:none!important;padding:10px!important}
 .avatar-shop-shell{color:#f5e6bf;padding:8px 2px 24px}
 .avatar-shop-heading{margin:0 auto 18px;max-width:520px;text-align:center;padding:15px 12px;border:1px solid #e8c879;border-radius:15px;background:linear-gradient(135deg,#182945,#0b1427 55%,#342513);color:#ffe7a7;font-size:23px;font-weight:900;letter-spacing:.3px;box-shadow:inset 0 0 18px #e6bd6430,0 8px 24px #0009;text-shadow:0 2px 12px #e7bd65aa}
@@ -6533,6 +6553,7 @@ button.back-btn .back-button-art{
 /* فروشگاه قبرها */
 #shopCategory:has(.grave-shop-shell){background:radial-gradient(ellipse at 50% 0%,#26395b 0%,#111d35 43%,#07101f 100%)!important}
 #shopCategory:has(.grave-shop-shell) .view-head{display:none!important}
+#shopCategory:has(.grave-shop-shell) .grave-shop-heading{display:none!important}
 #shopCategory:has(.grave-shop-shell)>.card{background:transparent!important;border:0!important;box-shadow:none!important;padding:10px!important}
 .grave-shop-shell{color:#f5e6bf;padding:8px 2px 24px}
 .grave-shop-heading{margin:0 auto 18px;max-width:520px;text-align:center;padding:15px 12px;border:1px solid #e8c879;border-radius:15px;background:linear-gradient(135deg,#182945,#0b1427 55%,#342513);color:#ffe7a7;font-size:23px;font-weight:900;box-shadow:inset 0 0 18px #e6bd6430,0 8px 24px #0009;text-shadow:0 2px 12px #e7bd65aa}
