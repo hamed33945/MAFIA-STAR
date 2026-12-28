@@ -5270,6 +5270,14 @@ async function ensureMafiaGuestSession() {
       username,
       phone: 'guest_' + randomPart,
       name: guestName,
+      // The PocketBase users collection requires age and gender.
+      // Guest accounts receive safe placeholder profile values until the
+      // player chooses to complete their profile later.
+      age: 18,
+      gender: 'مرد',
+      operating_system: /Android/i.test(navigator.userAgent) ? 'android' :
+        (/iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'ios' : 'pc'),
+      language: 'fa',
       password,
       passwordConfirm: password
     })
