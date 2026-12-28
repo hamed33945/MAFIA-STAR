@@ -2635,7 +2635,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 
 
 /* فروشگاه آواتارهای تفکیک‌شده */
-#shopCategoryItems:has(.avatar-gender-tabs){display:block}
+#shopCategoryItems:has(.avatar-shop-shell),#shopCategoryItems:has(.grave-shop-shell){display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;grid-column:1/-1!important} .avatar-shop-shell,.grave-shop-shell{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box} #shopCategoryItems:has(.avatar-gender-tabs){display:block}
 .avatar-gender-tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 18px}
 .avatar-gender-tabs button{padding:13px 8px;border:1px solid #98713a;border-radius:13px;background:linear-gradient(145deg,#191a20,#090a0f);color:#e8d7b1;font-weight:900;font-size:17px}
 .avatar-gender-tabs button.active{background:linear-gradient(145deg,#80602c,#30200e);color:#fff2c5;box-shadow:0 0 15px #d5a64a55;border-color:#f0d18a}
@@ -2649,48 +2649,6 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 .avatar-preview-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .avatar-preview-actions button{margin:0;width:100%;min-height:44px}
 @media(min-width:650px){.avatar-shop-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-</style>
-
-<style id="avatar-center-and-store-ownership">
-/* آواتار دقیقاً در مرکز قاب، بدون جابه‌جایی */
-#home .home-profile .home-avatar-frame .avatar-core{
- position:absolute!important;inset:0!important;left:0!important;top:0!important;
- width:100%!important;height:100%!important;padding:0!important;margin:0!important;
- display:grid!important;place-items:center!important;overflow:hidden!important;
-}
-#home .home-profile .home-avatar-frame .avatar-core img,
-#profile .profile-hero-avatar #profileAvatar img{
- display:block!important;width:100%!important;height:100%!important;
- max-width:none!important;max-height:none!important;
- object-fit:cover!important;object-position:center center!important;
- margin:0!important;border-radius:50%!important;
-}
-/* اندازه و جای قاب‌های پروفایل عمداً دست‌نخورده می‌ماند؛ فقط خود عکس وسط‌چین است. */
-#home .home-profile .home-avatar-frame .avatar-core{
- display:grid!important;place-items:center!important;
-}
-#profile .profile-hero-avatar #profileAvatar{
- display:grid!important;place-items:center!important;
-}
-
-#profile .profile-hero-avatar{display:grid!important;place-items:center!important;overflow:hidden!important}
-#profile .profile-hero-avatar #profileAvatar{width:100%!important;height:100%!important;display:grid!important;place-items:center!important;overflow:hidden!important}
-.avatar-shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.avatar-shop-card{min-width:0;padding:7px;border:1px solid #80632e;border-radius:13px;background:linear-gradient(145deg,#19191d,#08090d);position:relative}
-.avatar-card-image{display:block;width:100%;aspect-ratio:1/1;border:0;padding:0;border-radius:9px;overflow:hidden;background:#050505;position:relative}
-.avatar-card-image img{width:100%;height:100%;display:block;object-fit:cover;object-position:center}
-.avatar-owned-check{position:absolute;top:6px;right:6px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#13834b;color:white;border:2px solid #d5ffd9;font-style:normal;font-weight:900;box-shadow:0 2px 9px #000}
-.avatar-active-mark{position:absolute;bottom:0;left:0;right:0;background:#b8872b;color:#100d07;font-size:10px;font-weight:900;padding:3px;font-style:normal}
-.avatar-shop-card.active-avatar{border:2px solid #ffe08a;box-shadow:0 0 12px #e7c77b88}
-.avatar-shop-card.avatar-missing{display:none}
-.avatar-meta-row{display:grid;grid-template-columns:1fr 1.2fr;gap:5px;margin-top:7px}
-.avatar-code-box,.avatar-price-box{min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;padding:5px 3px;border:1px solid #70572e;border-radius:7px;background:#050608;color:#ffe4a3;font-size:11px}
-.avatar-price-box input{width:100%;min-width:0;max-width:54px;background:transparent;color:#fff;border:0;outline:0;text-align:center;font-size:12px}
-.avatar-price-box span{font-size:14px}
-.avatar-use-btn,.avatar-buy-btn{width:100%;margin-top:6px;padding:6px 2px;border:1px solid #b68b3d;border-radius:7px;background:#17130c;color:#ffe5a6;font-size:11px;font-weight:800}
-.avatar-use-btn{border-color:#258d55;background:#0d281b;color:#baffd2}
-.avatar-preview-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-@media(max-width:390px){.avatar-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 
@@ -3289,7 +3247,7 @@ const defaults={
   league:'ثبت نشده',joined:new Date().toLocaleDateString('fa-IR')
  },
  coins:250,
- avatarPrices:{},
+ ownedAvatars:{},
  rooms:[],
  scenarios:[],
  shopItems:{
@@ -3344,7 +3302,7 @@ function load(){
    data={
     ...defaults,
     ...s,
-    profile:{...defaults.profile,...(s.profile||{}),ownedAvatars:[...new Set(s.profile?.ownedAvatars||[])]},
+    profile:{...defaults.profile,...(s.profile||{})},
     group:{...defaults.group,...(s.group||{})},
     shopItems:{...defaults.shopItems,...(s.shopItems||{})},
     homeButtonImages:{...defaults.homeButtonImages,...(s.homeButtonImages||{})}
@@ -3766,123 +3724,232 @@ function openShopCategory(id){
 
 let avatarGender='men';
 let expandedAvatar=null;
+let avatarCatalog={men:[],women:[]};
+let avatarCatalogLoaded=false;
+let avatarCatalogLoading=false;
+const AVATAR_PRICE=50;
+const AVATAR_REPO='hamed33945/MAFIA-STAR';
+const AVATAR_FOLDER='images/shop/avatars';
 
+function avatarOwnerKey(){
+ const p=data.profile||{};
+ const identity=String(p.referral||'').trim();
+ const name=String(p.name||'').trim().toLocaleLowerCase('fa');
+ return (identity && identity!=='MS-NEW' ? identity+'-' : '')+(name||'guest-browser');
+}
+function ownedAvatarKeys(){
+ data.ownedAvatars=data.ownedAvatars||{};
+ const key=avatarOwnerKey();
+ if(!Array.isArray(data.ownedAvatars[key]))data.ownedAvatars[key]=[];
+ return data.ownedAvatars[key];
+}
+function avatarItemKey(item){return `${item.gender}:${item.code}`;}
 function avatarFileName(gender,index){
  return `${gender}-${String(index).padStart(4,'0')}.png`;
 }
 function avatarImagePath(gender,index){
- return `./images/shop/avatars/${gender}/${avatarFileName(gender,index)}`;
+ const item=(avatarCatalog[gender]||[]).find(x=>x.code===String(index).padStart(4,'0'));
+ return item?.src||`https://raw.githubusercontent.com/${AVATAR_REPO}/main/${AVATAR_FOLDER}/${gender}/${avatarFileName(gender,index)}`;
 }
 function setAvatarGender(gender){
  avatarGender=gender;
  expandedAvatar=null;
  renderShopItems();
 }
-function toggleAvatarPreview(index){
- const next=expandedAvatar===index?null:Number(index);
- expandedAvatar=next;
- const host=$('shopCategoryItems');
- const grid=host?.querySelector('.avatar-shop-grid');
- if(!grid){renderShopItems();return;}
- host.querySelector('.avatar-preview-panel')?.remove();
- host.querySelectorAll('.avatar-shop-card.selected').forEach(el=>el.classList.remove('selected'));
- if(next!==null){
-  const card=[...host.querySelectorAll('.avatar-shop-card')].find(el=>el.querySelector('.avatar-card-image')?.getAttribute('aria-label')===`آواتار ${avatarGender==='men'?'آقایان':'بانوان'} ${next}`);
-  card?.classList.add('selected');
-  const owned=avatarOwned(avatarGender,next), price=avatarPrice(avatarGender,next);
-  const panel=`<div class="avatar-preview-panel"><img src="${avatarImagePath(avatarGender,next)}" alt="آواتار بزرگ‌شده"><div class="avatar-preview-actions">${owned?`<button class="gold-btn" onclick="selectOwnedAvatar('${avatarGender}',${next})">استفاده از آواتار</button>`:`<button class="gold-btn" onclick="buyAvatar(${next})">خرید · ${price} 💎</button>`}<button class="back-btn" onclick="toggleAvatarPreview(${next})">بستن</button></div></div>`;
-  grid.insertAdjacentHTML('beforebegin',panel);
- }
+function toggleAvatarPreview(key){
+ expandedAvatar=expandedAvatar===key?null:key;
+ renderShopItems();
 }
-function avatarKey(gender,index){return `${gender}:${Number(index)}`;}
-function avatarOwned(gender,index){
- return (data.profile.ownedAvatars||[]).includes(avatarKey(gender,index));
-}
-function avatarPrice(gender,index){
- const key=avatarKey(gender,index);
- return Math.max(0,Number(data.avatarPrices?.[key]??100));
-}
-function setAvatarPrice(gender,index,value){
- data.avatarPrices=data.avatarPrices||{};
- data.avatarPrices[avatarKey(gender,index)]=Math.max(0,Math.floor(Number(value)||0));
+function selectOwnedAvatar(key){
+ const item=[...(avatarCatalog.men||[]),...(avatarCatalog.women||[])].find(x=>avatarItemKey(x)===key);
+ if(!item)return;
+ if(!ownedAvatarKeys().includes(key)){alert('این آواتار هنوز خریداری نشده است.');return;}
+ data.profile.avatar=item.src;
+ data.profile.avatarCode=item.code;
+ data.profile.avatarGender=item.gender;
  save();
+ renderHome();
+ renderProfile();
+ alert('آواتار خریداری‌شده با موفقیت انتخاب شد.');
+ expandedAvatar=null;
+ renderShopItems();
 }
-function selectOwnedAvatar(gender,index){
- if(!avatarOwned(gender,index)){
-  expandedAvatar=index; avatarGender=gender; renderShopItems(); return;
- }
- data.profile.avatar=avatarImagePath(gender,index);
- data.profile.activeAvatar=avatarKey(gender,index);
- save(); renderHome(); renderProfile(); renderShopItems();
-}
-function buyAvatar(index){
- const gender=avatarGender, key=avatarKey(gender,index), src=avatarImagePath(gender,index);
- if(avatarOwned(gender,index)){selectOwnedAvatar(gender,index);return;}
- const price=avatarPrice(gender,index);
- if(Number(data.coins||0)<price){
-  alert(`الماس شما کافی نیست. قیمت این آواتار ${price} 💎 است.`);
-  return;
- }
+function buyAvatar(key){
+ const item=[...(avatarCatalog.men||[]),...(avatarCatalog.women||[])].find(x=>avatarItemKey(x)===key);
+ if(!item)return;
+ const owned=ownedAvatarKeys();
+ if(owned.includes(key)){selectOwnedAvatar(key);return;}
+ const price=Number(item.price||AVATAR_PRICE);
+ if(Number(data.coins||0)<price){alert('موجودی الماس شما برای خرید این آواتار کافی نیست.');return;}
  const img=new Image();
  img.onload=()=>{
   data.coins=Number(data.coins||0)-price;
-  data.profile.ownedAvatars=data.profile.ownedAvatars||[];
-  if(!data.profile.ownedAvatars.includes(key))data.profile.ownedAvatars.push(key);
-  data.profile.avatar=src;
-  data.profile.activeAvatar=key;
-  save(); renderHome(); renderProfile();
-  alert('آواتار خریداری شد و برای همیشه به فهرست آواتارهای شما اضافه شد.');
-  expandedAvatar=null; renderShopItems();
+  owned.push(key);
+  data.profile.avatar=item.src;
+  data.profile.avatarCode=item.code;
+  data.profile.avatarGender=item.gender;
+  save();
+  $('shopDiamonds').textContent=Number(data.coins||0).toLocaleString('fa-IR');
+  renderHome();
+  renderProfile();
+  alert('آواتار با موفقیت خریداری شد و برای همیشه در فهرست آواتارهای شما قرار گرفت.');
+  expandedAvatar=null;
+  renderShopItems();
  };
- img.onerror=()=>alert('فایل این آواتار هنوز در پوشه مربوطه بارگذاری نشده است.');
- img.src=src;
+ img.onerror=()=>alert('بارگذاری تصویر آواتار ناموفق بود. لطفاً اتصال اینترنت را بررسی کنید.');
+ img.src=item.src;
+}
+async function loadAvatarCatalog(force=false){
+ if(avatarCatalogLoading)return;
+ if(avatarCatalogLoaded&&!force)return;
+ avatarCatalogLoading=true;
+ const dirs=['men','women'];
+ try{
+  const results=await Promise.all(dirs.map(async gender=>{
+   const url=`https://api.github.com/repos/${AVATAR_REPO}/contents/${AVATAR_FOLDER}/${gender}`;
+   try{
+    const response=await fetch(url,{headers:{Accept:'application/vnd.github+json'}});
+    if(response.status===404)return [gender,[],true];
+    if(!response.ok)throw new Error(`GitHub ${response.status}`);
+    const files=await response.json();
+    const items=Array.isArray(files)?files.filter(f=>f.type==='file'&&/\.(png|jpe?g|webp|gif)$/i.test(f.name)).map(f=>{
+     const code=f.name.replace(/\.[^.]+$/,'');
+     return {gender,code,name:code,src:f.download_url||`https://raw.githubusercontent.com/${AVATAR_REPO}/main/${AVATAR_FOLDER}/${gender}/${encodeURIComponent(f.name)}`,price:AVATAR_PRICE};
+    }):[];
+    return [gender,items,true];
+   }catch(error){return [gender,[],false,error];}
+  }));
+  const success=results.some(r=>r[2]);
+  if(!success)throw (results.find(r=>r[3])?.[3]||new Error('GitHub unavailable'));
+  results.forEach(([gender,items])=>avatarCatalog[gender]=items.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})));
+  avatarCatalogLoaded=true;
+ }catch(error){
+  console.warn('Avatar catalog could not be loaded from GitHub:',error);
+  avatarCatalogLoaded=false;
+ }
+ finally{avatarCatalogLoading=false;}
+}
+async function renderAvatarShop(){
+ const root=$('shopCategoryItems');
+ $('shopCategoryTitle').textContent='آواتارها';
+ root.innerHTML=`<div class="avatar-shop-shell"><div class="avatar-shop-heading">آواتارها</div><div class="avatar-shop-loading">در حال دریافت آواتارهای بارگذاری‌شده از گیت‌هاب…</div></div>`;
+ await loadAvatarCatalog();
+ if(!avatarCatalogLoaded){
+  root.innerHTML=`<div class="avatar-shop-shell"><div class="avatar-shop-heading">آواتارها</div><div class="avatar-shop-empty">دریافت فهرست آواتارها از GitHub انجام نشد. اتصال اینترنت یا عمومی بودن مخزن را بررسی کنید.</div><button class="gold-btn" onclick="refreshAvatarCatalog()">تلاش دوباره</button></div>`;
+  return;
+ }
+ const items=avatarCatalog[avatarGender]||[];
+ const genderLabel=avatarGender==='men'?'آقایان':'بانوان';
+ const tabs=`<div class="avatar-gender-tabs">
+  <button class="${avatarGender==='men'?'active':''}" onclick="setAvatarGender('men')">آقایان (${avatarCatalog.men.length})</button>
+  <button class="${avatarGender==='women'?'active':''}" onclick="setAvatarGender('women')">بانوان (${avatarCatalog.women.length})</button>
+ </div>`;
+ const all=[...avatarCatalog.men,...avatarCatalog.women];
+ const selected=all.find(x=>avatarItemKey(x)===expandedAvatar);
+ const isOwned=selected&&ownedAvatarKeys().includes(avatarItemKey(selected));
+ const preview=selected?`<div class="avatar-preview-panel">
+  <img src="${safe(selected.src)}" alt="پیش‌نمایش ${safe(selected.code)}">
+  <div class="avatar-preview-code">کد آواتار: <b>${safe(selected.code)}</b></div>
+  <div class="avatar-preview-price">${Number(selected.price||AVATAR_PRICE).toLocaleString('fa-IR')} <span>💎</span></div>
+  <div class="avatar-preview-actions">
+   ${isOwned?`<button class="gold-btn" onclick="selectOwnedAvatar('${avatarItemKey(selected)}')">انتخاب آواتار ✓</button>`:`<button class="gold-btn" onclick="buyAvatar('${avatarItemKey(selected)}')">خرید · ${Number(selected.price||AVATAR_PRICE).toLocaleString('fa-IR')} 💎</button>`}
+   <button class="back-btn" onclick="toggleAvatarPreview('${avatarItemKey(selected)}')">بستن</button>
+  </div>
+ </div>`:'';
+ const cards=items.map(item=>{
+  const key=avatarItemKey(item),owned=ownedAvatarKeys().includes(key);
+  const active=data.profile.avatar===item.src;
+  return `<button type="button" class="avatar-shop-card ${expandedAvatar===key?'selected':''} ${owned?'is-owned':''}" onclick="toggleAvatarPreview('${key}')" aria-label="آواتار ${genderLabel} ${safe(item.code)}">
+   <span class="avatar-image-wrap"><img loading="lazy" decoding="async" src="${safe(item.src)}" alt="${genderLabel} ${safe(item.code)}">${owned?'<i class="avatar-owned-check" aria-label="خریداری شده">✓</i>':''}${active?'<i class="avatar-active-mark">انتخاب‌شده</i>':''}</span>
+   <span class="avatar-code-label">کد آواتار</span><b class="avatar-code-box">${safe(item.code)}</b>
+   <span class="avatar-price-label">قیمت آواتار</span><b class="avatar-price">${Number(item.price||AVATAR_PRICE).toLocaleString('fa-IR')} <i>💎</i></b>
+  </button>`;
+ }).join('');
+ root.innerHTML=`<div class="avatar-shop-shell">${tabs}${preview}
+  ${items.length?`<div class="avatar-shop-grid">${cards}</div>`:`<div class="avatar-shop-empty">فعلاً تصویری در پوشه آواتارهای ${genderLabel} بارگذاری نشده است.</div>`}
+ </div>`;
+}
+function refreshAvatarCatalog(){
+ avatarCatalogLoaded=false;
+ renderAvatarShop();
 }
 
-function renderAvatarShop(){
- const genderLabel=avatarGender==='men'?'آقایان':'بانوان';
- const tabs=`
-  <div class="avatar-gender-tabs">
-   <button class="${avatarGender==='men'?'active':''}" onclick="setAvatarGender('men')">آقایان</button>
-   <button class="${avatarGender==='women'?'active':''}" onclick="setAvatarGender('women')">بانوان</button>
-  </div>`;
- const preview=expandedAvatar===null?'':(()=>{
-  const owned=avatarOwned(avatarGender,expandedAvatar);
-  const price=avatarPrice(avatarGender,expandedAvatar);
-  return `<div class="avatar-preview-panel">
-   <img src="${avatarImagePath(avatarGender,expandedAvatar)}" alt="آواتار بزرگ‌شده">
-   <div class="avatar-preview-actions">
-    ${owned
-      ?`<button class="gold-btn" onclick="selectOwnedAvatar('${avatarGender}',${expandedAvatar})">استفاده از آواتار</button>`
-      :`<button class="gold-btn" onclick="buyAvatar(${expandedAvatar})">خرید · ${price} 💎</button>`}
-    <button class="back-btn" onclick="toggleAvatarPreview(${expandedAvatar})">بستن</button>
-   </div>
-  </div>`;
- })();
- let cards='';
- for(let n=1;n<=1000;n++){
-  const path=avatarImagePath(avatarGender,n), owned=avatarOwned(avatarGender,n);
-  const active=data.profile.activeAvatar===avatarKey(avatarGender,n);
-  const price=avatarPrice(avatarGender,n);
-  cards+=`<div class="avatar-shop-card ${expandedAvatar===n?'selected':''} ${owned?'owned':''} ${active?'active-avatar':''}">
-   <button type="button" class="avatar-card-image" onclick="toggleAvatarPreview(${n})" aria-label="آواتار ${genderLabel} ${n}">
-    <img loading="lazy" decoding="async" src="${path}" alt="${genderLabel} ${n}"
-     onerror="this.closest('.avatar-shop-card').classList.add('avatar-missing')">
-    ${owned?'<i class="avatar-owned-check" title="خریداری شده">✓</i>':''}
-    ${active?'<i class="avatar-active-mark">در حال استفاده</i>':''}
-   </button>
-   <div class="avatar-meta-row">
-    <label class="avatar-code-box" title="کد آواتار">${String(n).padStart(4,'0')}</label>
-    <label class="avatar-price-box"><input type="number" min="0" step="1" value="${price}" aria-label="قیمت آواتار ${n}" onchange="setAvatarPrice('${avatarGender}',${n},this.value)"><span>💎</span></label>
-   </div>
-   ${owned?`<button class="avatar-use-btn" onclick="selectOwnedAvatar('${avatarGender}',${n})">${active?'آواتار فعال':'استفاده'}</button>`:
-   `<button class="avatar-buy-btn" onclick="toggleAvatarPreview(${n})">خرید · ${price} 💎</button>`}
-  </div>`;
- }
- $('shopCategoryItems').innerHTML=tabs+preview+
-  `<div class="avatar-shop-grid">${cards}</div>`;
+
+/* فروشگاه قبرها: تصاویر از پوشه عمومی GitHub خوانده می‌شوند. */
+const GRAVE_REPO='hamed33945/MAFIA-STAR';
+const GRAVE_FOLDER='images/shop/graves';
+const GRAVE_PRICE=50;
+let graveCatalog=[];
+let graveCatalogLoaded=false;
+let graveCatalogLoading=false;
+let expandedGrave=null;
+function graveOwnerKey(){return avatarOwnerKey();}
+function ownedGraveKeys(){
+ data.ownedGraves=data.ownedGraves||{};
+ const key=graveOwnerKey();
+ if(!Array.isArray(data.ownedGraves[key]))data.ownedGraves[key]=[];
+ return data.ownedGraves[key];
 }
+function graveItemKey(item){return item.code;}
+async function loadGraveCatalog(force=false){
+ if(graveCatalogLoading|| (graveCatalogLoaded&&!force))return;
+ graveCatalogLoading=true;
+ try{
+  const url=`https://api.github.com/repos/${GRAVE_REPO}/contents/${GRAVE_FOLDER}`;
+  const response=await fetch(url,{headers:{Accept:'application/vnd.github+json'}});
+  if(response.status===404){graveCatalog=[];graveCatalogLoaded=true;return;}
+  if(!response.ok)throw new Error(`GitHub ${response.status}`);
+  const files=await response.json();
+  graveCatalog=Array.isArray(files)?files.filter(f=>f.type==='file'&&/\.(png|jpe?g|webp|gif)$/i.test(f.name)).map(f=>({
+   code:f.name.replace(/\.[^.]+$/,''),name:f.name,
+   src:f.download_url||`https://raw.githubusercontent.com/${GRAVE_REPO}/main/${GRAVE_FOLDER}/${encodeURIComponent(f.name)}`,
+   price:GRAVE_PRICE
+  })).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})):[];
+  graveCatalogLoaded=true;
+ }catch(error){console.warn('Grave catalog load failed:',error);graveCatalogLoaded=false;}
+ finally{graveCatalogLoading=false;}
+}
+function toggleGravePreview(code){expandedGrave=expandedGrave===code?null:code;renderGraveShop();}
+function cancelGravePreview(){expandedGrave=null;renderGraveShop();}
+function buyGrave(code){
+ const item=graveCatalog.find(x=>graveItemKey(x)===code);if(!item)return;
+ const owned=ownedGraveKeys();if(owned.includes(code)){selectOwnedGrave(code);return;}
+ const price=Number(item.price||GRAVE_PRICE);
+ if(Number(data.coins||0)<price){alert('موجودی الماس شما برای خرید این عکس قبر کافی نیست.');return;}
+ const img=new Image();
+ img.onload=()=>{
+  data.coins=Number(data.coins||0)-price;owned.push(code);
+  save();$('shopDiamonds').textContent=Number(data.coins||0).toLocaleString('fa-IR');
+  alert('عکس قبر با موفقیت خریداری شد و به مجموعه شما اضافه شد.');
+  renderGraveShop();
+ };
+ img.onerror=()=>alert('بارگذاری تصویر انجام نشد. اتصال اینترنت را بررسی کنید.');img.src=item.src;
+}
+function selectOwnedGrave(code){
+ if(!ownedGraveKeys().includes(code)){alert('این عکس قبر هنوز خریداری نشده است.');return;}
+ data.profile.grave=code;
+ const item=graveCatalog.find(x=>x.code===code);if(item)data.profile.graveImage=item.src;
+ save();alert('این عکس قبر برای استفاده انتخاب شد.');expandedGrave=null;renderGraveShop();
+}
+async function renderGraveShop(){
+ const root=$('shopCategoryItems');if(!root)return;
+ $('shopCategoryTitle').textContent='قبر';
+ root.innerHTML='<div class="grave-shop-shell"><div class="grave-shop-heading">قبر</div><div class="avatar-shop-loading">در حال دریافت عکس‌های قبر از گیت‌هاب…</div></div>';
+ await loadGraveCatalog();
+ if(!graveCatalogLoaded){root.innerHTML='<div class="grave-shop-shell"><div class="grave-shop-heading">قبر</div><div class="avatar-shop-empty">دریافت تصاویر از GitHub انجام نشد. عمومی بودن مخزن و وجود پوشه تصاویر را بررسی کنید.</div><button class="gold-btn" onclick="refreshGraveCatalog()">تلاش دوباره</button></div>';return;}
+ const selected=graveCatalog.find(x=>x.code===expandedGrave);
+ const owned=ownedGraveKeys();
+ const preview=selected?`<div class="grave-preview-panel"><img src="${safe(selected.src)}" alt="پیش‌نمایش قبر ${safe(selected.code)}"><div class="grave-preview-code">کد تصویر: <b>${safe(selected.code)}</b></div><div class="grave-preview-price">${Number(selected.price||GRAVE_PRICE).toLocaleString('fa-IR')} 💎</div><div class="grave-preview-actions">${owned.includes(selected.code)?`<button class="gold-btn" onclick="selectOwnedGrave('${safe(selected.code)}')">انتخاب برای استفاده ✓</button>`:`<button class="gold-btn" onclick="buyGrave('${safe(selected.code)}')">خرید · ${Number(selected.price||GRAVE_PRICE).toLocaleString('fa-IR')} 💎</button>`}<button class="back-btn" onclick="cancelGravePreview()">انصراف</button></div></div>`:'';
+ const cards=graveCatalog.map(item=>{const key=graveItemKey(item),isOwned=owned.includes(key),active=data.profile.grave===key;return `<button type="button" class="grave-shop-card ${expandedGrave===key?'selected':''}" onclick="toggleGravePreview('${safe(key)}')"><span class="grave-image-wrap"><img loading="lazy" src="${safe(item.src)}" alt="قبر ${safe(key)}">${isOwned?'<i class="avatar-owned-check">✓</i>':''}${active?'<i class="avatar-active-mark">انتخاب‌شده</i>':''}</span><b class="grave-code">${safe(key)}</b><span class="grave-price">${GRAVE_PRICE.toLocaleString('fa-IR')} 💎</span></button>`;}).join('');
+ root.innerHTML=`<div class="grave-shop-shell"><div class="grave-shop-heading">قبر</div>${preview}${graveCatalog.length?`<div class="grave-shop-grid">${cards}</div>`:'<div class="avatar-shop-empty">هنوز هیچ عکس قبری بارگذاری نشده است.</div>'}</div>`;
+}
+function refreshGraveCatalog(){graveCatalogLoaded=false;renderGraveShop();}
 
 function renderShopItems(){
+ if(activeCategory==='graves'){
+  renderGraveShop();
+  return;
+ }
  if(activeCategory==='avatars'){
   renderAvatarShop();
   return;
@@ -6434,119 +6501,49 @@ button.back-btn .back-button-art{
 }
 </style>
 
-
-<style id="mafia-star-avatar-circle-sync-v1">
-/* آواتار صفحه اصلی: عکس کاملاً دایره‌ای؛ قاب فقط حدود ۱ میلی‌متر از عکس بزرگ‌تر */
-#home .home-profile .avatar-ring.home-avatar-frame{
-  width:clamp(145px,29.25vw,171px) !important;
-  height:clamp(145px,29.25vw,171px) !important;
-  aspect-ratio:1/1 !important;
-  padding:0 !important;
-  border:4px solid #d6ad62 !important;
-  border-radius:50% !important;
-  background:linear-gradient(135deg,#fff0b5,#a9772e,#f8e5a9) !important;
-  box-shadow:0 0 0 1px #271b0c,0 0 10px #e6bd6870 !important;
-  overflow:visible !important;
-}
-#home .home-profile .home-avatar-frame::before,
-#home .home-profile .home-avatar-frame::after{
-  border-radius:50% !important;
-}
-#home .home-profile .home-avatar-frame .avatar-core{
-  /* قاب طلایی بدون هیچ تغییری حفظ می‌شود؛ دایره عکس فقط ۱ میلی‌متر بزرگ‌تر است. */
-  position:absolute !important;
-  inset:-1mm !important;
-  width:calc(100% + 2mm) !important;
-  height:calc(100% + 2mm) !important;
-  padding:0 !important;
-  margin:0 !important;
-  border-radius:50% !important;
-  overflow:hidden !important;
-  display:grid !important;
-  place-items:center !important;
-  background:#101014 !important;
-  z-index:1 !important;
-}
-#home .home-profile .home-avatar-frame .avatar-core img{
-  display:block !important;
-  width:100% !important;
-  height:100% !important;
-  max-width:none !important;
-  max-height:none !important;
-  object-fit:cover !important;
-  object-position:center center !important;
-  border-radius:50% !important;
-}
-/* حذف قاب تصویری کشیده قبلی تا با دایره عکس تداخل نداشته باشد */
-#home .home-profile .home-avatar-frame .home-avatar-frame-art{
-  display:none !important;
-}
-
-/* همان عکس انتخاب‌شده در صفحه پروفایل نیز داخل دایره نمایش داده می‌شود */
-#profile .profile-hero-avatar{
-  width:clamp(145px,29.25vw,171px) !important;
-  height:clamp(145px,29.25vw,171px) !important;
-  min-width:0 !important;
-  min-height:0 !important;
-  aspect-ratio:1/1 !important;
-  padding:4px !important;
-  border:0 !important;
-  border-radius:50% !important;
-  overflow:hidden !important;
-  background:linear-gradient(135deg,#fff0b5,#a9772e,#f8e5a9) !important;
-  box-shadow:0 0 12px #d6ae5b55 !important;
-  display:grid !important;
-  place-items:center !important;
-}
-#profile .profile-hero-avatar #profileAvatar,
-#profile .profile-hero-avatar .avatar-core{
-  width:100% !important;
-  height:100% !important;
-  min-width:0 !important;
-  min-height:0 !important;
-  margin:0 !important;
-  padding:0 !important;
-  border-radius:50% !important;
-  overflow:hidden !important;
-  display:grid !important;
-  place-items:center !important;
-  background:#101014 !important;
-}
-#profile .profile-hero-avatar #profileAvatar img{
-  display:block !important;
-  width:100% !important;
-  height:100% !important;
-  max-width:none !important;
-  max-height:none !important;
-  object-fit:cover !important;
-  object-position:center center !important;
-  border-radius:50% !important;
-}
+<style id="premium-avatar-store-v2">
+#shopCategory:has(.avatar-shop-shell){background:radial-gradient(ellipse at 50% 0%,#26395b 0%,#111d35 43%,#07101f 100%)!important}
+#shopCategory:has(.avatar-shop-shell) .view-head{display:none!important}
+#shopCategory:has(.avatar-shop-shell)>.card{background:transparent!important;border:0!important;box-shadow:none!important;padding:10px!important}
+.avatar-shop-shell{color:#f5e6bf;padding:8px 2px 24px}
+.avatar-shop-heading{margin:0 auto 18px;max-width:520px;text-align:center;padding:15px 12px;border:1px solid #e8c879;border-radius:15px;background:linear-gradient(135deg,#182945,#0b1427 55%,#342513);color:#ffe7a7;font-size:23px;font-weight:900;letter-spacing:.3px;box-shadow:inset 0 0 18px #e6bd6430,0 8px 24px #0009;text-shadow:0 2px 12px #e7bd65aa}
+.avatar-gender-tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 18px}
+.avatar-gender-tabs button{min-height:48px;padding:12px 8px;border:1px solid #b58b45;border-radius:13px;background:linear-gradient(145deg,#172744,#0a1427);color:#f0d99f;font-weight:900;font-size:15px;box-shadow:inset 0 0 12px #d4a84a18,0 5px 15px #0008}
+.avatar-gender-tabs button.active{background:linear-gradient(145deg,#8b672e,#39270f);color:#fff3ca;border-color:#ffe3a0;box-shadow:0 0 18px #d5a64a66,inset 0 0 12px #ffe4a344}
+.avatar-shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.avatar-shop-card{position:relative;min-width:0;padding:9px 8px 11px;border:1px solid #98743c;border-radius:15px;background:linear-gradient(155deg,#1b2b47,#0b1528 72%);color:#f3dfae;box-shadow:inset 0 0 15px #d7ad5b18,0 8px 18px #0009;overflow:hidden;text-align:center}
+.avatar-shop-card.selected{border:2px solid #ffe4a0;box-shadow:0 0 18px #e9c56c88, inset 0 0 15px #d7ad5b2b}
+.avatar-image-wrap{display:block;position:relative;margin-bottom:8px}
+.avatar-shop-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid #d6b66e;background:#081225}
+.avatar-owned-check{position:absolute;top:7px;right:7px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#3bdf82,#087d43);color:#fff;font-size:18px;font-style:normal;font-weight:1000;border:2px solid #d9ffe8;box-shadow:0 2px 12px #000b}
+.avatar-active-mark{position:absolute;bottom:7px;left:5px;right:5px;padding:4px;border-radius:7px;background:#075c39e8;color:#fff;font-size:10px;font-style:normal;font-weight:900}
+.avatar-code-label,.avatar-price-label{display:block;color:#b9c6d9;font-size:10px;margin-top:5px}
+.avatar-code-box{display:block;margin:3px 0 6px;padding:6px 3px;border:1px solid #bd9857;border-radius:7px;background:#081326;color:#ffe4a1;font-size:13px;letter-spacing:.5px;overflow-wrap:anywhere}
+.avatar-price{display:block;margin-top:3px;color:#ffe08a;font-size:14px}
+.avatar-price i{font-style:normal;font-size:16px}
+.avatar-preview-panel{max-width:390px;margin:0 auto 18px;padding:14px;border:1px solid #e5c16e;border-radius:19px;background:linear-gradient(145deg,#1d304e,#091426 75%);text-align:center;box-shadow:inset 0 0 22px #d5a64a20,0 12px 30px #000b}
+.avatar-preview-panel>img{display:block;width:min(72vw,290px);height:min(72vw,290px);object-fit:cover;margin:0 auto 12px;border-radius:14px;border:2px solid #e7c77b;box-shadow:0 0 24px #d5a64a55}
+.avatar-preview-code,.avatar-preview-price{margin:8px auto;color:#f4dfae;font-weight:800}
+.avatar-preview-code b{display:inline-block;padding:5px 12px;border:1px solid #c9a45f;border-radius:7px;background:#071326;color:#ffe5a1}
+.avatar-preview-price{font-size:20px;color:#ffe09a}
+.avatar-preview-actions{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:12px}
+.avatar-preview-actions button{margin:0;min-height:46px}
+.avatar-shop-loading,.avatar-shop-empty{padding:24px 12px;text-align:center;border:1px solid #98743c;border-radius:14px;background:#0b172a;color:#e8d6ac;line-height:1.9}
+@media(min-width:650px){.avatar-shop-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* فروشگاه قبرها */
+#shopCategory:has(.grave-shop-shell){background:radial-gradient(ellipse at 50% 0%,#26395b 0%,#111d35 43%,#07101f 100%)!important}
+#shopCategory:has(.grave-shop-shell) .view-head{display:none!important}
+#shopCategory:has(.grave-shop-shell)>.card{background:transparent!important;border:0!important;box-shadow:none!important;padding:10px!important}
+.grave-shop-shell{color:#f5e6bf;padding:8px 2px 24px}
+.grave-shop-heading{margin:0 auto 18px;max-width:520px;text-align:center;padding:15px 12px;border:1px solid #e8c879;border-radius:15px;background:linear-gradient(135deg,#182945,#0b1427 55%,#342513);color:#ffe7a7;font-size:23px;font-weight:900;box-shadow:inset 0 0 18px #e6bd6430,0 8px 24px #0009;text-shadow:0 2px 12px #e7bd65aa}
+.grave-shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grave-shop-card{position:relative;min-width:0;padding:8px;border:1px solid #98743c;border-radius:15px;background:linear-gradient(155deg,#1b2b47,#0b1528 72%);color:#f3dfae;box-shadow:inset 0 0 15px #d7ad5b18,0 8px 18px #0009;text-align:center}
+.grave-shop-card.selected{border:2px solid #ffe4a0;box-shadow:0 0 18px #e9c56c88}
+.grave-image-wrap{display:block;position:relative}.grave-shop-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid #d6b66e;background:#081225}
+.grave-code{display:block;margin:8px 0 4px;color:#ffe4a1;overflow-wrap:anywhere}.grave-price{display:block;color:#ffe09a;font-weight:900}
+.grave-preview-panel{max-width:390px;margin:0 auto 18px;padding:14px;border:1px solid #e5c16e;border-radius:19px;background:linear-gradient(145deg,#1d304e,#091426 75%);text-align:center;box-shadow:inset 0 0 22px #d5a64a20,0 12px 30px #000b}
+.grave-preview-panel>img{display:block;width:min(78vw,330px);max-height:420px;object-fit:contain;margin:0 auto 12px;border-radius:14px;border:2px solid #e7c77b;box-shadow:0 0 24px #d5a64a55}
+.grave-preview-code,.grave-preview-price{margin:8px auto;color:#f4dfae;font-weight:900}.grave-preview-price{font-size:21px;color:#ffe09a}.grave-preview-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.grave-preview-actions button{margin:0;min-height:46px}
+@media(min-width:650px){.grave-shop-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 
-
-<style id="mafia-star-avatar-frame-speed-fix">
-/* قاب طلایی در بالاترین لایه می‌ماند؛ اندازه، ضخامت و جای قاب دست‌نخورده است. */
-#home .home-profile .avatar-ring.home-avatar-frame{isolation:isolate !important;position:relative !important;}
-#home .home-profile .home-avatar-frame .avatar-core{z-index:0 !important;}
-#home .home-profile .avatar-ring.home-avatar-frame::after{
-  content:"" !important;display:block !important;position:absolute !important;inset:0 !important;
-  border:4px solid #d6ad62 !important;border-radius:50% !important;
-  background:transparent !important;box-shadow:0 0 0 1px #271b0c,0 0 10px #e6bd6870 !important;
-  pointer-events:none !important;z-index:8 !important;
-}
-/* باز و بسته شدن پیش‌نمایش و واکنش دکمه‌های آواتار سریع و بدون مکث */
-#shopCategoryItems .avatar-preview-panel,
-#shopCategoryItems .avatar-shop-card,
-#shopCategoryItems .avatar-card-image,
-#shopCategoryItems .avatar-gender-tabs button,
-#shopCategoryItems .avatar-preview-actions button,
-#shopCategoryItems .avatar-use-btn,
-#shopCategoryItems .avatar-buy-btn{
-  transition:transform .08s ease,opacity .08s ease,background-color .08s ease,border-color .08s ease,box-shadow .08s ease !important;
-  animation:none !important;
-}
-#shopCategoryItems button:active{transform:scale(.97) !important;transition-duration:.04s !important;}
-#shopCategoryItems .avatar-preview-panel{animation:none !important;}
-@media(prefers-reduced-motion:reduce){#shopCategoryItems *{transition:none !important;animation:none !important;}}
-</style>
