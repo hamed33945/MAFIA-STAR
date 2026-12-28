@@ -3829,13 +3829,22 @@ async function loadAvatarCatalog(force=false){
  }
  finally{avatarCatalogLoading=false;}
 }
+function shopPageToolbar(title){
+ const balance=Number(data.coins||0).toLocaleString('fa-IR');
+ return `<div class="shop-page-toolbar">
+  <button type="button" class="shop-page-back" onclick="showPage('shop')" aria-label="بازگشت">‹ <span>بازگشت</span></button>
+  <div class="shop-page-title">${title}</div>
+  <div class="shop-page-wallet"><span>موجودی الماس</span><strong>${balance}</strong><b>💎</b></div>
+ </div>`;
+}
+
 async function renderAvatarShop(){
  const root=$('shopCategoryItems');
  $('shopCategoryTitle').textContent='آواتارها';
- root.innerHTML=`<div class="avatar-shop-shell"><div class="avatar-shop-heading">آواتارها</div><div class="avatar-shop-loading">در حال دریافت آواتارهای بارگذاری‌شده از گیت‌هاب…</div></div>`;
+ root.innerHTML=`<div class="avatar-shop-shell">${shopPageToolbar('آواتارها')}<div class="avatar-shop-loading">در حال دریافت آواتارهای بارگذاری‌شده از گیت‌هاب…</div></div>`;
  await loadAvatarCatalog();
  if(!avatarCatalogLoaded){
-  root.innerHTML=`<div class="avatar-shop-shell"><div class="avatar-shop-heading">آواتارها</div><div class="avatar-shop-empty">دریافت فهرست آواتارها از GitHub انجام نشد. اتصال اینترنت یا عمومی بودن مخزن را بررسی کنید.</div><button class="gold-btn" onclick="refreshAvatarCatalog()">تلاش دوباره</button></div>`;
+  root.innerHTML=`<div class="avatar-shop-shell">${shopPageToolbar('آواتارها')}<div class="avatar-shop-empty">دریافت فهرست آواتارها از GitHub انجام نشد. اتصال اینترنت یا عمومی بودن مخزن را بررسی کنید.</div><button class="gold-btn" onclick="refreshAvatarCatalog()">تلاش دوباره</button></div>`;
   return;
  }
  const items=avatarCatalog[avatarGender]||[];
@@ -3865,7 +3874,7 @@ async function renderAvatarShop(){
    <span class="avatar-price-label">قیمت آواتار</span><b class="avatar-price">${Number(item.price||AVATAR_PRICE).toLocaleString('fa-IR')} <i>💎</i></b>
   </button>`;
  }).join('');
- root.innerHTML=`<div class="avatar-shop-shell">${tabs}${preview}
+ root.innerHTML=`<div class="avatar-shop-shell">${shopPageToolbar('آواتارها')}${tabs}${preview}
   ${items.length?`<div class="avatar-shop-grid">${cards}</div>`:`<div class="avatar-shop-empty">فعلاً تصویری در پوشه آواتارهای ${genderLabel} بارگذاری نشده است.</div>`}
  </div>`;
 }
@@ -3934,14 +3943,14 @@ function selectOwnedGrave(code){
 async function renderGraveShop(){
  const root=$('shopCategoryItems');if(!root)return;
  $('shopCategoryTitle').textContent='قبر';
- root.innerHTML='<div class="grave-shop-shell"><div class="grave-shop-heading">قبر</div><div class="avatar-shop-loading">در حال دریافت عکس‌های قبر از گیت‌هاب…</div></div>';
+ root.innerHTML=`<div class="grave-shop-shell">${shopPageToolbar('قبر')}<div class="avatar-shop-loading">در حال دریافت عکس‌های قبر از گیت‌هاب…</div></div>`;
  await loadGraveCatalog();
- if(!graveCatalogLoaded){root.innerHTML='<div class="grave-shop-shell"><div class="grave-shop-heading">قبر</div><div class="avatar-shop-empty">دریافت تصاویر از GitHub انجام نشد. عمومی بودن مخزن و وجود پوشه تصاویر را بررسی کنید.</div><button class="gold-btn" onclick="refreshGraveCatalog()">تلاش دوباره</button></div>';return;}
+ if(!graveCatalogLoaded){root.innerHTML=`<div class="grave-shop-shell">${shopPageToolbar('قبر')}<div class="avatar-shop-empty">دریافت تصاویر از GitHub انجام نشد. عمومی بودن مخزن و وجود پوشه تصاویر را بررسی کنید.</div><button class="gold-btn" onclick="refreshGraveCatalog()">تلاش دوباره</button></div>`;return;}
  const selected=graveCatalog.find(x=>x.code===expandedGrave);
  const owned=ownedGraveKeys();
  const preview=selected?`<div class="grave-preview-panel"><img src="${safe(selected.src)}" alt="پیش‌نمایش قبر ${safe(selected.code)}"><div class="grave-preview-code">کد تصویر: <b>${safe(selected.code)}</b></div><div class="grave-preview-price">${Number(selected.price||GRAVE_PRICE).toLocaleString('fa-IR')} 💎</div><div class="grave-preview-actions">${owned.includes(selected.code)?`<button class="gold-btn" onclick="selectOwnedGrave('${safe(selected.code)}')">انتخاب برای استفاده ✓</button>`:`<button class="gold-btn" onclick="buyGrave('${safe(selected.code)}')">خرید · ${Number(selected.price||GRAVE_PRICE).toLocaleString('fa-IR')} 💎</button>`}<button class="back-btn" onclick="cancelGravePreview()">انصراف</button></div></div>`:'';
  const cards=graveCatalog.map(item=>{const key=graveItemKey(item),isOwned=owned.includes(key),active=data.profile.grave===key;return `<button type="button" class="grave-shop-card ${expandedGrave===key?'selected':''}" onclick="toggleGravePreview('${safe(key)}')"><span class="grave-image-wrap"><img loading="lazy" src="${safe(item.src)}" alt="قبر ${safe(key)}">${isOwned?'<i class="avatar-owned-check">✓</i>':''}${active?'<i class="avatar-active-mark">انتخاب‌شده</i>':''}</span><b class="grave-code">${safe(key)}</b><span class="grave-price">${GRAVE_PRICE.toLocaleString('fa-IR')} 💎</span></button>`;}).join('');
- root.innerHTML=`<div class="grave-shop-shell"><div class="grave-shop-heading">قبر</div>${preview}${graveCatalog.length?`<div class="grave-shop-grid">${cards}</div>`:'<div class="avatar-shop-empty">هنوز هیچ عکس قبری بارگذاری نشده است.</div>'}</div>`;
+ root.innerHTML=`<div class="grave-shop-shell">${shopPageToolbar('قبر')}${preview}${graveCatalog.length?`<div class="grave-shop-grid">${cards}</div>`:'<div class="avatar-shop-empty">هنوز هیچ عکس قبری بارگذاری نشده است.</div>'}</div>`;
 }
 function refreshGraveCatalog(){graveCatalogLoaded=false;renderGraveShop();}
 
@@ -6545,5 +6554,16 @@ button.back-btn .back-button-art{
 .grave-preview-panel>img{display:block;width:min(78vw,330px);max-height:420px;object-fit:contain;margin:0 auto 12px;border-radius:14px;border:2px solid #e7c77b;box-shadow:0 0 24px #d5a64a55}
 .grave-preview-code,.grave-preview-price{margin:8px auto;color:#f4dfae;font-weight:900}.grave-preview-price{font-size:21px;color:#ffe09a}.grave-preview-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.grave-preview-actions button{margin:0;min-height:46px}
 @media(min-width:650px){.grave-shop-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* سربرگ یکپارچه صفحات آواتار و قبر: بازگشت چپ، عنوان وسط، کیف پول راست */
+.shop-page-toolbar{direction:ltr;display:grid;grid-template-columns:minmax(74px,1fr) minmax(100px,1.3fr) minmax(112px,1fr);align-items:center;gap:7px;width:100%;max-width:760px;margin:2px auto 18px;padding:8px 9px;border:1px solid #b99553;border-radius:17px;background:linear-gradient(120deg,#172943 0%,#0b172b 52%,#241d17 100%);box-shadow:inset 0 0 18px #e6bd6420,0 8px 24px #0008;box-sizing:border-box}
+.shop-page-title{direction:rtl;justify-self:center;text-align:center;min-width:0;width:100%;padding:11px 5px;border:1px solid #e8c879;border-radius:12px;background:linear-gradient(135deg,#3b2b17,#172640 55%,#332512);color:#ffe7a7;font-size:clamp(16px,4.6vw,22px);font-weight:1000;text-shadow:0 2px 10px #e7bd65aa;box-shadow:inset 0 0 13px #e6bd6430}
+.shop-page-back{direction:rtl;justify-self:start;display:flex;align-items:center;justify-content:center;gap:4px;min-height:43px;padding:7px 9px;border:1px solid #c6a15c;border-radius:11px;background:linear-gradient(145deg,#293b57,#101b30);color:#ffe7b0;font-size:13px;font-weight:900;white-space:nowrap;box-shadow:0 4px 12px #0007}
+.shop-page-back:first-letter{font-size:23px}
+.shop-page-wallet{direction:rtl;justify-self:end;display:flex;align-items:center;justify-content:center;gap:5px;min-height:43px;min-width:0;padding:7px 8px;border:1px solid #d5b66e;border-radius:11px;background:linear-gradient(145deg,#3a2c19,#111d31 75%);color:#ffe7ae;box-shadow:inset 0 0 12px #e5bc5a22,0 4px 12px #0007;white-space:nowrap}
+.shop-page-wallet span{font-size:10px;font-weight:800;color:#e7d4a9}
+.shop-page-wallet strong{font-size:15px;color:#fff0bf;font-weight:1000}
+.shop-page-wallet b{font-size:16px}
+@media(max-width:390px){.shop-page-toolbar{grid-template-columns:68px minmax(82px,1fr) 108px;gap:4px;padding:6px}.shop-page-back{font-size:11px;padding:6px 5px}.shop-page-wallet{gap:3px;padding:6px 5px}.shop-page-wallet span{font-size:9px}.shop-page-wallet strong{font-size:13px}.shop-page-title{font-size:16px;padding:10px 3px}}
 </style>
 
