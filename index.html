@@ -2823,7 +2823,12 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   </div>
 
   <label>نام اتاق</label>
-  <select id="roomName"><option value="">انتخاب از نام‌های تأییدشده</option></select>
+  <button type="button" class="room-name-trigger" id="roomNameTrigger" onclick="openRoomNamePicker()">انتخاب نام اتاق</button>
+  <select id="roomName" aria-hidden="true" tabindex="-1" style="display:none"><option value="">انتخاب نام اتاق</option></select>
+  <div class="room-name-picker" id="roomNamePicker" aria-hidden="true">
+   <div class="room-name-picker-head"><strong>انتخاب نام اتاق</strong><button type="button" onclick="closeRoomNamePicker()">بستن ✕</button></div>
+   <div class="room-name-options" id="roomNameOptions"></div>
+  </div>
 
   <label>انتخاب سناریو</label>
   <button type="button" class="room-picker-trigger" id="roomScenarioTrigger" onclick="openScenarioPicker()">انتخاب سناریو</button>
@@ -4306,13 +4311,37 @@ function openCreateRoom(){
   </button>`;
  }).join('');
  const names=$('roomName');
- names.innerHTML='<option value="">انتخاب از نام‌های تأییدشده</option>';
+ names.innerHTML='<option value="">انتخاب نام اتاق</option>';
+ const defaults=['BLUE SKY','خرس ها','ماهی ها'];
  const approved=Array.isArray(data.approvedRoomNames)?data.approvedRoomNames:[];
- approved.forEach(item=>{
-  const value=typeof item==='string'?item:(item.name||item.title||'');
-  if(value) names.add(new Option(value,value));
- });
+ const allNames=[...defaults,...approved.map(item=>typeof item==='string'?item:(item.name||item.title||''))];
+ [...new Set(allNames.map(x=>String(x||'').trim()).filter(Boolean))].forEach(value=>names.add(new Option(value,value)));
+ $('roomNameTrigger').textContent='انتخاب نام اتاق';
+ closeRoomNamePicker();
  $('createRoomModal').classList.add('open');
+}
+
+
+function openRoomNamePicker(){
+ const select=$('roomName');
+ const list=$('roomNameOptions');
+ list.innerHTML=[...select.options].filter(o=>o.value).map(o=>
+  `<button type="button" class="room-name-option" onclick="chooseRoomName(this)" data-name="${safe(o.value)}">${safe(o.textContent)}</button>`
+ ).join('');
+ $('roomNamePicker').classList.add('open');
+ $('roomNamePicker').setAttribute('aria-hidden','false');
+}
+function closeRoomNamePicker(){
+ const picker=$('roomNamePicker');
+ if(!picker)return;
+ picker.classList.remove('open');
+ picker.setAttribute('aria-hidden','true');
+}
+function chooseRoomName(button){
+ const value=button.dataset.name;
+ $('roomName').value=value;
+ $('roomNameTrigger').textContent=value;
+ closeRoomNamePicker();
 }
 
 function openScenarioPicker(){ $('roomScenarioPicker').classList.add('open'); }
@@ -6646,5 +6675,15 @@ button.back-btn .back-button-art{
 .grave-preview-panel>img{display:block;width:min(78vw,330px);max-height:420px;object-fit:contain;margin:0 auto 12px;border-radius:14px;border:2px solid #e7c77b;box-shadow:0 0 24px #d5a64a55}
 .grave-preview-code,.grave-preview-price{margin:8px auto;color:#f4dfae;font-weight:900}.grave-preview-price{font-size:21px;color:#ffe09a}.grave-preview-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.grave-preview-actions button{margin:0;min-height:46px}
 @media(min-width:650px){.grave-shop-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* انتخاب نام اتاق بزرگسالان */
+.room-name-trigger{display:block;width:100%;min-height:48px;margin:7px 0 14px;padding:11px 14px;border:1px solid #c9a45f;border-radius:12px;background:linear-gradient(135deg,#182943,#0a1425);color:#ffe5a1;text-align:right;font:800 16px "Vazirmatn",sans-serif}
+.room-name-picker{display:none;margin:0 0 16px;padding:12px;border:1px solid #c9a45f;border-radius:15px;background:linear-gradient(155deg,#172943,#080f1c);box-shadow:0 12px 30px #000b,inset 0 0 18px #d9b45a18}
+.room-name-picker.open{display:block}
+.room-name-picker-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #c9a45f66;color:#ffe5a1}
+.room-name-picker-head button{padding:8px 13px;border:1px solid #d56b6b;border-radius:9px;background:#501d27;color:#fff;font:800 13px "Vazirmatn",sans-serif}
+.room-name-options{display:grid;grid-template-columns:1fr;gap:9px}
+.room-name-option{width:100%;min-height:45px;padding:10px;border:1px solid #8e7547;border-radius:10px;background:#101d31;color:#f8e6bf;text-align:center;font:800 15px "Vazirmatn",sans-serif}
+.room-name-option:active,.room-name-option:focus{border-color:#ffe19a;background:#243957;outline:none}
 </style>
 
