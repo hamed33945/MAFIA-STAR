@@ -3246,13 +3246,14 @@ const defaults={
   thirdWins:0,hours:0,moderations:0,moderationHours:0,
   league:'ثبت نشده',joined:new Date().toLocaleDateString('fa-IR')
  },
- coins:250,
+ coins:1000,
  ownedAvatars:{},
  rooms:[],
  scenarios:[],
  shopItems:{
   avatars:[],frames:[],stickers:[],gifs:[],graves:[],hands:[],diamonds:[]
  },
+ shopOwnership:{},
  group:{
   name:'بدون گروه',
   description:'هنوز توضیحاتی برای گروه ثبت نشده است.',
@@ -3305,6 +3306,7 @@ function load(){
     profile:{...defaults.profile,...(s.profile||{})},
     group:{...defaults.group,...(s.group||{})},
     shopItems:{...defaults.shopItems,...(s.shopItems||{})},
+    shopOwnership:{...(s.shopOwnership||{})},
     homeButtonImages:{...defaults.homeButtonImages,...(s.homeButtonImages||{})}
    };
   }
@@ -3705,7 +3707,14 @@ function renderShop(){
   ['diamonds','الماس','💎'],['diamonds','الماس','💎'],['diamonds','الماس','💎'],
   ['diamonds','الماس','💎','feature']];
  $('shopCategories').innerHTML=tiles.map(([id,n,ico,size])=>{
-  const art=id==='avatars'?'./images/shop/avatars-category.png':id==='frames'?'./images/shop/frames-category.png':'';
+  const categoryArt={
+   avatars:'./images/shop/categories/avatars.png',
+   frames:'./images/shop/categories/frames.png',
+   stickers:'./images/shop/categories/stickers.png',
+   gifs:'./images/shop/categories/gifs.png',
+   graves:'./images/shop/categories/graves.png'
+  };
+  const art=categoryArt[id]||'';
   return art
    ? `<button class="shop-category-tile shop-image-category shop-image-${id}" onclick="openShopCategory('${id}')" aria-label="${n}"><img src="${art}" alt=""></button>`
    : `<button class="shop-category-tile ${size==='feature'?'shop-diamond-feature':''}" onclick="openShopCategory('${id}')"><span class="shop-tile-icon">${ico}</span><strong>${n}</strong></button>`;
@@ -3954,37 +3963,99 @@ async function renderGraveShop(){
 }
 function refreshGraveCatalog(){graveCatalogLoaded=false;renderGraveShop();}
 
-function renderShopItems(){
- if(activeCategory==='graves'){
-  renderGraveShop();
+function shopAssetOwnerKey(){return avatarOwnerKey();}
+function shopAssetKey(item){return String(item.src||item.code||item.name||'').trim();}
+function shopAssetOwned(cat){
+ data.shopOwnership=data.shopOwnership||{};
+ const owner=shopAssetOwnerKey();
+ data.shopOwnership[owner]=data.shopOwnership[owner]||{};
+ data.shopOwnership[owner][cat]=Array.isArray(data.shopOwnership[owner][cat])?data.shopOwnership[owner][cat]:[];
+ return data.shopOwnership[owner][cat];
+}
+const shopAssetActiveField={frames:'frame',stickers:'sticker',gifs:'gif'};
+/* تصاویر قاب، استیکر و گیف مستقیماً از پوشه‌های GitHub خوانده می‌شوند. */
+const SHOP_ASSET_REPO='hamed33945/MAFIA-STAR';
+const SHOP_ASSET_FOLDERS={
+ frames:'images/shop/frames',
+ stickers:'images/shop/stickers',
+ gifs:'images/shop/gifs'
+};
+const SHOP_ASSET_DEFAULT_PRICE=50;
+const shopGithubCatalog={frames:[],stickers:[],gifs:[]};
+const shopGithubLoaded={frames:false,stickers:false,gifs:false};
+const shopGithubLoading={frames:false,stickers:false,gifs:false};
+async function loadShopGithubCatalog(category,force=false){
+ const folder=SHOP_ASSET_FOLDERS[category];
+ if(!folder)return;
+ if(shopGithubLoading[category]||(shopGithubLoaded[category]&&!force))return;
+ shopGithubLoading[category]=true;
+ try{
+  const endpoint=`https://api.github.com/repos/${SHOP_ASSET_REPO}/contents/${folder}`;
+  const response=await fetch(endpoint,{headers:{Accept:'application/vnd.github+json'}});
+  if(response.status===404){shopGithubCatalog[category]=[];shopGithubLoaded[category]=true;return;}
+  if(!response.ok)throw new Error(`GitHub ${response.status}`);
+  const files=await response.json();
+  shopGithubCatalog[category]=Array.isArray(files)?files.filter(file=>file.type==='file'&&/\.(png|jpe?g|webp|gif)$/i.test(file.name)).map(file=>{
+   const code=file.name.replace(/\.[^.]+$/,'');
+   return {code,name:code,src:file.download_url||`https://raw.githubusercontent.com/${SHOP_ASSET_REPO}/main/${folder}/${encodeURIComponent(file.name)}`,price:SHOP_ASSET_DEFAULT_PRICE};
+  }).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})):[];
+  shopGithubLoaded[category]=true;
+ }catch(error){
+  console.warn(`Shop ${category} catalog could not be loaded from GitHub:`,error);
+  shopGithubLoaded[category]=false;
+ }finally{shopGithubLoading[category]=false;}
+}
+function refreshShopGithubCatalog(category){shopGithubLoaded[category]=false;renderShopItems();}
+let expandedShopAsset=null;
+function toggleShopAssetPreview(index){expandedShopAsset=expandedShopAsset===Number(index)?null:Number(index);renderShopItems();}
+function cancelShopAssetPreview(){expandedShopAsset=null;renderShopItems();}
+function buyShopAsset(index){
+ const cat=activeCategory,item=(data.shopItems[cat]||[])[Number(index)];if(!item)return;
+ const owned=shopAssetOwned(cat),key=shopAssetKey(item);if(owned.includes(key)){useShopAsset(index);return;}
+ const price=Math.max(0,Number(item.price)||50);
+ if(Number(data.coins||0)<price){alert('موجودی الماس شما برای خرید این آیتم کافی نیست.');return;}
+ data.coins=Number(data.coins||0)-price;owned.push(key);save();
+ $('shopDiamonds').textContent=Number(data.coins||0).toLocaleString('fa-IR');
+ renderShopItems();
+}
+function useShopAsset(index){
+ const cat=activeCategory,item=(data.shopItems[cat]||[])[Number(index)];if(!item)return;
+ const key=shopAssetKey(item);if(!shopAssetOwned(cat).includes(key)){alert('ابتدا باید این آیتم را خریداری کنید.');return;}
+ const field=shopAssetActiveField[cat];if(field){data.profile[field]=key;data.profile[field+'Image']=item.src;}
+ save();renderShopItems();
+}
+async function renderShopItems(){
+ if(activeCategory==='graves'){renderGraveShop();return;}
+ if(activeCategory==='avatars'){renderAvatarShop();return;}
+ const root=$('shopCategoryItems');if(!root)return;
+ const title=({frames:'قاب‌ها',stickers:'استیکرها',gifs:'گیف‌ها'})[activeCategory]||'فروشگاه';
+ const isPremiumRoom=['frames','stickers','gifs'].includes(activeCategory);
+ if(!isPremiumRoom){
+  const arr=data.shopItems[activeCategory]||[];
+  root.innerHTML=arr.length?arr.map((it,i)=>`<div class="gallery-item"><img src="${safe(it.src)}" alt="${safe(it.name)}"><b>${safe(it.name)}</b><button class="gold-btn" onclick="selectShopItem('${activeCategory}',${i})">انتخاب</button></div>`).join(''):'<div class="empty" style="grid-column:1/-1">هنوز تصویری در این بخش بارگذاری نشده است.</div>';
   return;
  }
- if(activeCategory==='avatars'){
-  renderAvatarShop();
+ $('shopCategoryTitle').textContent=title;
+ root.innerHTML=`<div class=\"roomshop-shell\">${shopPageToolbar(title)}<div class=\"avatar-shop-loading\">در حال دریافت تصاویر از GitHub…</div></div>`;
+ await loadShopGithubCatalog(activeCategory);
+ if(!shopGithubLoaded[activeCategory]){
+  root.innerHTML=`<div class=\"roomshop-shell\">${shopPageToolbar(title)}<div class=\"avatar-shop-empty\">دریافت تصاویر از GitHub انجام نشد. عمومی بودن مخزن و پوشه ${SHOP_ASSET_FOLDERS[activeCategory]} را بررسی کنید.</div><button class=\"gold-btn\" onclick=\"refreshShopGithubCatalog('${activeCategory}')\">تلاش دوباره</button></div>`;
   return;
  }
- const arr=data.shopItems[activeCategory]||[];
- $('shopCategoryItems').innerHTML=arr.length?arr.map((it,i)=>`
-  <div class="gallery-item">
-   <img src="${safe(it.src)}" alt="${safe(it.name)}">
-   <b>${safe(it.name)}</b>
-   <button class="gold-btn" onclick="selectShopItem('${activeCategory}',${i})">انتخاب</button>
-  </div>
- `).join(''):'<div class="empty" style="grid-column:1/-1">هنوز تصویری در این بخش بارگذاری نشده است.</div>';
+ const arr=shopGithubCatalog[activeCategory]||[],owned=shopAssetOwned(activeCategory),field=shopAssetActiveField[activeCategory];
+ const selected=expandedShopAsset!==null?arr[expandedShopAsset]:null;
+ const selectedKey=selected?shopAssetKey(selected):'';
+ const selectedOwned=!!selected&&owned.includes(selectedKey);
+ const selectedActive=!!selected&&data.profile[field]===selectedKey;
+ const preview=selected?`<div class="roomshop-preview"><img src="${safe(selected.src)}" alt="${safe(selected.name||title)}"><div class="roomshop-code">کد عکس: <b>${safe(selected.code||selected.name||('ITEM-'+(expandedShopAsset+1)))}</b></div><div class="roomshop-price">${Number(selected.price)||50} 💎</div><div class="roomshop-actions">${!selectedOwned?`<button class="gold-btn" onclick="buyShopAsset(${expandedShopAsset})">خرید · ${(Number(selected.price)||50).toLocaleString('fa-IR')} 💎</button>`:selectedActive?'<div class="roomshop-current">✓ شما اینو داری و الان درحال استفاده از این هستی</div>':`<button class="gold-btn" onclick="useShopAsset(${expandedShopAsset})">استفاده از آیتم ✓</button>`}<button class="back-btn" onclick="cancelShopAssetPreview()">انصراف</button></div></div>`:'';
+ const cards=arr.map((it,i)=>{const key=shopAssetKey(it),has=owned.includes(key),active=data.profile[field]===key;return `<button type="button" class="roomshop-card ${expandedShopAsset===i?'selected':''}" onclick="toggleShopAssetPreview(${i})"><span class="roomshop-image"><img loading="lazy" src="${safe(it.src)}" alt="${safe(it.name||title)}">${has?'<i class="avatar-owned-check">✓</i>':''}${active?'<i class="avatar-active-mark">در حال استفاده</i>':''}</span><b>${safe(it.code||it.name||('کد '+(i+1)))}</b><span class="roomshop-card-price">${(Number(it.price)||50).toLocaleString('fa-IR')} 💎</span>${active?'<small>✓ در حال استفاده</small>':has?'<small>✓ خریداری شده</small>':''}</button>`;}).join('');
+ root.innerHTML=`<div class="roomshop-shell">${shopPageToolbar(title)}${preview}${arr.length?`<div class="roomshop-grid">${cards}</div>`:'<div class="avatar-shop-empty">هنوز تصویری در این بخش بارگذاری نشده است.</div>'}</div>`;
 }
 
 function selectShopItem(cat,i){
- const it=data.shopItems[cat]?.[i];
- if(!it)return;
-
- if(cat==='avatars'){
-  data.profile.avatar=it.src;
-  save();
-  renderHome();
-  alert('تصویر پروفایل انتخاب شد.');
- }else{
-  alert('این آیتم انتخاب شد. فعال‌سازی آن به سیستم دارایی و سرور نیاز دارد.');
- }
+ const it=data.shopItems[cat]?.[i];if(!it)return;
+ if(cat==='avatars'){data.profile.avatar=it.src;save();renderHome();alert('تصویر پروفایل انتخاب شد.');}
+ else{alert('این آیتم انتخاب شد.');}
 }
 
 /* نمایش سناریوها */
@@ -6413,6 +6484,25 @@ button.back-btn .back-button-art{
 }
 </style>
 
+<style id="premium-sticker-gif-frame-rooms">
+#shopCategory:has(.roomshop-shell){background:radial-gradient(ellipse at 50% 0%,#26395b 0%,#111d35 43%,#07101f 100%)!important}
+#shopCategory:has(.roomshop-shell) .view-head{display:none!important}
+#shopCategory:has(.roomshop-shell)>.card{background:transparent!important;border:0!important;box-shadow:none!important;padding:10px!important}
+.roomshop-shell{color:#f5e6bf;padding:8px 2px 24px;position:relative;isolation:isolate}
+.roomshop-shell:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 15% 20%,#d9b45a16,transparent 35%),radial-gradient(ellipse at 85% 65%,#8ca8d51a,transparent 38%),repeating-linear-gradient(135deg,transparent 0 42px,#d8b15a09 43px 44px,transparent 45px 90px)}
+.roomshop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.roomshop-card{position:relative;min-width:0;padding:8px;border:1px solid #98743c;border-radius:15px;background:linear-gradient(155deg,#1b2b47,#0b1528 72%);color:#f3dfae;box-shadow:inset 0 0 15px #d7ad5b18,0 8px 18px #0009;text-align:center;overflow:hidden}
+.roomshop-card.selected{border:2px solid #ffe4a0;box-shadow:0 0 20px #e9c56c99;transform:scale(1.025)}
+.roomshop-image{display:block;position:relative}.roomshop-card img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px;border:1px solid #d6b66e;background:#081225}
+.roomshop-card>b{display:block;margin:8px 0 4px;color:#ffe4a1;overflow-wrap:anywhere}.roomshop-card-price{display:block;color:#ffe09a;font-weight:900}.roomshop-card small{display:block;color:#a8f0c4;margin-top:5px;font-weight:800}
+.roomshop-preview{max-width:390px;margin:0 auto 18px;padding:14px;border:1px solid #e5c16e;border-radius:19px;background:linear-gradient(145deg,#1d304e,#091426 75%);text-align:center;box-shadow:inset 0 0 22px #d5a64a20,0 12px 30px #000b;animation:pageIn .22s ease both}
+.roomshop-preview>img{display:block;width:min(78vw,330px);max-height:420px;object-fit:contain;margin:0 auto 12px;border-radius:14px;border:2px solid #e7c77b;box-shadow:0 0 24px #d5a64a55;background:#081225}
+.roomshop-code{margin:8px auto;color:#f4dfae;font-weight:900}.roomshop-price{margin:8px auto;color:#ffe09a;font-size:21px;font-weight:1000}
+.roomshop-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.roomshop-actions button{margin:0;min-height:46px}
+.roomshop-current{grid-column:1/-1;padding:12px;border:1px solid #52d68d;border-radius:11px;background:#075c39;color:#fff;font-weight:900;line-height:1.8}
+@media(min-width:650px){.roomshop-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+
 </body>
 </html>
 
@@ -6566,4 +6656,3 @@ button.back-btn .back-button-art{
 .shop-page-wallet b{font-size:16px}
 @media(max-width:390px){.shop-page-toolbar{grid-template-columns:68px minmax(82px,1fr) 108px;gap:4px;padding:6px}.shop-page-back{font-size:11px;padding:6px 5px}.shop-page-wallet{gap:3px;padding:6px 5px}.shop-page-wallet span{font-size:9px}.shop-page-wallet strong{font-size:13px}.shop-page-title{font-size:16px;padding:10px 3px}}
 </style>
-
