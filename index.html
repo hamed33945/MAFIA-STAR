@@ -4558,8 +4558,15 @@ async function createRoom(){
   const result=await response.json();
 
   if(!response.ok){
+   const fieldDetails=result.data
+    ? Object.entries(result.data).map(([field,info])=>
+       field+': '+(info.message||JSON.stringify(info))
+      ).join('\n')
+    : JSON.stringify(result);
    throw new Error(
-    result.message||JSON.stringify(result.data||result)
+    (result.message||'خطا در ساخت اتاق')+
+    '\nکد پاسخ سرور: '+response.status+
+    (fieldDetails?'\nجزئیات فیلدها:\n'+fieldDetails:'')
    );
   }
 
@@ -4581,7 +4588,7 @@ async function createRoom(){
   alert(
    'ساخت اتاق ناموفق بود.\n'+
    error.message+
-   '\n\nممکن است بعضی فیلدها یا مجوزهای PocketBase نیاز به تنظیم داشته باشند.'
+   '\n\nلطفاً متن کامل این پیام را برای بررسی بفرست.'
   );
 
  }finally{
