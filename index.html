@@ -2859,7 +2859,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 <div class="adult-room-settings-panel" id="adultRoomSettingsPanel">
  <div class="adult-room-settings-box">
   <h3>⚙ تنظیمات اتاق</h3>
-  <label>پس‌زمینه اتاق</label><div class="room-background-grid edit-room-background-grid" id="editRoomBackgroundGrid"></div><input type="hidden" id="editRoomBackground" value="">
+  <label>پس‌زمینه اتاق</label><button type="button" class="room-background-trigger" id="editRoomBackgroundTrigger" onclick="toggleRoomBackgroundPicker('editRoomBackgroundGrid')">انتخاب پس‌زمینه</button><div class="room-background-grid edit-room-background-grid" id="editRoomBackgroundGrid"></div><input type="hidden" id="editRoomBackground" value="">
   <label>سناریو</label>
   <button type="button" class="edit-scenario-trigger" id="editRoomScenarioTrigger" onclick="toggleRoomScenarioPicker()">انتخاب سناریو</button>
   <select id="editRoomScenario" style="display:none"><option value="">انتخاب سناریو</option></select>
@@ -2898,6 +2898,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   </div>
 
   <label>پس‌زمینه اتاق</label>
+  <button type="button" class="room-background-trigger" id="roomBackgroundTrigger" onclick="toggleRoomBackgroundPicker('roomBackgroundGrid')">انتخاب پس‌زمینه</button>
   <div class="room-background-grid" id="roomBackgroundGrid"><div class="room-background-loading">در حال دریافت تصاویر PNG از GitHub...</div></div>
   <input type="hidden" id="roomBackground" value="">
 
@@ -4427,14 +4428,26 @@ function selectCreateRoomScenario(button){
  $('roomScenarioGrid').querySelectorAll('.room-scenario-choice').forEach(x=>x.classList.toggle('selected',x===button));
  closeScenarioPicker();
 }
+function toggleRoomBackgroundPicker(gridId){
+ const grid=$(gridId);if(!grid)return;
+ const willOpen=!grid.classList.contains('open');
+ document.querySelectorAll('.room-background-grid.open').forEach(x=>x.classList.remove('open'));
+ if(willOpen)grid.classList.add('open');
+}
 function selectRoomBackground(button){
  if(!button)return;
  const url=button.dataset.bg||'';
  if(!url)return;
  const grid=button.closest('.room-background-grid');
  if(grid)grid.querySelectorAll('.room-background-choice').forEach(x=>x.classList.toggle('selected',x===button));
- if(grid?.id==='editRoomBackgroundGrid')$('editRoomBackground').value=url;
- else $('roomBackground').value=url;
+ if(grid?.id==='editRoomBackgroundGrid'){
+  $('editRoomBackground').value=url;
+  $('editRoomBackgroundTrigger').textContent='پس‌زمینه انتخاب شد';
+ }else{
+  $('roomBackground').value=url;
+  $('roomBackgroundTrigger').textContent='پس‌زمینه انتخاب شد';
+ }
+ if(grid)grid.classList.remove('open');
 }
 
 const ROOM_BACKGROUND_REPO='hamed33945/MAFIA-STAR';
@@ -4480,7 +4493,7 @@ function applyAdultRoomBackground(room){
  const view=$('adultRoomDetail');if(!view)return;
  const value=String(room?.background||'dark');
  if(/^https:\/\//i.test(value)){
-  view.style.backgroundImage='linear-gradient(180deg,#05060988,#05060999),url('+JSON.stringify(value)+')';
+  view.style.backgroundImage='url('+JSON.stringify(value)+')';
  }else{
   const colors={
    dark:'radial-gradient(ellipse at 50% 0%,#26202a 0%,#0a0b10 55%,#050608 100%)',
@@ -7033,6 +7046,21 @@ button.back-btn .back-button-art{
 .room-background-choice img{width:100%!important;aspect-ratio:3/4!important;object-fit:cover!important}
 .room-background-choice.selected{border:2px solid #e5bd64!important;box-shadow:0 0 10px #e5bd6455!important}
 .room-background-loading{grid-column:1/-1!important}
+/* گالری پس‌زمینه فقط پس از لمس دکمه باز شود و اسکرول مستقل داشته باشد */
+.room-background-trigger{display:block!important;width:100%!important;margin:7px 0!important;padding:11px 14px!important;border:1px solid #a9874d!important;border-radius:10px!important;background:#15151a!important;color:#f4d58c!important;font-family:inherit!important;font-size:14px!important;font-weight:800!important}
+.room-background-grid{display:none!important;max-height: min(48vh,360px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:8px!important;border:1px solid #78613a!important;border-radius:12px!important;background:#090a0eee!important;}
+.room-background-grid.open{display:grid!important}
+.room-background-grid::-webkit-scrollbar{width:6px}
+.room-background-grid::-webkit-scrollbar-thumb{background:#a9874d;border-radius:8px}
+/* روشنایی تصویر اصلی بدون لایه تیره‌کننده */
+#adultRoomDetail{background-color:transparent!important;background-blend-mode:normal!important}
+/* فهرست بازیکنان در ستون چپ، زیر دکمه خروج */
+#adultRoomDetail .adult-room-detail-content{padding:66px 12px 20px!important}
+#adultRoomDetail .adult-room-players-title{position:absolute!important;top:66px!important;left:10px!important;width:116px!important;margin:0!important;text-align:center!important;font-size:13px!important}
+#adultRoomDetail .adult-room-players{position:absolute!important;top:96px!important;left:8px!important;width:124px!important;min-height:0!important;max-height:calc(100dvh - 150px)!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;padding:8px 4px!important}
+#adultRoomDetail .adult-room-player{width:100%!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important}
+#adultRoomDetail .adult-room-player img,#adultRoomDetail .adult-room-player-placeholder{width:48px!important;height:48px!important;object-fit:cover!important}
+#adultRoomDetail .adult-room-player b{max-width:100%!important;text-align:center!important;overflow-wrap:anywhere!important;font-size:12px!important}
 </style>
 </body>
 </html>
