@@ -2715,6 +2715,16 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 .adult-room-player b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f6e5bc;font-size:12px}
 </style>
 
+
+<style id="room-live-members-final">
+#adultRoomDetail .adult-room-players-title{position:absolute!important;top:66px!important;left:8px!important;width:124px!important;margin:0!important;text-align:center!important;font-size:12px!important;z-index:24!important}
+#adultRoomDetail .adult-room-players{position:absolute!important;top:94px!important;left:8px!important;width:124px!important;min-height:0!important;max-height:calc(100dvh - 145px)!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;padding:8px 4px!important;direction:rtl!important;z-index:23!important}
+#adultRoomDetail .adult-room-player{width:100%!important;flex:0 0 auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important}
+#adultRoomDetail .adult-room-player img,#adultRoomDetail .adult-room-player-placeholder{display:block!important;width:48px!important;height:48px!important;flex:none!important;border-radius:50%!important;object-fit:cover!important}
+#adultRoomDetail .adult-room-player b{display:block!important;max-width:100%!important;text-align:center!important;overflow-wrap:anywhere!important;font-size:12px!important}
+#adultRoomDetail .adult-room-empty{line-height:1.8;text-align:center;overflow-wrap:anywhere}
+</style>
+
 </head>
 
 <body>
@@ -3450,6 +3460,7 @@ function imageDB(action,key,value){
 let previousPageId='home';
 function showPage(id){
  const current=document.querySelector('.view.active');
+ if(current && current.id==='adultRoomDetail' && current.id!==id) stopAdultRoomPolling();
  if(current && current.id!==id) previousPageId=current.id;
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
  $(id)?.classList.add('active');
@@ -3873,19 +3884,44 @@ function toggleAvatarPreview(key){
  expandedAvatar=expandedAvatar===key?null:key;
  renderShopItems();
 }
-function selectOwnedAvatar(key){
+async function syncSelectedAvatarToServer({quiet=false,force=false}={}){
+ const session=readMafiaSession(),userId=String(session?.record?.id||''),source=String(data.profile?.avatar||'');
+ if(!session?.token||!userId||!source)return !source;
+ const serverAvatar=pocketBaseUserAvatar(session.record);
+ if(serverAvatar&&source===serverAvatar)return true;
+ const cacheKey='mafiaStarAvatarSync_'+userId;
+ try{
+  if(!force&&localStorage.getItem(cacheKey)===source&&session.record?.avatar)return true;
+  const imageResponse=await fetch(source);
+  if(!imageResponse.ok)throw new Error('دریافت فایل آواتار ناموفق بود.');
+  const blob=await imageResponse.blob();if(!blob.size)throw new Error('فایل آواتار خالی است.');
+  const type=blob.type||'image/png',extension=type.includes('webp')?'webp':(type.includes('jpeg')?'jpg':'png');
+  const code=String(data.profile.avatarCode||'selected').replace(/[^a-zA-Z0-9_-]/g,'');
+  const form=new FormData();form.append('avatar',blob,`mafia-star-${code||'selected'}.${extension}`);
+  const response=await fetch(PB_URL+'/api/collections/users/records/'+encodeURIComponent(userId),{method:'PATCH',headers:mafiaAuthHeaders(),body:form});
+  let updated={};try{updated=await response.json();}catch(_){}
+  if(!response.ok)throw new Error(updated.message||'ذخیره آواتار در حساب سرور مجاز نیست.');
+  const storedAvatar=pocketBaseUserAvatar(updated),latest=readMafiaSession()||session;
+  latest.record={...(latest.record||{}),...updated};localStorage.setItem(AUTH_KEY,JSON.stringify(latest));
+  localStorage.setItem(cacheKey,source);
+  if(storedAvatar)data.profile.avatar=storedAvatar;
+  save();renderHome();renderProfile();return true;
+ }catch(error){
+  console.error('Profile avatar server sync failed:',error);
+  if(!quiet)alert('آواتار روی این دستگاه انتخاب شد، اما ذخیره آن روی سرور ناموفق بود: '+error.message);
+  return false;
+ }
+}
+
+async function selectOwnedAvatar(key){
  const item=[...(avatarCatalog.men||[]),...(avatarCatalog.women||[])].find(x=>avatarItemKey(x)===key);
  if(!item)return;
  if(!ownedAvatarKeys().includes(key)){alert('این آواتار هنوز خریداری نشده است.');return;}
- data.profile.avatar=item.src;
- data.profile.avatarCode=item.code;
- data.profile.avatarGender=item.gender;
- save();
- renderHome();
- renderProfile();
- alert('آواتار خریداری‌شده با موفقیت انتخاب شد.');
- expandedAvatar=null;
- renderShopItems();
+ data.profile.avatar=item.src;data.profile.avatarCode=item.code;data.profile.avatarGender=item.gender;
+ save();renderHome();renderProfile();
+ const synced=await syncSelectedAvatarToServer({quiet:true,force:true});
+ alert(synced?'آواتار خریداری‌شده انتخاب و روی حساب شما ذخیره شد.':'آواتار روی این دستگاه انتخاب شد، اما ذخیره آن روی سرور انجام نشد. برای نمایش آن به دیگران، دسترسی فیلد avatar در حساب کاربری باید فعال باشد.');
+ expandedAvatar=null;renderShopItems();
 }
 function buyAvatar(key){
  const item=[...(avatarCatalog.men||[]),...(avatarCatalog.women||[])].find(x=>avatarItemKey(x)===key);
@@ -3895,19 +3931,13 @@ function buyAvatar(key){
  const price=Number(item.price||AVATAR_PRICE);
  if(Number(data.coins||0)<price){alert('موجودی الماس شما برای خرید این آواتار کافی نیست.');return;}
  const img=new Image();
- img.onload=()=>{
-  data.coins=Number(data.coins||0)-price;
-  owned.push(key);
-  data.profile.avatar=item.src;
-  data.profile.avatarCode=item.code;
-  data.profile.avatarGender=item.gender;
-  save();
-  $('shopDiamonds').textContent=Number(data.coins||0).toLocaleString('fa-IR');
-  renderHome();
-  renderProfile();
-  alert('آواتار با موفقیت خریداری شد و برای همیشه در فهرست آواتارهای شما قرار گرفت.');
-  expandedAvatar=null;
-  renderShopItems();
+ img.onload=async()=>{
+  data.coins=Number(data.coins||0)-price;owned.push(key);
+  data.profile.avatar=item.src;data.profile.avatarCode=item.code;data.profile.avatarGender=item.gender;
+  save();$('shopDiamonds').textContent=Number(data.coins||0).toLocaleString('fa-IR');renderHome();renderProfile();
+  const synced=await syncSelectedAvatarToServer({quiet:true,force:true});
+  alert(synced?'آواتار با موفقیت خریداری شد و روی حساب شما ذخیره شد.':'آواتار خریداری شد، اما ذخیره آن روی سرور انجام نشد؛ برای نمایش به سایر بازیکنان، فیلد avatar حساب کاربری باید قابل ویرایش باشد.');
+  expandedAvatar=null;renderShopItems();
  };
  img.onerror=()=>alert('بارگذاری تصویر آواتار ناموفق بود. لطفاً اتصال اینترنت را بررسی کنید.');
  img.src=item.src;
@@ -3971,7 +4001,7 @@ async function renderAvatarShop(){
  </div>`:'';
  const cards=items.map(item=>{
   const key=avatarItemKey(item),owned=ownedAvatarKeys().includes(key);
-  const active=data.profile.avatar===item.src;
+  const active=(data.profile.avatar===item.src)||(data.profile.avatarCode===item.code&&data.profile.avatarGender===item.gender);
   return `<button type="button" class="avatar-shop-card ${expandedAvatar===key?'selected':''} ${owned?'is-owned':''}" onclick="toggleAvatarPreview('${key}')" aria-label="آواتار ${genderLabel} ${safe(item.code)}">
    <span class="avatar-image-wrap"><img loading="lazy" decoding="async" src="${safe(item.src)}" alt="${genderLabel} ${safe(item.code)}">${owned?'<i class="avatar-owned-check" aria-label="خریداری شده">✓</i>':''}${active?'<i class="avatar-active-mark">انتخاب‌شده</i>':''}</span>
    <span class="avatar-code-label">کد آواتار</span><b class="avatar-code-box">${safe(item.code)}</b>
@@ -4787,209 +4817,170 @@ async function createRoom(){
 let activeAdultRoomId=null;
 let adultRoomJoined=false;
 const adultRoomMembers={};
-let adultRoomMembersPoll=null;
+let adultRoomPollTimer=null;
+let adultRoomPollBusy=false;
+
+// فهرست اعضا از سرور خوانده می‌شود؛ localStorage فقط روی همان دستگاه معتبر است.
 function getAdultRoomMembers(id){
- if(!adultRoomMembers[id]){try{adultRoomMembers[id]=JSON.parse(localStorage.getItem('mafiaStarRoomMembers_'+id)||'[]');}catch(e){adultRoomMembers[id]=[];}}
+ if(!adultRoomMembers[id])adultRoomMembers[id]=[];
  return adultRoomMembers[id];
 }
-function saveAdultRoomMembers(id){try{localStorage.setItem('mafiaStarRoomMembers_'+id,JSON.stringify(getAdultRoomMembers(id)));}catch(e){}}
-function renderAdultRoomMembers(){
- const host=$('adultRoomPlayers'); if(!host)return;
- const members=getAdultRoomMembers(activeAdultRoomId);
- if(!members.length){host.innerHTML='<div class="adult-room-empty">هنوز بازیکنی وارد اتاق نشده است.</div>';return;}
- host.innerHTML=members.slice().sort((a,b)=>(Number(a.seatNumber)||999)-(Number(b.seatNumber)||999)).map(m=>`<div class="adult-room-player">${m.avatar?`<img src="${safe(m.avatar)}" alt="آواتار">`:'<div class="adult-room-player-placeholder">👤</div>'}<b>${safe(m.name||'بازیکن')}</b></div>`).join('');
+function saveAdultRoomMembers(id){return true;}
+function pocketBaseFileUrl(collection,record,field='avatar'){
+ if(!record?.id)return '';
+ let filename=record[field];
+ if(Array.isArray(filename))filename=filename[0];
+ if(!filename||typeof filename!=='string')return '';
+ if(/^(https?:|data:|blob:)/i.test(filename))return filename;
+ return `${PB_URL}/api/files/${collection}/${record.id}/${encodeURIComponent(filename)}`;
 }
-async function loadAdultRoomMembers(){
- const roomId=activeAdultRoomId;if(!roomId)return false;
+function pocketBaseUserAvatar(record){return pocketBaseFileUrl('users',record,'avatar');}
+async function getRoomUserRecord(userId){
+ if(!userId)return null;
  try{
-  const query=new URLSearchParams({filter:'room="'+String(roomId).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"',expand:'user',sort:'seat_number',perPage:'200'});
+  const response=await fetch(PB_URL+'/api/collections/users/records/'+encodeURIComponent(userId),{headers:mafiaAuthHeaders({'Accept':'application/json'})});
+  if(!response.ok)return null;
+  return await response.json();
+ }catch(error){console.warn('Room user details could not be loaded:',error);return null;}
+}
+async function loadAdultRoomParticipants(roomId=activeAdultRoomId){
+ const id=String(roomId||'');
+ if(!id)return false;
+ if(adultRoomPollBusy){
+  let waited=0;
+  while(adultRoomPollBusy&&waited<80){await new Promise(resolve=>setTimeout(resolve,50));waited++;}
+  if(adultRoomPollBusy)return false;
+ }
+ adultRoomPollBusy=true;
+ try{
+  const query=new URLSearchParams({filter:`room="${id}"`,expand:'user',sort:'seat_number',perPage:'200'});
   const response=await fetch(PB_URL+'/api/collections/Participants/records?'+query.toString(),{headers:mafiaAuthHeaders({'Accept':'application/json'})});
-  if(!response.ok)throw new Error('Participants GET HTTP '+response.status);
-  const body=await response.json();
-  const records=Array.isArray(body.items)?body.items:[];
-  const members=records.filter(r=>!r.status||!['left','removed','cancelled'].includes(String(r.status).toLowerCase())).map(r=>{
-   const user=r.expand?.user||{};
-   const userId=typeof r.user==='object'?(r.user.id||''):r.user;
-   return {playerId:String(userId||''),name:user.name||r.name||'بازیکن',avatar:user.avatar||r.avatar||'',seatNumber:Number(r.seat_number)||999,participantRecordId:r.id||''};
-  });
-  adultRoomMembers[roomId]=members;saveAdultRoomMembers(roomId);
-  if(String(activeAdultRoomId)===String(roomId)){
-   const me=String(readMafiaSession()?.record?.id||'');
-   adultRoomJoined=members.some(m=>String(m.playerId)===me);
+  let result={};try{result=await response.json();}catch(_){}
+  if(!response.ok)throw new Error(result.message||`خواندن فهرست بازیکنان ناموفق بود (${response.status}).`);
+  const records=(result.items||[]).filter(record=>!['left','offline','disconnected','removed'].includes(String(record.status||'').toLowerCase()));
+  const members=await Promise.all(records.map(async record=>{
+   const relation=record.user;
+   const userId=String((relation&&typeof relation==='object'?relation.id:relation)||'');
+   let userRecord=record.expand?.user||(relation&&typeof relation==='object'?relation:null);
+   if(!userRecord&&userId)userRecord=await getRoomUserRecord(userId);
+   let avatar=pocketBaseUserAvatar(userRecord);
+   if(!avatar&&record.avatar)avatar=pocketBaseFileUrl('Participants',record,'avatar')||String(record.avatar);
+   if(!avatar&&record.avatar_url)avatar=String(record.avatar_url);
+   return {playerId:userId,name:userRecord?.name||record.player_name||record.name||'بازیکن',avatar,seatNumber:Number(record.seat_number)||9999,participantRecordId:record.id||'',created:record.created||''};
+  }));
+  members.sort((a,b)=>a.seatNumber-b.seatNumber||String(a.created).localeCompare(String(b.created)));
+  const unique=[],seen=new Set();
+  for(const member of members){const key=member.playerId||member.participantRecordId;if(!key||seen.has(key))continue;seen.add(key);unique.push(member);}
+  adultRoomMembers[id]=unique;
+  if(String(activeAdultRoomId)===id){
+   const playerId=String(readMafiaSession()?.record?.id||'');
+   adultRoomJoined=!!unique.some(member=>member.playerId===playerId);
    renderAdultRoomMembers();updateRoomHeaderButtons();
   }
   return true;
  }catch(error){
-  console.error('Participants list load error:',error);
-  // اگر دریافت از سرور ممکن نبود، فهرست محلی قبلی حفظ می‌شود.
-  renderAdultRoomMembers();
+  console.error('Room participants fetch error:',error);
+  if(String(activeAdultRoomId)===id){
+   const host=$('adultRoomPlayers');
+   if(host&&!getAdultRoomMembers(id).length)host.innerHTML=`<div class="adult-room-empty">دریافت بازیکنان از سرور ناموفق بود: ${safe(error.message)}</div>`;
+  }
   return false;
- }
+ }finally{adultRoomPollBusy=false;}
 }
-function startAdultRoomMembersPolling(){
- if(adultRoomMembersPoll)clearInterval(adultRoomMembersPoll);
- adultRoomMembersPoll=setInterval(()=>{if(activeAdultRoomId)loadAdultRoomMembers();},3000);
+function renderAdultRoomMembers(){
+ const host=$('adultRoomPlayers');if(!host)return;
+ const members=[...getAdultRoomMembers(activeAdultRoomId)].sort((a,b)=>Number(a.seatNumber||9999)-Number(b.seatNumber||9999));
+ if(!members.length){host.innerHTML='<div class="adult-room-empty">هنوز بازیکنی وارد اتاق نشده است.</div>';return;}
+ host.innerHTML=members.map((m,index)=>`<div class="adult-room-player" data-seat="${Number(m.seatNumber)||index+1}">${m.avatar?`<img loading="lazy" src="${safe(m.avatar)}" alt="آواتار ${safe(m.name||'بازیکن')}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'adult-room-player-placeholder',textContent:'👤'}))">`:'<div class="adult-room-player-placeholder">👤</div>'}<b>${safe(m.name||'بازیکن')}</b></div>`).join('');
 }
-function stopAdultRoomMembersPolling(){if(adultRoomMembersPoll){clearInterval(adultRoomMembersPoll);adultRoomMembersPoll=null;}}
+function stopAdultRoomPolling(){if(adultRoomPollTimer){clearInterval(adultRoomPollTimer);adultRoomPollTimer=null;}}
+function startAdultRoomPolling(){
+ stopAdultRoomPolling();
+ loadAdultRoomParticipants(activeAdultRoomId);
+ adultRoomPollTimer=setInterval(()=>{
+  if(document.hidden||!activeAdultRoomId||!$('adultRoomDetail')?.classList.contains('active'))return;
+  loadAdultRoomParticipants(activeAdultRoomId);
+ },2200);
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&activeAdultRoomId&&$('adultRoomDetail')?.classList.contains('active'))loadAdultRoomParticipants(activeAdultRoomId);
+});
 function isAdultRoomOwner(){
  const room=remoteRooms.find(x=>String(x.id)===String(activeAdultRoomId));
- const session=readMafiaSession();
- const playerId=String(session?.record?.id||'');
+ const playerId=String(readMafiaSession()?.record?.id||'');
  if(!room||!playerId)return false;
  const owner=room.owner??room.owner_user??room.created_by??'';
- const ownerId=String(typeof owner==='object'?(owner.id||''):owner);
- return ownerId===playerId;
+ return String(typeof owner==='object'?(owner.id||''):owner)===playerId;
 }
 function updateRoomHeaderButtons(){
- const enter=$('adultRoomEnterButton'), settings=$('adultRoomSettingsButton');
+ const enter=$('adultRoomEnterButton'),settings=$('adultRoomSettingsButton');
  if(enter)enter.style.display=adultRoomJoined?'none':'inline-flex';
- // تنظیمات فقط برای سازنده اصلی اتاق نمایش داده می‌شود.
  if(settings)settings.classList.toggle('show',adultRoomJoined&&isAdultRoomOwner());
 }
 function openRoom(id){
  const r=remoteRooms.find(x=>String(x.id)===String(id));if(!r)return;
- stopAdultRoomMembersPolling();
  activeAdultRoomId=id;adultRoomJoined=false;data.currentRoom=id;
  $('adultRoomDetailName').textContent=r.name;
  $('adultRoomPrize').textContent='جایزه: '+Number(r.prize||0).toLocaleString('fa-IR')+' 💎';
  applyAdultRoomBackground(r);
  renderAdultRoomMembers();updateRoomHeaderButtons();showPage('adultRoomDetail');
- loadAdultRoomMembers().then(()=>startAdultRoomMembersPolling());
+ startAdultRoomPolling();
 }
 async function joinAdultRoom(silent=false){
  if(!activeAdultRoomId)return false;
- await loadAdultRoomMembers();
-
- const session=readMafiaSession();
- const playerId=String(session?.record?.id||'');
- if(!session?.token||!playerId){
-  alert('نشست کاربری معتبر نیست؛ ابتدا اتصال به سرور را بررسی کن.');
-  return false;
- }
-
- const members=getAdultRoomMembers(activeAdultRoomId);
- const name=data.profile.name||'بازیکن';
- const avatar=data.profile.avatar||'';
+ const session=readMafiaSession(),playerId=String(session?.record?.id||'');
+ if(!session?.token||!playerId){alert('نشست کاربری معتبر نیست؛ ابتدا اتصال به سرور را بررسی کن.');return false;}
+ const roomId=String(activeAdultRoomId);
+ const loaded=await loadAdultRoomParticipants(roomId);
+ if(!loaded){alert('فهرست بازیکنان از سرور قابل خواندن نیست. دسترسی List/View کالکشن Participants را در PocketBase بررسی کن.');return false;}
+ const members=getAdultRoomMembers(roomId);
  const existing=members.find(m=>String(m.playerId||'')===playerId);
-
- // اگر همین بازیکن قبلاً با همین دستگاه ثبت شده، رکورد تکراری نساز.
- if(existing?.participantRecordId){
-  adultRoomJoined=true;
-  renderAdultRoomMembers();
-  updateRoomHeaderButtons();
-  if(!silent)alert('قبلاً در این اتاق ثبت شده‌ای.');
-  return true;
+ if(existing?.participantRecordId){adultRoomJoined=true;renderAdultRoomMembers();updateRoomHeaderButtons();if(!silent)alert('قبلاً در این اتاق ثبت شده‌ای.');return true;}
+ if(data.profile.avatar){
+  const avatarSynced=await syncSelectedAvatarToServer({quiet:true});
+  if(!avatarSynced){alert('آواتار روی سرور ذخیره نشد؛ ورود انجام نشد تا تصویر شما برای سایر بازیکنان هم نمایش داده شود. دسترسی و فیلد avatar در کالکشن users را بررسی کن.');return false;}
  }
-
- const room=remoteRooms.find(x=>String(x.id)===String(activeAdultRoomId));
- const capacity=Number(room?.capacity||10);
+ const room=remoteRooms.find(x=>String(x.id)===roomId),capacity=Number(room?.capacity||10);
  const occupied=new Set(members.map(m=>Number(m.seatNumber)).filter(n=>Number.isInteger(n)&&n>0));
- let seatNumber=1;
- while(occupied.has(seatNumber)&&seatNumber<=capacity)seatNumber++;
- if(seatNumber>capacity){
-  alert('ظرفیت اتاق تکمیل شده است.');
-  return false;
- }
-
- const payload={
-  room:String(activeAdultRoomId),
-  user:playerId,
-  status:'waiting',
-  seat_number:seatNumber,
-  is_moderator:false,
-  is_ready:false
- };
-
+ let seatNumber=1;while(occupied.has(seatNumber)&&seatNumber<=capacity)seatNumber++;
+ if(seatNumber>capacity){alert('ظرفیت اتاق تکمیل شده است.');return false;}
+ const payload={room:roomId,user:playerId,status:'waiting',seat_number:seatNumber,is_moderator:false,is_ready:false};
  try{
-  const response=await fetch(
-   PB_URL+'/api/collections/Participants/records',
-   {
-    method:'POST',
-    headers:mafiaAuthHeaders({
-     'Content-Type':'application/json',
-     'Accept':'application/json'
-    }),
-    body:JSON.stringify(payload)
-   }
-  );
-
-  let result={};
-  try{result=await response.json();}catch(_){}
-
+  const response=await fetch(PB_URL+'/api/collections/Participants/records',{method:'POST',headers:mafiaAuthHeaders({'Content-Type':'application/json','Accept':'application/json'}),body:JSON.stringify(payload)});
+  let result={};try{result=await response.json();}catch(_){}
   if(!response.ok){
-   const details=result?.data
-    ? Object.entries(result.data).map(([field,info])=>field+': '+(info.message||JSON.stringify(info))).join('\\n')
-    : '';
-   throw new Error(
-    (result?.message||'ثبت حضور بازیکن در سرور ناموفق بود.')+
-    '\\nکد پاسخ: '+response.status+
-    (details?'\\n'+details:'')
-   );
+   const details=result?.data?Object.entries(result.data).map(([field,info])=>field+': '+(info.message||JSON.stringify(info))).join('\n'):'';
+   throw new Error((result?.message||'ثبت حضور بازیکن در سرور ناموفق بود.')+'\nکد پاسخ: '+response.status+(details?'\n'+details:''));
   }
-
-  const member={
-   playerId,
-   name,
-   avatar,
-   seatNumber,
-   participantRecordId:result.id||''
-  };
-  const index=members.findIndex(m=>String(m.playerId||'')===playerId);
-  if(index>=0)members[index]=member;
-  else members.push(member);
-
-  saveAdultRoomMembers(activeAdultRoomId);
-  adultRoomJoined=true;
-  await loadAdultRoomMembers();
-  renderAdultRoomMembers();
-  updateRoomHeaderButtons();
-
-  if(!silent)alert('ورود به اتاق با موفقیت در سرور ثبت شد.');
+  adultRoomMembers[roomId]=[...members,{playerId,name:data.profile.name||session.record.name||'بازیکن',avatar:data.profile.avatar||'',seatNumber,participantRecordId:result.id||''}];
+  adultRoomJoined=true;renderAdultRoomMembers();updateRoomHeaderButtons();
+  await loadAdultRoomParticipants(roomId);
+  if(!silent)alert('ورود به اتاق با موفقیت ثبت شد. بازیکنان دیگر نیز شما را خواهند دید.');
   return true;
  }catch(error){
   console.error('Participants create error:',error);
-  if(!silent)alert('ورود به اتاق ثبت نشد.\\n'+error.message);
-  else alert('اتاق ساخته شد، اما ثبت حضور سازنده در Participants ناموفق بود.\\n'+error.message);
+  if(!silent)alert('ورود به اتاق ثبت نشد.\n'+error.message);
+  else alert('اتاق ساخته شد، اما ثبت حضور سازنده در Participants ناموفق بود.\n'+error.message);
   return false;
  }
 }
-
 async function leaveAdultRoom(){
- stopAdultRoomMembersPolling();
- // خروج فوری از نمای اتاق؛ حذف رکورد سرور طبق قانون فعلی فقط برای مدیر اتاق مجاز است.
- let serverDeleteBlocked=false;
+ stopAdultRoomPolling();let serverLeaveFailed=false;
  if(activeAdultRoomId){
-  const members=getAdultRoomMembers(activeAdultRoomId);
-  const session=readMafiaSession();
-  const pid=String(session?.record?.id||'');
+  const members=getAdultRoomMembers(activeAdultRoomId),session=readMafiaSession(),pid=String(session?.record?.id||'');
   const ownMember=members.find(m=>String(m.playerId||'')===pid);
-
   if(ownMember?.participantRecordId&&session?.token){
+   const recordUrl=PB_URL+'/api/collections/Participants/records/'+encodeURIComponent(ownMember.participantRecordId);
    try{
-    const response=await fetch(
-     PB_URL+'/api/collections/Participants/records/'+encodeURIComponent(ownMember.participantRecordId),
-     {method:'DELETE',headers:mafiaAuthHeaders({'Accept':'application/json'})}
-    );
-    if(!response.ok)serverDeleteBlocked=true;
-   }catch(error){
-    console.error('Participants delete error:',error);
-    serverDeleteBlocked=true;
-   }
+    let response=await fetch(recordUrl,{method:'DELETE',headers:mafiaAuthHeaders({'Accept':'application/json'})});
+    if(!response.ok)response=await fetch(recordUrl,{method:'PATCH',headers:mafiaAuthHeaders({'Content-Type':'application/json','Accept':'application/json'}),body:JSON.stringify({status:'left'})});
+    if(!response.ok)serverLeaveFailed=true;
+   }catch(error){console.error('Participants leave error:',error);serverLeaveFailed=true;}
   }
-
   adultRoomMembers[activeAdultRoomId]=members.filter(m=>String(m.playerId||'')!==pid);
-  saveAdultRoomMembers(activeAdultRoomId);
  }
-
- closeAdultRoomSettings();
- activeAdultRoomId=null;
- adultRoomJoined=false;
- data.currentRoom=null;
- showPage('adults');
-
- if(serverDeleteBlocked){
-  alert('از اتاق خارج شدی، اما رکورد حضور در سرور حذف نشد؛ قانون Delete فعلی فقط به مدیر اتاق اجازه حذف می‌دهد.');
- }
+ closeAdultRoomSettings();activeAdultRoomId=null;adultRoomJoined=false;data.currentRoom=null;showPage('adults');
+ if(serverLeaveFailed)alert('از اتاق خارج شدی، اما تغییر وضعیت حضور در سرور انجام نشد؛ قانون Delete یا Update کالکشن Participants را بررسی کن.');
 }
 function renderRoomScenarioPicker(selectedId=''){
  const list=getAllScenarios();const select=$('editRoomScenario'),grid=$('editRoomScenarioGrid');
@@ -5377,12 +5368,9 @@ async function uploadProfileAvatar(){
 
  try{
   data.profile.avatar=await blobToDataURL(await readImage(f));
-
-  save();
-  renderHome();
-  renderProfile();
-
-  alert('عکس پروفایل ثبت شد.');
+  save();renderHome();renderProfile();
+  const synced=await syncSelectedAvatarToServer({quiet:true,force:true});
+  alert(synced?'عکس پروفایل ثبت و روی حساب شما ذخیره شد.':'عکس پروفایل روی این دستگاه ثبت شد، اما ذخیره آن روی سرور ناموفق بود.');
  }catch(e){
   alert(e);
  }
@@ -5452,6 +5440,14 @@ function importData(){
 
 async function init(){
  load();
+ const authRecord=readMafiaSession()?.record;
+ if(authRecord?.name&&!data.profile.name)data.profile.name=authRecord.name;
+ if(!data.profile.avatar&&authRecord?.avatar){data.profile.avatar=pocketBaseUserAvatar(authRecord);save();}
+ else if(data.profile.avatar){
+  // اگر انتخاب آواتار قبلی فقط روی همین دستگاه ذخیره شده بود، آن را به حساب سرور منتقل کن.
+  const avatarSynced=await syncSelectedAvatarToServer({quiet:true});
+  if(!avatarSynced&&authRecord?.avatar){data.profile.avatar=pocketBaseUserAvatar(authRecord);save();}
+ }
 
  try{
   await openDB();
@@ -5945,6 +5941,7 @@ async function authLogin() {
     }));
 
     data.profile.name = result.record.name || 'بازیکن';
+    if(result.record.avatar&&!data.profile.avatar)data.profile.avatar=pocketBaseUserAvatar(result.record);
     save();
     renderHome();
     renderProfile();
