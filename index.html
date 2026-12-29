@@ -4677,20 +4677,137 @@ function openRoom(id){
  $('adultRoomDetailMeta').innerHTML=`کد اتاق: <b>${safe(r.code||'ثبت نشده')}</b><br>ظرفیت: <b>${safe(r.capacity)} نفر</b><br>جایزه: <b>${safe(r.prize||0)} 💎</b>`;
  renderAdultRoomMembers();updateRoomHeaderButtons();showPage('adultRoomDetail');
 }
-function joinAdultRoom(silent=false){
- if(!activeAdultRoomId)return;
+async function joinAdultRoom(silent=false){
+ if(!activeAdultRoomId)return false;
+
+ const session=readMafiaSession();
+ const playerId=String(session?.record?.id||'');
+ if(!session?.token||!playerId){
+  alert('نشست کاربری معتبر نیست؛ ابتدا اتصال به سرور را بررسی کن.');
+  return false;
+ }
+
  const members=getAdultRoomMembers(activeAdultRoomId);
- const session=readMafiaSession();const playerId=session?.record?.id||'';
- const name=data.profile.name||'بازیکن';const avatar=data.profile.avatar||'';
- const existing=members.findIndex(m=>(playerId&&m.playerId===playerId)||(!m.playerId&&m.name===name));
- const member={playerId,name,avatar};if(existing>=0)members[existing]=member;else members.push(member);
- saveAdultRoomMembers(activeAdultRoomId);adultRoomJoined=true;renderAdultRoomMembers();updateRoomHeaderButtons();
- if(!silent)alert('وارد اتاق شدی.');
+ const name=data.profile.name||'بازیکن';
+ const avatar=data.profile.avatar||'';
+ const existing=members.find(m=>String(m.playerId||'')===playerId);
+
+ // اگر همین بازیکن قبلاً با همین دستگاه ثبت شده، رکورد تکراری نساز.
+ if(existing?.participantRecordId){
+  adultRoomJoined=true;
+  renderAdultRoomMembers();
+  updateRoomHeaderButtons();
+  if(!silent)alert('قبلاً در این اتاق ثبت شده‌ای.');
+  return true;
+ }
+
+ const room=remoteRooms.find(x=>String(x.id)===String(activeAdultRoomId));
+ const capacity=Number(room?.capacity||10);
+ const occupied=new Set(members.map(m=>Number(m.seatNumber)).filter(n=>Number.isInteger(n)&&n>0));
+ let seatNumber=1;
+ while(occupied.has(seatNumber)&&seatNumber<=capacity)seatNumber++;
+ if(seatNumber>capacity){
+  alert('ظرفیت اتاق تکمیل شده است.');
+  return false;
+ }
+
+ const payload={
+  room:String(activeAdultRoomId),
+  user:playerId,
+  status:'waiting',
+  seat_number:seatNumber,
+  is_moderator:false,
+  is_ready:false
+ };
+
+ try{
+  const response=await fetch(
+   PB_URL+'/api/collections/Participants/records',
+   {
+    method:'POST',
+    headers:mafiaAuthHeaders({
+     'Content-Type':'application/json',
+     'Accept':'application/json'
+    }),
+    body:JSON.stringify(payload)
+   }
+  );
+
+  let result={};
+  try{result=await response.json();}catch(_){}
+
+  if(!response.ok){
+   const details=result?.data
+    ? Object.entries(result.data).map(([field,info])=>field+': '+(info.message||JSON.stringify(info))).join('\\n')
+    : '';
+   throw new Error(
+    (result?.message||'ثبت حضور بازیکن در سرور ناموفق بود.')+
+    '\\nکد پاسخ: '+response.status+
+    (details?'\\n'+details:'')
+   );
+  }
+
+  const member={
+   playerId,
+   name,
+   avatar,
+   seatNumber,
+   participantRecordId:result.id||''
+  };
+  const index=members.findIndex(m=>String(m.playerId||'')===playerId);
+  if(index>=0)members[index]=member;
+  else members.push(member);
+
+  saveAdultRoomMembers(activeAdultRoomId);
+  adultRoomJoined=true;
+  renderAdultRoomMembers();
+  updateRoomHeaderButtons();
+
+  if(!silent)alert('ورود به اتاق با موفقیت در سرور ثبت شد.');
+  return true;
+ }catch(error){
+  console.error('Participants create error:',error);
+  if(!silent)alert('ورود به اتاق ثبت نشد.\\n'+error.message);
+  else alert('اتاق ساخته شد، اما ثبت حضور سازنده در Participants ناموفق بود.\\n'+error.message);
+  return false;
+ }
 }
-function leaveAdultRoom(){
- // خروج فوری و بدون پیام تأیید؛ بازگشت مستقیم به فهرست اتاق‌ها
- if(activeAdultRoomId){const members=getAdultRoomMembers(activeAdultRoomId);const session=readMafiaSession();const pid=session?.record?.id||'';adultRoomMembers[activeAdultRoomId]=members.filter(m=>pid?m.playerId!==pid:m.name!==(data.profile.name||'بازیکن'));saveAdultRoomMembers(activeAdultRoomId);}
- closeAdultRoomSettings();activeAdultRoomId=null;adultRoomJoined=false;data.currentRoom=null;showPage('adults');
+
+async function leaveAdultRoom(){
+ // خروج فوری از نمای اتاق؛ حذف رکورد سرور طبق قانون فعلی فقط برای مدیر اتاق مجاز است.
+ let serverDeleteBlocked=false;
+ if(activeAdultRoomId){
+  const members=getAdultRoomMembers(activeAdultRoomId);
+  const session=readMafiaSession();
+  const pid=String(session?.record?.id||'');
+  const ownMember=members.find(m=>String(m.playerId||'')===pid);
+
+  if(ownMember?.participantRecordId&&session?.token){
+   try{
+    const response=await fetch(
+     PB_URL+'/api/collections/Participants/records/'+encodeURIComponent(ownMember.participantRecordId),
+     {method:'DELETE',headers:mafiaAuthHeaders({'Accept':'application/json'})}
+    );
+    if(!response.ok)serverDeleteBlocked=true;
+   }catch(error){
+    console.error('Participants delete error:',error);
+    serverDeleteBlocked=true;
+   }
+  }
+
+  adultRoomMembers[activeAdultRoomId]=members.filter(m=>String(m.playerId||'')!==pid);
+  saveAdultRoomMembers(activeAdultRoomId);
+ }
+
+ closeAdultRoomSettings();
+ activeAdultRoomId=null;
+ adultRoomJoined=false;
+ data.currentRoom=null;
+ showPage('adults');
+
+ if(serverDeleteBlocked){
+  alert('از اتاق خارج شدی، اما رکورد حضور در سرور حذف نشد؛ قانون Delete فعلی فقط به مدیر اتاق اجازه حذف می‌دهد.');
+ }
 }
 function renderRoomScenarioPicker(selectedId=''){
  const list=getAllScenarios();const select=$('editRoomScenario'),grid=$('editRoomScenarioGrid');
