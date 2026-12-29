@@ -1697,6 +1697,23 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 .room-background-choice[data-bg="blue"] span{background:linear-gradient(145deg,#173b60,#090d17)}
 .room-background-choice[data-bg="green"] span{background:linear-gradient(145deg,#174b39,#080e0c)}
 .room-background-choice.selected{border:2px solid #e5bd64;box-shadow:0 0 9px #e5bd6455}
+.room-background-choice img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:7px}
+.room-background-choice.github-background{overflow:hidden}
+.room-background-loading{grid-column:1/-1;color:#cbbd9d;font-size:12px;text-align:center;padding:8px}
+.adult-room-detail{width:100%;margin:0!important;border-radius:0!important}
+.adult-room-detail-content{min-height:calc(100dvh - 82px);margin-top:8px;padding:18px 12px;border:0;border-radius:0;background:linear-gradient(155deg,#151923bb,#08090dbb);box-shadow:none}
+.adult-room-prize{position:absolute;top:17px;left:14px;z-index:5;padding:9px 13px;border:1px solid #d5ad5c;border-radius:12px;background:#10131bdc;color:#ffe2a0;font-weight:900;box-shadow:0 0 14px #d5a84c33}
+.adult-room-info-button{position:fixed;right:13px;bottom:15px;z-index:40;width:43px;height:43px;border-radius:50%;border:1px solid #f0d18a;background:linear-gradient(145deg,#2c2a22,#090b10);color:#ffe5a0;font-size:22px;font-weight:900;box-shadow:0 0 15px #d5a84c77}
+.room-role-info-panel{position:fixed;inset:0;z-index:10030;display:none;background:#000d;align-items:center;justify-content:center;padding:14px}
+.room-role-info-panel.open{display:flex}
+.room-role-info-box{width:min(100%,520px);max-height:88dvh;overflow:auto;background:#11151f;border:1px solid #d2ad63;border-radius:17px;padding:14px;box-shadow:0 0 28px #d5a84c44}
+.room-role-info-head{display:flex;align-items:center;justify-content:space-between;color:#f5d88f;margin-bottom:12px}
+.room-role-info-head button{border:0;border-radius:8px;padding:7px 12px;background:#292d3b;color:#fff}
+.room-role-info-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.room-role-info-list button{padding:10px;border:1px solid #5b4a2d;border-radius:9px;background:#191e2a;color:#fff;text-align:center}
+.room-role-info-list button.active{border-color:#f2d17d;background:#302819}
+.room-role-info-description{margin-top:12px;padding:12px;border-radius:10px;background:#080b12;color:#e8dfca;line-height:1.9;white-space:pre-wrap}
+
 @media(max-width:420px){.room-scenario-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 .role-placeholder{display:block;width:100%;aspect-ratio:3/4;visibility:hidden;pointer-events:none}
 .role-flip{transition:none}
@@ -2662,7 +2679,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 #adults .room-card-info strong{font-size:15px;color:#f5d991}
 #adults .room-card-info small{font-size:11px;color:#c7c1b4;line-height:1.6}
 #adults .room-card-open{flex:none;padding:9px 10px;border-radius:9px;background:#30220e;border:1px solid #b78a43;color:#ffe5a7;font-size:11px;font-weight:900}
-.adult-room-detail{padding:12px!important;background:radial-gradient(ellipse at 50% 0%,#26202a 0%,#0a0b10 55%,#050608 100%);}
+.adult-room-detail{padding:12px!important;min-height:100dvh;background:radial-gradient(ellipse at 50% 0%,#26202a 0%,#0a0b10 55%,#050608 100%);background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:fixed;}
 .adult-room-detail-top{display:flex;align-items:center;justify-content:flex-start;gap:9px;direction:ltr;position:sticky;top:8px;z-index:20}
 .adult-room-detail-top button{min-height:46px;padding:0 15px;border-radius:13px;font:900 14px "Vazirmatn",sans-serif}
 .adult-room-enter{background:linear-gradient(135deg,#19a94e,#075b2b);border:1px solid #76e99b;color:#fff;box-shadow:0 0 13px #16c45a55}
@@ -2822,15 +2839,23 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   <button type="button" class="adult-room-settings" id="adultRoomSettingsButton" onclick="openAdultRoomSettings()">⚙ تنظیمات</button>
   <button type="button" class="adult-room-enter" id="adultRoomEnterButton" onclick="joinAdultRoom()">ورود به اتاق</button>
  </div>
+ <div class="adult-room-prize" id="adultRoomPrize">جایزه: ۰ 💎</div>
  <div class="adult-room-detail-content">
   <h2 id="adultRoomDetailName">نام اتاق</h2>
-  <div class="adult-room-meta" id="adultRoomDetailMeta"></div>
   <div class="adult-room-players-title">بازیکنان داخل اتاق</div>
   <div class="adult-room-players" id="adultRoomPlayers">
    <div class="adult-room-empty">هنوز بازیکنی وارد اتاق نشده است.</div>
   </div>
  </div>
+ <button type="button" class="adult-room-info-button" aria-label="اطلاعات نقش‌های سناریو" onclick="openRoomRoleInfo()">i</button>
 </section>
+<div class="room-role-info-panel" id="roomRoleInfoPanel" aria-hidden="true">
+ <div class="room-role-info-box">
+  <div class="room-role-info-head"><strong id="roomRoleInfoTitle">نقش‌های سناریو</strong><button type="button" onclick="closeRoomRoleInfo()">بستن ✕</button></div>
+  <div class="room-role-info-list" id="roomRoleInfoList"></div>
+  <div class="room-role-info-description" id="roomRoleInfoDescription">برای مشاهده توضیحات، یک نقش را انتخاب کن.</div>
+ </div>
+</div>
 <div class="adult-room-settings-panel" id="adultRoomSettingsPanel">
  <div class="adult-room-settings-box">
   <h3>⚙ تنظیمات اتاق</h3>
@@ -4335,15 +4360,26 @@ function toggleRoomTimes(){
  if(panel) panel.classList.toggle('open');
 }
 
-function openCreateRoom(){
+async function openCreateRoom(){
  const grid=$('roomScenarioGrid');
- grid.innerHTML=getAllScenarios().map(s=>{
-  const img=s.image||s.imageUrl||'';
-  return `<button type="button" class="room-scenario-choice" data-id="${safe(s.id)}" onclick="selectRoomScenario(this)">
+ const trigger=$('roomScenarioTrigger');
+ const selected=$('roomScenario').value;
+ if(scenariosLoading){
+  let waitCount=0;
+  while(scenariosLoading&&waitCount<100){await new Promise(resolve=>setTimeout(resolve,100));waitCount++;}
+ }
+ if(!scenariosLoaded)await loadRemoteScenarios(true);
+ const scenarios=getAllScenarios();
+ grid.innerHTML=scenarios.map(item=>{
+  const img=item.image||item.imageUrl||'';
+  const id=String(item.id||'');
+  return `<button type="button" class="room-scenario-choice ${id===String(selected)?'selected':''}" data-id="${safe(id)}" onclick="selectCreateRoomScenario(this)">
    ${img?`<img src="${safe(img)}" alt="">`:'<span class="room-scenario-empty">✦</span>'}
-   <b>${safe(s.name||s.title||'سناریو')}</b>
+   <b>${safe(item.name||item.title||'سناریو')}</b>
   </button>`;
- }).join('');
+ }).join('')||'<div class="room-background-loading">سناریویی برای انتخاب وجود ندارد.</div>';
+ const chosen=scenarios.find(x=>String(x.id)===String(selected));
+ trigger.textContent=chosen?(chosen.name||chosen.title||'سناریو'):'انتخاب سناریو';
  const names=$('roomName');
  names.innerHTML='<option value="">انتخاب نام اتاق</option>';
  const defaults=['BLUE SKY','خرس ها','ماهی ها'];
@@ -4353,8 +4389,8 @@ function openCreateRoom(){
  $('roomNameTrigger').textContent='انتخاب نام اتاق';
  closeRoomNamePicker();
  $('createRoomModal').classList.add('open');
+ await loadRoomBackgrounds();
 }
-
 
 function openRoomNamePicker(){
  const select=$('roomName');
@@ -4378,23 +4414,117 @@ function chooseRoomName(button){
  closeRoomNamePicker();
 }
 
-function openScenarioPicker(){ $('roomScenarioPicker').classList.add('open'); }
-function closeScenarioPicker(){ $('roomScenarioPicker').classList.remove('open'); }
-function selectRoomScenario(button){
- const id=button.dataset.id;
- const item=getAllScenarios().find(x=>String(x.id)===String(id));
+function openScenarioPicker(){
+ const picker=$('roomScenarioPicker');
+ if(picker.parentElement!==document.body)document.body.appendChild(picker);
+ picker.classList.add('open');picker.setAttribute('aria-hidden','false');
+}
+function closeScenarioPicker(){
+ const picker=$('roomScenarioPicker');if(!picker)return;
+ picker.classList.remove('open');picker.setAttribute('aria-hidden','true');
+}
+function selectCreateRoomScenario(button){
+ const id=String(button?.dataset?.id||'');
+ const item=getAllScenarios().find(x=>String(x.id)===id);
  if(!item)return;
  $('roomScenario').value=id;
  $('roomScenarioTrigger').textContent=item.name||item.title||'سناریو انتخاب شد';
- document.querySelectorAll('.room-scenario-choice').forEach(x=>x.classList.toggle('selected',x===button));
+ $('roomScenarioGrid').querySelectorAll('.room-scenario-choice').forEach(x=>x.classList.toggle('selected',x===button));
  closeScenarioPicker();
 }
 function selectRoomBackground(button){
- document.querySelectorAll('.room-background-choice').forEach(x=>x.classList.toggle('selected',x===button));
- $('roomBackground').value=button.dataset.bg;
+ if(!button)return;
+ $('roomBackgroundGrid').querySelectorAll('.room-background-choice').forEach(x=>x.classList.toggle('selected',x===button));
+ $('roomBackground').value=button.dataset.bg||'dark';
+}
+
+const ROOM_BACKGROUND_REPO='hamed33945/MAFIA-STAR';
+const ROOM_BACKGROUND_FOLDER='images/room-backgrounds';
+let roomBackgroundsLoaded=false;
+let roomBackgroundsLoading=null;
+async function loadRoomBackgrounds(force=false){
+ const grid=$('roomBackgroundGrid');if(!grid)return;
+ if(roomBackgroundsLoading)return roomBackgroundsLoading;
+ if(roomBackgroundsLoaded&&!force)return;
+ roomBackgroundsLoading=(async()=>{
+  let status=grid.querySelector('.room-background-loading');
+  if(!status){status=document.createElement('div');status.className='room-background-loading';status.textContent='در حال دریافت پس‌زمینه‌ها از GitHub...';grid.appendChild(status);}
+  try{
+   const endpoint='https://api.github.com/repos/'+ROOM_BACKGROUND_REPO+'/contents/'+ROOM_BACKGROUND_FOLDER+'?ref=main';
+   const response=await fetch(endpoint,{headers:{'Accept':'application/vnd.github+json'}});
+   if(!response.ok)throw new Error('GitHub HTTP '+response.status);
+   const files=await response.json();
+   if(!Array.isArray(files))throw new Error('ساختار پوشه معتبر نیست');
+   const images=files.filter(f=>f&&f.type==='file'&&/\\.(png|jpe?g|webp|gif)$/i.test(f.name||''))
+    .sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+   grid.querySelectorAll('.github-background').forEach(x=>x.remove());
+   const editSelect=$('editRoomBackground');
+   if(editSelect){
+    const base=[...editSelect.options].filter(o=>['dark','red','blue','green'].includes(o.value));
+    editSelect.innerHTML='';base.forEach(o=>editSelect.add(o.cloneNode(true)));
+   }
+   images.forEach(file=>{
+    const url=file.download_url||('https://raw.githubusercontent.com/'+ROOM_BACKGROUND_REPO+'/main/'+ROOM_BACKGROUND_FOLDER+'/'+encodeURIComponent(file.name));
+    const button=document.createElement('button');button.type='button';
+    button.className='room-background-choice github-background';button.dataset.bg=url;
+    button.setAttribute('aria-label','پس‌زمینه '+file.name);
+    const img=document.createElement('img');img.src=url;img.alt=file.name;img.loading='lazy';
+    button.appendChild(img);button.addEventListener('click',()=>selectRoomBackground(button));grid.appendChild(button);
+    if(editSelect)editSelect.add(new Option(file.name,url));
+   });
+   status.textContent=images.length?'پس‌زمینه‌های GitHub دریافت شدند.':'هنوز عکسی در پوشه room-backgrounds آپلود نشده است.';
+   status.style.gridColumn='1/-1';roomBackgroundsLoaded=true;
+  }catch(error){
+   console.warn('Room backgrounds could not be loaded from GitHub:',error);
+   status.textContent='دریافت عکس‌های GitHub ممکن نشد؛ پس‌زمینه‌های پیش‌فرض همچنان قابل انتخاب هستند.';
+   status.style.gridColumn='1/-1';
+  }
+ })();
+ try{await roomBackgroundsLoading;}finally{roomBackgroundsLoading=null;}
+}
+function applyAdultRoomBackground(room){
+ const view=$('adultRoomDetail');if(!view)return;
+ const value=String(room?.background||'dark');
+ if(/^https:\/\//i.test(value)){
+  view.style.backgroundImage='linear-gradient(180deg,#05060988,#05060999),url('+JSON.stringify(value)+')';
+ }else{
+  const colors={
+   dark:'radial-gradient(ellipse at 50% 0%,#26202a 0%,#0a0b10 55%,#050608 100%)',
+   red:'radial-gradient(ellipse at 50% 0%,#54171d 0%,#16090d 55%,#050608 100%)',
+   blue:'radial-gradient(ellipse at 50% 0%,#173b60 0%,#0a1422 55%,#050608 100%)',
+   green:'radial-gradient(ellipse at 50% 0%,#174b39 0%,#091710 55%,#050608 100%)'
+  };
+  view.style.backgroundImage=colors[value]||colors.dark;
+ }
+}
+function openRoomRoleInfo(){
+ const room=remoteRooms.find(x=>String(x.id)===String(activeAdultRoomId));
+ const scenario=getAllScenarios().find(x=>String(x.id)===String(room?.scenario||''));
+ const roles=Array.isArray(scenario?.roles)?scenario.roles:[];
+ $('roomRoleInfoTitle').textContent='نقش‌های '+(scenario?.name||scenario?.title||'سناریو');
+ const list=$('roomRoleInfoList');
+ if(!roles.length){
+  list.innerHTML='<div class="room-background-loading">برای این سناریو نقشی ثبت نشده است.</div>';
+  $('roomRoleInfoDescription').textContent='اطلاعات نقش‌ها برای این سناریو در دسترس نیست.';
+ }else{
+  list.innerHTML=roles.map((role,index)=>`<button type="button" data-role-index="${index}" onclick="showRoomRoleDescription(${index},this)">${safe(role.name||role.title||'نقش')}</button>`).join('');
+  showRoomRoleDescription(0,list.querySelector('button'));
+ }
+ const panel=$('roomRoleInfoPanel');panel.classList.add('open');panel.setAttribute('aria-hidden','false');
+}
+function showRoomRoleDescription(index,button){
+ const room=remoteRooms.find(x=>String(x.id)===String(activeAdultRoomId));
+ const scenario=getAllScenarios().find(x=>String(x.id)===String(room?.scenario||''));
+ const role=Array.isArray(scenario?.roles)?scenario.roles[index]:null;if(!role)return;
+ $('roomRoleInfoList').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===button));
+ $('roomRoleInfoDescription').textContent=(role.description||role.desc||'توضیحی برای این نقش ثبت نشده است.')+(role.ability?'\\n\\nتوانایی: '+role.ability:'');
+}
+function closeRoomRoleInfo(){
+ const panel=$('roomRoleInfoPanel');panel.classList.remove('open');panel.setAttribute('aria-hidden','true');
 }
 
 function closeCreateRoom(){
+ closeScenarioPicker();
  $('createRoomModal').classList.remove('open');
 }
 
@@ -4444,7 +4574,8 @@ async function loadRemoteRooms(){
    capacity:Number(r.capacity||r.max_players||10),
    scenario:r.scenario_relation||r.scenario||'',
    background:r.background||'dark',
-   prize:r.settings?.prize||0,
+   prize:r.settings?.prize||r.prize||0,
+   owner:r.owner||r.owner_user||r.created_by||'',
    players:[],
    popular:Number(r.popular||0),
    status:r.room_status||r.status||'waiting'
@@ -4585,6 +4716,7 @@ async function createRoom(){
   scenario:scenario,
   scenario_rel:scenario,
   background:$('roomBackground').value,
+  settings:settings,
   is_private:$('roomPrivate').checked
  };
 
@@ -4674,7 +4806,8 @@ function openRoom(id){
  const r=remoteRooms.find(x=>String(x.id)===String(id));if(!r)return;
  activeAdultRoomId=id;adultRoomJoined=false;data.currentRoom=id;
  $('adultRoomDetailName').textContent=r.name;
- $('adultRoomDetailMeta').innerHTML=`کد اتاق: <b>${safe(r.code||'ثبت نشده')}</b><br>ظرفیت: <b>${safe(r.capacity)} نفر</b><br>جایزه: <b>${safe(r.prize||0)} 💎</b>`;
+ $('adultRoomPrize').textContent='جایزه: '+Number(r.prize||0).toLocaleString('fa-IR')+' 💎';
+ applyAdultRoomBackground(r);
  renderAdultRoomMembers();updateRoomHeaderButtons();showPage('adultRoomDetail');
 }
 async function joinAdultRoom(silent=false){
@@ -4818,10 +4951,13 @@ function renderRoomScenarioPicker(selectedId=''){
 }
 function toggleRoomScenarioPicker(){$('editRoomScenarioGrid').classList.toggle('open');}
 function selectRoomScenario(id){$('editRoomScenario').value=id;const item=getAllScenarios().find(x=>String(x.id)===String(id));$('editRoomScenarioTrigger').textContent=item?(item.title||item.name):'انتخاب سناریو';renderRoomScenarioPicker(id);$('editRoomScenarioGrid').classList.add('open');}
-function openAdultRoomSettings(){
+async function openAdultRoomSettings(){
  if(!adultRoomJoined||!activeAdultRoomId||!isAdultRoomOwner())return;
  const r=remoteRooms.find(x=>String(x.id)===String(activeAdultRoomId));if(!r)return;
- $('editRoomBackground').value=r.background||'dark';$('editRoomPrivacy').value=String(!!r.is_private);$('editRoomPassword').value=r.room_password||'';
+ await loadRoomBackgrounds();
+ const bgSelect=$('editRoomBackground');
+ if(r.background&&/^https:\/\//i.test(String(r.background))&&!Array.from(bgSelect.options).some(o=>o.value===r.background))bgSelect.add(new Option('پس‌زمینه انتخاب‌شده',r.background));
+ bgSelect.value=r.background||'dark';$('editRoomPrivacy').value=String(!!r.is_private);$('editRoomPassword').value=r.room_password||'';
  renderRoomScenarioPicker(r.scenario||'');
  const seat=$('editRoomSeat');seat.innerHTML='<option value="auto">انتخاب خودکار</option>'+Array.from({length:Number(r.capacity)||16},(_,i)=>`<option value="${i+1}">صندلی ${i+1}</option>`).join('');
  $('adultRoomSettingsPanel').classList.add('open');
@@ -4839,6 +4975,7 @@ async function saveAdultRoomSettings(){
   const response=await fetch(PB_URL+'/api/collections/rooms/records/'+encodeURIComponent(r.id),{method:'PATCH',headers:mafiaAuthHeaders({'Content-Type':'application/json'}),body:JSON.stringify(payload)});
   const result=await response.json();if(!response.ok)throw new Error(result.message||JSON.stringify(result.data||result));
   r.background=result.background||payload.background;r.scenario=result.scenario_rel||scenario;r.is_private=result.is_private;r.room_password=result.room_password||'';
+  applyAdultRoomBackground(r);
   closeAdultRoomSettings();alert('تنظیمات اتاق ذخیره شد.');
  }catch(e){console.error(e);alert('ذخیره تنظیمات ناموفق بود: '+e.message);}
 }
