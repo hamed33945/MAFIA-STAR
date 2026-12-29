@@ -2818,7 +2818,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 
 <section class="view adult-room-detail" id="adultRoomDetail">
  <div class="adult-room-detail-top">
-  <button type="button" class="adult-room-exit" onclick="leaveAdultRoom()">خروج</button>
+  <button type="button" class="adult-room-exit" id="adultRoomExitButton" onclick="leaveAdultRoom()">خروج</button>
   <button type="button" class="adult-room-settings" id="adultRoomSettingsButton" onclick="openAdultRoomSettings()">⚙ تنظیمات</button>
   <button type="button" class="adult-room-enter" id="adultRoomEnterButton" onclick="joinAdultRoom()">ورود به اتاق</button>
  </div>
@@ -4655,10 +4655,20 @@ function renderAdultRoomMembers(){
  if(!members.length){host.innerHTML='<div class="adult-room-empty">هنوز بازیکنی وارد اتاق نشده است.</div>';return;}
  host.innerHTML=members.map(m=>`<div class="adult-room-player">${m.avatar?`<img src="${safe(m.avatar)}" alt="آواتار">`:'<div class="adult-room-player-placeholder">👤</div>'}<b>${safe(m.name||'بازیکن')}</b></div>`).join('');
 }
+function isAdultRoomOwner(){
+ const room=remoteRooms.find(x=>String(x.id)===String(activeAdultRoomId));
+ const session=readMafiaSession();
+ const playerId=String(session?.record?.id||'');
+ if(!room||!playerId)return false;
+ const owner=room.owner??room.owner_user??room.created_by??'';
+ const ownerId=String(typeof owner==='object'?(owner.id||''):owner);
+ return ownerId===playerId;
+}
 function updateRoomHeaderButtons(){
  const enter=$('adultRoomEnterButton'), settings=$('adultRoomSettingsButton');
  if(enter)enter.style.display=adultRoomJoined?'none':'inline-flex';
- if(settings)settings.classList.toggle('show',adultRoomJoined);
+ // تنظیمات فقط برای سازنده اصلی اتاق نمایش داده می‌شود.
+ if(settings)settings.classList.toggle('show',adultRoomJoined&&isAdultRoomOwner());
 }
 function openRoom(id){
  const r=remoteRooms.find(x=>String(x.id)===String(id));if(!r)return;
@@ -4692,7 +4702,7 @@ function renderRoomScenarioPicker(selectedId=''){
 function toggleRoomScenarioPicker(){$('editRoomScenarioGrid').classList.toggle('open');}
 function selectRoomScenario(id){$('editRoomScenario').value=id;const item=getAllScenarios().find(x=>String(x.id)===String(id));$('editRoomScenarioTrigger').textContent=item?(item.title||item.name):'انتخاب سناریو';renderRoomScenarioPicker(id);$('editRoomScenarioGrid').classList.add('open');}
 function openAdultRoomSettings(){
- if(!adultRoomJoined||!activeAdultRoomId)return;
+ if(!adultRoomJoined||!activeAdultRoomId||!isAdultRoomOwner())return;
  const r=remoteRooms.find(x=>String(x.id)===String(activeAdultRoomId));if(!r)return;
  $('editRoomBackground').value=r.background||'dark';$('editRoomPrivacy').value=String(!!r.is_private);$('editRoomPassword').value=r.room_password||'';
  renderRoomScenarioPicker(r.scenario||'');
@@ -5735,6 +5745,8 @@ initMafiaStarWithGuest();
   const btn=e.target.closest('button,a,[role="button"]');if(!btn)return;
   const label=(btn.innerText||btn.textContent||btn.getAttribute('aria-label')||'').trim();
   if(!/^(خروج|خروج از بازی|خروج از حساب|logout)$/i.test(label))return;
+  // دکمه خروج از اتاق باید مستقیماً تابع ترک اتاق را اجرا کند، نه پنجره خروج از بازی.
+  if(btn.id==='adultRoomExitButton'||btn.classList.contains('adult-room-exit'))return;
   e.preventDefault();e.stopImmediatePropagation();pendingExit=btn;modal.classList.add('show');modal.setAttribute('aria-hidden','false');
  },true);
  function close(){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');pendingExit=null;backDialogOpen=false}
