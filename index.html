@@ -4787,6 +4787,7 @@ async function createRoom(){
 let activeAdultRoomId=null;
 let adultRoomJoined=false;
 const adultRoomMembers={};
+let adultRoomMembersPoll=null;
 function getAdultRoomMembers(id){
  if(!adultRoomMembers[id]){try{adultRoomMembers[id]=JSON.parse(localStorage.getItem('mafiaStarRoomMembers_'+id)||'[]');}catch(e){adultRoomMembers[id]=[];}}
  return adultRoomMembers[id];
@@ -4796,8 +4797,40 @@ function renderAdultRoomMembers(){
  const host=$('adultRoomPlayers'); if(!host)return;
  const members=getAdultRoomMembers(activeAdultRoomId);
  if(!members.length){host.innerHTML='<div class="adult-room-empty">هنوز بازیکنی وارد اتاق نشده است.</div>';return;}
- host.innerHTML=members.map(m=>`<div class="adult-room-player">${m.avatar?`<img src="${safe(m.avatar)}" alt="آواتار">`:'<div class="adult-room-player-placeholder">👤</div>'}<b>${safe(m.name||'بازیکن')}</b></div>`).join('');
+ host.innerHTML=members.slice().sort((a,b)=>(Number(a.seatNumber)||999)-(Number(b.seatNumber)||999)).map(m=>`<div class="adult-room-player">${m.avatar?`<img src="${safe(m.avatar)}" alt="آواتار">`:'<div class="adult-room-player-placeholder">👤</div>'}<b>${safe(m.name||'بازیکن')}</b></div>`).join('');
 }
+async function loadAdultRoomMembers(){
+ const roomId=activeAdultRoomId;if(!roomId)return false;
+ try{
+  const query=new URLSearchParams({filter:'room="'+String(roomId).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"',expand:'user',sort:'seat_number',perPage:'200'});
+  const response=await fetch(PB_URL+'/api/collections/Participants/records?'+query.toString(),{headers:mafiaAuthHeaders({'Accept':'application/json'})});
+  if(!response.ok)throw new Error('Participants GET HTTP '+response.status);
+  const body=await response.json();
+  const records=Array.isArray(body.items)?body.items:[];
+  const members=records.filter(r=>!r.status||!['left','removed','cancelled'].includes(String(r.status).toLowerCase())).map(r=>{
+   const user=r.expand?.user||{};
+   const userId=typeof r.user==='object'?(r.user.id||''):r.user;
+   return {playerId:String(userId||''),name:user.name||r.name||'بازیکن',avatar:user.avatar||r.avatar||'',seatNumber:Number(r.seat_number)||999,participantRecordId:r.id||''};
+  });
+  adultRoomMembers[roomId]=members;saveAdultRoomMembers(roomId);
+  if(String(activeAdultRoomId)===String(roomId)){
+   const me=String(readMafiaSession()?.record?.id||'');
+   adultRoomJoined=members.some(m=>String(m.playerId)===me);
+   renderAdultRoomMembers();updateRoomHeaderButtons();
+  }
+  return true;
+ }catch(error){
+  console.error('Participants list load error:',error);
+  // اگر دریافت از سرور ممکن نبود، فهرست محلی قبلی حفظ می‌شود.
+  renderAdultRoomMembers();
+  return false;
+ }
+}
+function startAdultRoomMembersPolling(){
+ if(adultRoomMembersPoll)clearInterval(adultRoomMembersPoll);
+ adultRoomMembersPoll=setInterval(()=>{if(activeAdultRoomId)loadAdultRoomMembers();},3000);
+}
+function stopAdultRoomMembersPolling(){if(adultRoomMembersPoll){clearInterval(adultRoomMembersPoll);adultRoomMembersPoll=null;}}
 function isAdultRoomOwner(){
  const room=remoteRooms.find(x=>String(x.id)===String(activeAdultRoomId));
  const session=readMafiaSession();
@@ -4815,14 +4848,17 @@ function updateRoomHeaderButtons(){
 }
 function openRoom(id){
  const r=remoteRooms.find(x=>String(x.id)===String(id));if(!r)return;
+ stopAdultRoomMembersPolling();
  activeAdultRoomId=id;adultRoomJoined=false;data.currentRoom=id;
  $('adultRoomDetailName').textContent=r.name;
  $('adultRoomPrize').textContent='جایزه: '+Number(r.prize||0).toLocaleString('fa-IR')+' 💎';
  applyAdultRoomBackground(r);
  renderAdultRoomMembers();updateRoomHeaderButtons();showPage('adultRoomDetail');
+ loadAdultRoomMembers().then(()=>startAdultRoomMembersPolling());
 }
 async function joinAdultRoom(silent=false){
  if(!activeAdultRoomId)return false;
+ await loadAdultRoomMembers();
 
  const session=readMafiaSession();
  const playerId=String(session?.record?.id||'');
@@ -4904,6 +4940,7 @@ async function joinAdultRoom(silent=false){
 
   saveAdultRoomMembers(activeAdultRoomId);
   adultRoomJoined=true;
+  await loadAdultRoomMembers();
   renderAdultRoomMembers();
   updateRoomHeaderButtons();
 
@@ -4918,6 +4955,7 @@ async function joinAdultRoom(silent=false){
 }
 
 async function leaveAdultRoom(){
+ stopAdultRoomMembersPolling();
  // خروج فوری از نمای اتاق؛ حذف رکورد سرور طبق قانون فعلی فقط برای مدیر اتاق مجاز است.
  let serverDeleteBlocked=false;
  if(activeAdultRoomId){
