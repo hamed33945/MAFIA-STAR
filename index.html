@@ -2859,7 +2859,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 <div class="adult-room-settings-panel" id="adultRoomSettingsPanel">
  <div class="adult-room-settings-box">
   <h3>⚙ تنظیمات اتاق</h3>
-  <label>پس‌زمینه اتاق</label><select id="editRoomBackground"><option value="dark">مشکی</option><option value="red">قرمز</option><option value="blue">آبی</option><option value="green">سبز</option></select>
+  <label>پس‌زمینه اتاق</label><div class="room-background-grid edit-room-background-grid" id="editRoomBackgroundGrid"></div><input type="hidden" id="editRoomBackground" value="">
   <label>سناریو</label>
   <button type="button" class="edit-scenario-trigger" id="editRoomScenarioTrigger" onclick="toggleRoomScenarioPicker()">انتخاب سناریو</button>
   <select id="editRoomScenario" style="display:none"><option value="">انتخاب سناریو</option></select>
@@ -2898,13 +2898,8 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   </div>
 
   <label>پس‌زمینه اتاق</label>
-  <div class="room-background-grid" id="roomBackgroundGrid">
-   <button type="button" class="room-background-choice selected" data-bg="dark" onclick="selectRoomBackground(this)" aria-label="پس‌زمینه اول"><span></span></button>
-   <button type="button" class="room-background-choice" data-bg="red" onclick="selectRoomBackground(this)" aria-label="پس‌زمینه دوم"><span></span></button>
-   <button type="button" class="room-background-choice" data-bg="blue" onclick="selectRoomBackground(this)" aria-label="پس‌زمینه سوم"><span></span></button>
-   <button type="button" class="room-background-choice" data-bg="green" onclick="selectRoomBackground(this)" aria-label="پس‌زمینه چهارم"><span></span></button>
-  </div>
-  <input type="hidden" id="roomBackground" value="dark">
+  <div class="room-background-grid" id="roomBackgroundGrid"><div class="room-background-loading">در حال دریافت تصاویر PNG از GitHub...</div></div>
+  <input type="hidden" id="roomBackground" value="">
 
   <label>جایزه بازی</label>
   <input id="roomPrize" type="number" min="0"
@@ -4434,8 +4429,12 @@ function selectCreateRoomScenario(button){
 }
 function selectRoomBackground(button){
  if(!button)return;
- $('roomBackgroundGrid').querySelectorAll('.room-background-choice').forEach(x=>x.classList.toggle('selected',x===button));
- $('roomBackground').value=button.dataset.bg||'dark';
+ const url=button.dataset.bg||'';
+ if(!url)return;
+ const grid=button.closest('.room-background-grid');
+ if(grid)grid.querySelectorAll('.room-background-choice').forEach(x=>x.classList.toggle('selected',x===button));
+ if(grid?.id==='editRoomBackgroundGrid')$('editRoomBackground').value=url;
+ else $('roomBackground').value=url;
 }
 
 const ROOM_BACKGROUND_REPO='hamed33945/MAFIA-STAR';
@@ -4443,41 +4442,36 @@ const ROOM_BACKGROUND_FOLDER='images/room-backgrounds';
 let roomBackgroundsLoaded=false;
 let roomBackgroundsLoading=null;
 async function loadRoomBackgrounds(force=false){
- const grid=$('roomBackgroundGrid');if(!grid)return;
+ const grids=[$('roomBackgroundGrid'),$('editRoomBackgroundGrid')].filter(Boolean);
+ if(!grids.length)return;
  if(roomBackgroundsLoading)return roomBackgroundsLoading;
  if(roomBackgroundsLoaded&&!force)return;
  roomBackgroundsLoading=(async()=>{
-  let status=grid.querySelector('.room-background-loading');
-  if(!status){status=document.createElement('div');status.className='room-background-loading';status.textContent='در حال دریافت پس‌زمینه‌ها از GitHub...';grid.appendChild(status);}
+  grids.forEach(grid=>{grid.innerHTML='<div class="room-background-loading">در حال دریافت تصاویر PNG از GitHub...</div>';});
   try{
    const endpoint='https://api.github.com/repos/'+ROOM_BACKGROUND_REPO+'/contents/'+ROOM_BACKGROUND_FOLDER+'?ref=main';
    const response=await fetch(endpoint,{headers:{'Accept':'application/vnd.github+json'}});
    if(!response.ok)throw new Error('GitHub HTTP '+response.status);
    const files=await response.json();
    if(!Array.isArray(files))throw new Error('ساختار پوشه معتبر نیست');
-   const images=files.filter(f=>f&&f.type==='file'&&/\\.(png|jpe?g|webp|gif)$/i.test(f.name||''))
+   const images=files.filter(f=>f&&f.type==='file'&&/\.png$/i.test(f.name||''))
     .sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
-   grid.querySelectorAll('.github-background').forEach(x=>x.remove());
-   const editSelect=$('editRoomBackground');
-   if(editSelect){
-    const base=[...editSelect.options].filter(o=>['dark','red','blue','green'].includes(o.value));
-    editSelect.innerHTML='';base.forEach(o=>editSelect.add(o.cloneNode(true)));
-   }
-   images.forEach(file=>{
-    const url=file.download_url||('https://raw.githubusercontent.com/'+ROOM_BACKGROUND_REPO+'/main/'+ROOM_BACKGROUND_FOLDER+'/'+encodeURIComponent(file.name));
-    const button=document.createElement('button');button.type='button';
-    button.className='room-background-choice github-background';button.dataset.bg=url;
-    button.setAttribute('aria-label','پس‌زمینه '+file.name);
-    const img=document.createElement('img');img.src=url;img.alt=file.name;img.loading='lazy';
-    button.appendChild(img);button.addEventListener('click',()=>selectRoomBackground(button));grid.appendChild(button);
-    if(editSelect)editSelect.add(new Option(file.name,url));
+   grids.forEach(grid=>{
+    grid.innerHTML='';
+    images.forEach(file=>{
+     const url=file.download_url||('https://raw.githubusercontent.com/'+ROOM_BACKGROUND_REPO+'/main/'+ROOM_BACKGROUND_FOLDER+'/'+encodeURIComponent(file.name));
+     const button=document.createElement('button');button.type='button';
+     button.className='room-background-choice github-background';button.dataset.bg=url;
+     button.setAttribute('aria-label','پس‌زمینه '+file.name);
+     const img=document.createElement('img');img.src=url;img.alt=file.name;img.loading='lazy';
+     button.appendChild(img);button.addEventListener('click',()=>selectRoomBackground(button));grid.appendChild(button);
+    });
+    if(!images.length){const empty=document.createElement('div');empty.className='room-background-loading';empty.textContent='هیچ فایل PNG در پوشه images/room-backgrounds پیدا نشد.';grid.appendChild(empty);}
    });
-   status.textContent=images.length?'پس‌زمینه‌های GitHub دریافت شدند.':'هنوز عکسی در پوشه room-backgrounds آپلود نشده است.';
-   status.style.gridColumn='1/-1';roomBackgroundsLoaded=true;
+   roomBackgroundsLoaded=true;
   }catch(error){
    console.warn('Room backgrounds could not be loaded from GitHub:',error);
-   status.textContent='دریافت عکس‌های GitHub ممکن نشد؛ پس‌زمینه‌های پیش‌فرض همچنان قابل انتخاب هستند.';
-   status.style.gridColumn='1/-1';
+   grids.forEach(grid=>{grid.innerHTML='<div class="room-background-loading">دریافت تصاویر PNG از GitHub ناموفق بود. اتصال اینترنت و پوشه images/room-backgrounds را بررسی کن.</div>';});
   }
  })();
  try{await roomBackgroundsLoading;}finally{roomBackgroundsLoading=null;}
@@ -4666,6 +4660,10 @@ async function createRoom(){
 
  if(!scenario){
   alert('یک سناریو انتخاب کن.');
+  return;
+ }
+ if(!$('roomBackground').value){
+  alert('یک تصویر PNG از پس‌زمینه‌های GitHub انتخاب کن.');
   return;
  }
 
@@ -4956,8 +4954,9 @@ async function openAdultRoomSettings(){
  const r=remoteRooms.find(x=>String(x.id)===String(activeAdultRoomId));if(!r)return;
  await loadRoomBackgrounds();
  const bgSelect=$('editRoomBackground');
- if(r.background&&/^https:\/\//i.test(String(r.background))&&!Array.from(bgSelect.options).some(o=>o.value===r.background))bgSelect.add(new Option('پس‌زمینه انتخاب‌شده',r.background));
- bgSelect.value=r.background||'dark';$('editRoomPrivacy').value=String(!!r.is_private);$('editRoomPassword').value=r.room_password||'';
+ bgSelect.value=r.background||'';
+ $('editRoomBackgroundGrid').querySelectorAll('.room-background-choice').forEach(button=>button.classList.toggle('selected',button.dataset.bg===bgSelect.value));
+ $('editRoomPrivacy').value=String(!!r.is_private);$('editRoomPassword').value=r.room_password||'';
  renderRoomScenarioPicker(r.scenario||'');
  const seat=$('editRoomSeat');seat.innerHTML='<option value="auto">انتخاب خودکار</option>'+Array.from({length:Number(r.capacity)||16},(_,i)=>`<option value="${i+1}">صندلی ${i+1}</option>`).join('');
  $('adultRoomSettingsPanel').classList.add('open');
@@ -4968,6 +4967,7 @@ async function saveAdultRoomSettings(){
  const session=readMafiaSession();if(!session?.token){alert('نشست کاربری معتبر نیست؛ دوباره وارد بازی شو.');return;}
  const r=remoteRooms.find(x=>String(x.id)===String(activeAdultRoomId));if(!r)return;
  const scenario=$('editRoomScenario').value;if(!scenario){alert('یک سناریو انتخاب کن.');return;}
+ if(!$('editRoomBackground').value){alert('یک تصویر PNG از پس‌زمینه‌های GitHub انتخاب کن.');return;}
  const isPrivate=$('editRoomPrivacy').value==='true';const password=$('editRoomPassword').value.trim();
  if(isPrivate&&!password&&!r.room_password){alert('برای اتاق خصوصی رمز ورود تعیین کن.');return;}
  const payload={background:$('editRoomBackground').value,scenario_rel:scenario,is_private:isPrivate,room_password:isPrivate?password:''};
@@ -7018,6 +7018,22 @@ button.back-btn .back-button-art{
 @media(max-width:380px){#shopCategory .shop-category-topbar{grid-template-columns:auto minmax(0,1fr) auto;gap:4px}#shopCategory .shop-category-topbar .shop-back{font-size:11px;padding:8px 7px}#shopCategory .shop-category-topbar .shop-title{font-size:17px;padding:7px 5px}#shopCategory .shop-category-topbar .shop-wallet{font-size:8px;padding:6px 4px}#shopCategory .shop-category-topbar .shop-wallet strong{font-size:12px}}
 </style>
 
+<style id="room-clean-background-and-png-gallery">
+/* اتاق: نمایش فقط پس‌زمینه انتخابی، محتوا و دکمه‌ها؛ حذف پنل‌ها و قاب‌های تزئینی */
+#adultRoomDetail{position:relative!important;padding:12px!important;background-color:transparent!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:scroll!important}
+#adultRoomDetail .adult-room-detail-top{position:relative!important;z-index:25!important;min-height:48px}
+#adultRoomDetail .adult-room-detail-content{position:relative!important;min-height:calc(100dvh - 72px)!important;margin:0!important;padding:66px 12px 20px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#adultRoomDetail #adultRoomDetailName{position:absolute!important;top:8px!important;left:50%!important;transform:translateX(-50%)!important;width:max-content!important;max-width:70%!important;margin:0!important;text-align:center!important;color:#f4d58c!important;text-shadow:0 2px 8px #000!important}
+#adultRoomDetail .adult-room-players-title{background:transparent!important;border:0!important;box-shadow:none!important}
+#adultRoomDetail .adult-room-players{min-height:120px!important;padding:14px 4px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#adultRoomDetail .adult-room-player img,#adultRoomDetail .adult-room-player-placeholder{border-color:transparent!important;box-shadow:none!important}
+#adultRoomDetail .adult-room-prize{display:none!important}
+.room-background-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+.room-background-choice{min-width:0!important;padding:3px!important;border:1px solid #78613a!important;border-radius:9px!important;background:transparent!important}
+.room-background-choice img{width:100%!important;aspect-ratio:3/4!important;object-fit:cover!important}
+.room-background-choice.selected{border:2px solid #e5bd64!important;box-shadow:0 0 10px #e5bd6455!important}
+.room-background-loading{grid-column:1/-1!important}
+</style>
 </body>
 </html>
 
