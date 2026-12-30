@@ -2858,6 +2858,10 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   </div>
  </div>
  <button type="button" class="adult-room-info-button" aria-label="اطلاعات نقش‌های سناریو" onclick="openRoomRoleInfo()">i</button>
+ <button type="button" id="roomMicButton" class="room-mic-button" aria-pressed="false" onclick="toggleRoomMicrophone()" title="میکروفون خاموش">
+  <span class="room-mic-icon" aria-hidden="true">🎙</span><span id="roomMicLabel">میکروفون خاموش</span>
+ </button>
+ <div id="roomMicStatus" class="room-mic-status" role="status" aria-live="polite"></div>
 </section>
 <div class="room-role-info-panel" id="roomRoleInfoPanel" aria-hidden="true">
  <div class="room-role-info-box">
@@ -7132,6 +7136,56 @@ button.back-btn .back-button-art{
 #adultRoomDetail .adult-room-player img,#adultRoomDetail .adult-room-player-placeholder{width:48px!important;height:48px!important;object-fit:cover!important}
 #adultRoomDetail .adult-room-player b{max-width:100%!important;text-align:center!important;overflow-wrap:anywhere!important;font-size:12px!important}
 </style>
+
+<style id="room-microphone-ui-v1">
+#adultRoomDetail .room-mic-button{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:none;align-items:center;justify-content:center;gap:8px;min-width:154px;min-height:54px;padding:8px 18px;border:1px solid #ff7777;border-radius:999px;background:linear-gradient(145deg,#8e2020,#3b090d 72%);color:#fff;font:900 13px "Vazirmatn",sans-serif;box-shadow:0 6px 20px #000b,inset 0 1px 0 #ffffff35}
+#adultRoomDetail.room-joined .room-mic-button{display:flex}
+#adultRoomDetail .room-mic-button .room-mic-icon{font-size:23px;line-height:1}
+#adultRoomDetail .room-mic-button.is-on{border-color:#9affbb;background:linear-gradient(145deg,#20b85b,#075b2d 72%);box-shadow:0 6px 20px #000b,0 0 16px #27db7755,inset 0 1px 0 #ffffff40}
+#adultRoomDetail .room-mic-status{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 60px);transform:translateX(-50%);z-index:59;max-width:85%;padding:5px 10px;border-radius:8px;background:#080b10d9;color:#f5dfad;font:11px "Vazirmatn",sans-serif;text-align:center;pointer-events:none}
+#adultRoomDetail .room-mic-status:empty{display:none}
+</style>
+
+<script id="room-microphone-local-v1">
+let roomMicStream=null;
+let roomMicEnabled=false;
+function renderRoomMicState(){
+ const root=document.getElementById("adultRoomDetail"),button=document.getElementById("roomMicButton"),label=document.getElementById("roomMicLabel");
+ if(!root||!button||!label)return;
+ button.classList.toggle("is-on",roomMicEnabled);button.setAttribute("aria-pressed",String(roomMicEnabled));
+ button.title=roomMicEnabled?"میکروفون روشن":"میکروفون خاموش";
+ label.textContent=roomMicEnabled?"میکروفون روشن":"میکروفون خاموش";
+ root.classList.toggle("room-joined",!!adultRoomJoined&&!!activeAdultRoomId);
+}
+async function toggleRoomMicrophone(){
+ if(!activeAdultRoomId||!adultRoomJoined){alert("ابتدا وارد اتاق شو.");return;}
+ const status=document.getElementById("roomMicStatus");
+ if(roomMicEnabled){
+  if(roomMicStream)roomMicStream.getAudioTracks().forEach(track=>track.enabled=false);
+  roomMicEnabled=false;renderRoomMicState();if(status)status.textContent="میکروفون خاموش است.";return;
+ }
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("مرورگر یا اتصال فعلی دسترسی میکروفون را پشتیبانی نمی‌کند.");
+  if(!roomMicStream){roomMicStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});}
+  roomMicStream.getAudioTracks().forEach(track=>track.enabled=true);roomMicEnabled=true;renderRoomMicState();
+  if(status)status.textContent="میکروفون دستگاه فعال شد؛ اتصال صدای زنده بین بازیکنان هنوز راه‌اندازی نشده است.";
+ }catch(error){roomMicEnabled=false;renderRoomMicState();if(status)status.textContent="دسترسی میکروفون انجام نشد.";alert("فعال‌سازی میکروفون ناموفق بود. مجوز Microphone مرورگر را بررسی کن.\n"+error.message);}
+}
+function stopRoomMicrophone(){
+ if(roomMicStream){roomMicStream.getTracks().forEach(track=>track.stop());roomMicStream=null;}
+ roomMicEnabled=false;renderRoomMicState();const status=document.getElementById("roomMicStatus");if(status)status.textContent="";
+}
+const roomMicOriginalLeave=leaveAdultRoom;
+leaveAdultRoom=async function(){stopRoomMicrophone();return roomMicOriginalLeave.apply(this,arguments);};
+const roomMicOriginalOpen=openRoom;
+openRoom=function(){stopRoomMicrophone();const result=roomMicOriginalOpen.apply(this,arguments);renderRoomMicState();return result;};
+const roomMicOriginalJoin=joinAdultRoom;
+joinAdultRoom=async function(){const result=await roomMicOriginalJoin.apply(this,arguments);renderRoomMicState();return result;};
+const roomMicOriginalRender=renderAdultRoomMembers;
+renderAdultRoomMembers=function(){const result=roomMicOriginalRender.apply(this,arguments);renderRoomMicState();return result;};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&roomMicEnabled){if(roomMicStream)roomMicStream.getAudioTracks().forEach(track=>track.enabled=false);roomMicEnabled=false;renderRoomMicState();}});
+renderRoomMicState();
+</script>
 </body>
 </html>
 
