@@ -2729,6 +2729,103 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 
 <body>
 
+<style id="mafia-auth-ui">
+#mafiaAuth{position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 0%,#283044 0%,#10131d 45%,#050609 100%);overflow:auto}
+#mafiaAuth[hidden]{display:none!important}
+#mafiaAuth .auth-shell{width:min(100%,490px);margin:auto;border:1px solid #d7b56a88;border-radius:25px;padding:25px 22px;background:linear-gradient(155deg,rgba(25,28,38,.98),rgba(8,10,16,.98));box-shadow:0 25px 80px #000c,inset 0 1px #fff2;position:relative}
+#mafiaAuth .auth-brand{text-align:center;margin:0 0 5px;color:#f5d995;font-size:27px;font-weight:900;letter-spacing:1px;text-shadow:0 0 22px #d6a64a55}
+#mafiaAuth .auth-sub{text-align:center;color:#bdb6a8;font-size:12px;margin:0 0 22px}
+#mafiaAuth .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;border-radius:14px;background:#080a10;border:1px solid #ffffff12;margin-bottom:20px}
+#mafiaAuth .auth-tab{border:0;border-radius:10px;padding:12px 8px;background:transparent;color:#bcb7ad;font-weight:800}
+#mafiaAuth .auth-tab.active{background:linear-gradient(135deg,#d9b66d,#8c642c);color:#17120a;box-shadow:0 5px 18px #c69b4b33}
+#mafiaAuth .auth-form{display:grid;gap:12px}
+#mafiaAuth .auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#mafiaAuth label{display:block;color:#e8d8b3;font-size:12px;font-weight:700;margin:0 2px 5px}
+#mafiaAuth input,#mafiaAuth select{width:100%;min-width:0;border:1px solid #b99a5b55;border-radius:11px;padding:12px 13px;background:#080a10;color:#fff;font-size:14px;outline:none}
+#mafiaAuth input:focus,#mafiaAuth select:focus{border-color:#e7c77b;box-shadow:0 0 0 3px #e7c77b1c}
+#mafiaAuth input::placeholder{color:#777b85}
+#mafiaAuth select{color-scheme:dark}
+#mafiaAuth .auth-submit{width:100%;border:0;border-radius:13px;padding:13px;margin-top:5px;background:linear-gradient(135deg,#36c878,#128447);color:#fff;font-size:16px;font-weight:900;box-shadow:0 8px 24px #159b5133}
+#mafiaAuth .auth-submit:active{transform:scale(.985)}
+#mafiaAuth .auth-forgot{display:block;border:0;background:none;color:#e6c77f;text-decoration:underline;text-underline-offset:4px;font-size:12px;font-weight:700;margin:2px auto 0;padding:8px}
+#mafiaAuth .auth-note{font-size:11px;line-height:1.8;color:#aaa395;text-align:center;margin:4px 0 0}
+#mafiaAuth .auth-status{display:none;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.8;background:#151a22;color:#f5dfae;border:1px solid #b99a5b55}
+#mafiaAuth .auth-status.show{display:block}
+#mafiaAuth .auth-back{border:0;background:transparent;color:#d9bd7d;font-weight:800;padding:5px 0;text-align:right}
+@media(max-width:390px){#mafiaAuth .auth-shell{padding:20px 15px}#mafiaAuth .auth-grid{grid-template-columns:1fr 1fr}#mafiaAuth .auth-brand{font-size:23px}}
+</style>
+<section id="mafiaAuth" aria-label="ورود و ثبت نام">
+ <div class="auth-shell">
+  <h1 class="auth-brand">MAFIA STAR</h1>
+  <p class="auth-sub">به شهر مافیا خوش آمدی</p>
+  <div class="auth-tabs">
+   <button type="button" class="auth-tab active" id="authRegisterTab">ثبت‌نام</button>
+   <button type="button" class="auth-tab" id="authLoginTab">ورود به حساب کاربری</button>
+  </div>
+  <form class="auth-form" id="authRegisterForm">
+   <div class="auth-grid">
+    <div><label for="authName">نام</label><input id="authName" name="name" autocomplete="name" placeholder="نام شما" required></div>
+    <div><label for="authUsername">نام کاربری</label><input id="authUsername" name="username" autocomplete="username" placeholder="نام نمایشی در بازی" required></div>
+    <div><label for="authAge">سن</label><input id="authAge" name="age" type="number" min="13" max="100" inputmode="numeric" placeholder="سن" required></div>
+    <div><label for="authGender">جنسیت</label><select id="authGender" name="gender" required><option value="">انتخاب جنسیت</option><option value="مرد">مرد</option><option value="زن">زن</option></select></div>
+   </div>
+   <div><label for="authLanguage">زبان</label><select id="authLanguage" name="language" required><option value="">انتخاب زبان</option><option value="فارسی">فارسی</option><option value="عربی">عربی</option><option value="انگلیسی">انگلیسی</option></select></div>
+   <div><label for="authPhone">شماره موبایل</label><input id="authPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="شماره موبایل" required></div>
+   <div><label for="authPassword">رمز عبور</label><input id="authPassword" name="password" type="password" autocomplete="new-password" placeholder="رمز عبور" minlength="8" required></div>
+   <div><label for="authVerifyCode">کد تأیید موقت</label><input id="authVerifyCode" name="verificationCode" inputmode="numeric" maxlength="6" placeholder="کد ۶ رقمی" required></div>
+   <div class="auth-status" id="authRegisterStatus" role="status"></div>
+   <button class="auth-submit" type="submit">ثبت‌نام</button>
+   <p class="auth-note">کد موقت فعلی: ۱۲۳۴۵۶ — تأیید پیامکی واقعی هنوز راه‌اندازی نشده است.</p>
+  </form>
+  <form class="auth-form" id="authLoginForm" hidden>
+   <div><label for="authLoginPhone">شماره موبایل</label><input id="authLoginPhone" type="tel" inputmode="tel" autocomplete="username" placeholder="شماره موبایل" required></div>
+   <div><label for="authLoginPassword">رمز عبور</label><input id="authLoginPassword" type="password" autocomplete="current-password" placeholder="رمز عبور" required></div>
+   <div class="auth-status" id="authLoginStatus" role="status"></div>
+   <button class="auth-submit" type="submit">ورود به حساب</button>
+   <button type="button" class="auth-forgot" id="authForgotOpen">رمز عبورم را فراموش کرده‌ام</button>
+  </form>
+  <form class="auth-form" id="authForgotForm" hidden>
+   <button type="button" class="auth-back" id="authForgotBack">← بازگشت به ورود</button>
+   <div><label for="authForgotPhone">شماره موبایل حساب</label><input id="authForgotPhone" type="tel" inputmode="tel" placeholder="شماره موبایل ثبت‌شده" required></div>
+   <div class="auth-status show" id="authForgotStatus">بازیابی رمز با شماره موبایل به سامانه تأیید پیامکی نیاز دارد. این قابلیت هنوز به پیامک واقعی متصل نشده است.</div>
+   <button class="auth-submit" type="submit">درخواست بازیابی رمز</button>
+  </form>
+ </div>
+</section>
+<script id="mafia-auth-ui-script">
+(()=>{
+ const $id=id=>document.getElementById(id);
+ const registerTab=$id('authRegisterTab'),loginTab=$id('authLoginTab');
+ const registerForm=$id('authRegisterForm'),loginForm=$id('authLoginForm'),forgotForm=$id('authForgotForm');
+ function status(id,msg){const el=$id(id);el.textContent=msg;el.classList.add('show')}
+ function show(which){
+  registerForm.hidden=which!=='register';loginForm.hidden=which!=='login';forgotForm.hidden=which!=='forgot';
+  registerTab.classList.toggle('active',which==='register');loginTab.classList.toggle('active',which==='login');
+ }
+ registerTab.addEventListener('click',()=>show('register'));
+ loginTab.addEventListener('click',()=>show('login'));
+ $id('authForgotOpen').addEventListener('click',()=>show('forgot'));
+ $id('authForgotBack').addEventListener('click',()=>show('login'));
+ // The UI is intentionally not allowed to claim a successful account operation until the secure server-side registration and recovery endpoints are connected.
+ registerForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  const code=$id('authVerifyCode').value.trim();
+  if(code!=='123456'){status('authRegisterStatus','کد تأیید واردشده صحیح نیست.');return;}
+  status('authRegisterStatus','فرم کامل شد. برای ثبت امن حساب، اتصال نهایی به سرور ثبت‌نام و تولید کد رفرال باید انجام شود؛ هنوز حسابی ساخته نشده است.');
+ });
+ loginForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  status('authLoginStatus','ورود حساب در مرحله اتصال نهایی به احراز هویت PocketBase است.');
+ });
+ forgotForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  status('authForgotStatus','درخواست بازیابی ثبت نشد؛ ابتدا باید سرویس تأیید شماره موبایل و بازیابی رمز راه‌اندازی شود.');
+ });
+})();
+</script>
+
+
+
 <div id="mafiaIntro" aria-label="MAFIA STAR intro">
  <div class="intro-scene" aria-hidden="true"><div class="intro-figure mafia"></div><div class="intro-figure citizen"></div></div>
  <span class="intro-particle" style="left:18%;top:24%"></span><span class="intro-particle" style="left:78%;top:19%;animation-delay:1s"></span><span class="intro-particle" style="left:62%;top:72%;animation-delay:2s"></span>
