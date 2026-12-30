@@ -7186,6 +7186,124 @@ renderAdultRoomMembers=function(){const result=roomMicOriginalRender.apply(this,
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&roomMicEnabled){if(roomMicStream)roomMicStream.getAudioTracks().forEach(track=>track.enabled=false);roomMicEnabled=false;renderRoomMicState();}});
 renderRoomMicState();
 </script>
+
+<style id="room-player-actions-style">
+#adultRoomPlayers .adult-room-player{cursor:pointer;touch-action:manipulation}
+#adultRoomPlayers .adult-room-player:active{transform:scale(.97)}
+.player-action-overlay{position:fixed;inset:0;z-index:12000;display:none;align-items:center;justify-content:center;padding:20px;background:#000c;backdrop-filter:blur(5px)}
+.player-action-overlay.open{display:flex}
+.player-action-box{width:min(390px,92vw);padding:22px;border:1px solid #d8b66e;border-radius:22px;background:radial-gradient(circle at top,#3a2b19,#101116 72%);box-shadow:0 18px 65px #000;color:#fff0c1;text-align:center}
+.player-action-box h3{margin:0 0 18px;color:#ffe2a0;font-size:21px}
+.player-action-box button{width:100%;min-height:49px;margin:6px 0;border:1px solid #b58a46;border-radius:12px;background:linear-gradient(145deg,#292117,#101116);color:#fff0c1;font:800 15px inherit}
+.player-action-box button.primary{background:linear-gradient(135deg,#a77a32,#493014);border-color:#ffe2a0}
+.player-action-close{margin-top:10px!important;background:#17191f!important}
+.player-action-box textarea{min-height:100px}
+#roomPlayerProfileModal .profile-modal-box{max-height:90vh}
+</style>
+<div class="player-action-overlay" id="roomPlayerActionOverlay" onclick="if(event.target===this)closeRoomPlayerActions()">
+ <div class="player-action-box">
+  <h3 id="roomPlayerActionTitle">بازیکن</h3>
+  <button class="primary" type="button" onclick="roomPlayerViewProfile()">۱. دیدن پروفایل بازیکن</button>
+  <button type="button" id="roomPlayerReportButton" onclick="roomPlayerReport()">۲. گزارش بازیکن</button>
+  <button type="button" onclick="roomPlayerViewGroup()">۳. دیدن گروه بازیکن</button>
+  <button class="player-action-close" type="button" onclick="closeRoomPlayerActions()">بستن</button>
+ </div>
+</div>
+<div class="player-action-overlay" id="roomPlayerReportOverlay" onclick="if(event.target===this)closeRoomPlayerReport()">
+ <div class="player-action-box">
+  <h3>گزارش بازیکن</h3>
+  <p id="roomPlayerReportName"></p>
+  <label for="roomPlayerReportReason">دلیل گزارش</label>
+  <textarea id="roomPlayerReportReason" placeholder="دلیل گزارش را بنویسید..."></textarea>
+  <button class="primary" type="button" onclick="submitRoomPlayerReport()">ثبت گزارش</button>
+  <button class="player-action-close" type="button" onclick="closeRoomPlayerReport()">انصراف</button>
+  <small>ثبت نهایی گزارش پس از اتصال کالکشن گزارش‌ها در سرور فعال می‌شود.</small>
+ </div>
+</div>
+<div class="player-action-overlay" id="roomPlayerGroupOverlay" onclick="if(event.target===this)closeRoomPlayerGroup()">
+ <div class="player-action-box">
+  <h3>گروه بازیکن</h3>
+  <div id="roomPlayerGroupDetails"></div>
+  <button class="player-action-close" type="button" onclick="closeRoomPlayerGroup()">بستن</button>
+ </div>
+</div>
+<script id="room-player-actions-script">
+let selectedRoomActionPlayer=null;
+function openRoomPlayerActions(playerId){
+ const member=getAdultRoomMembers(activeAdultRoomId).find(x=>String(x.playerId)===String(playerId));
+ if(!member)return;
+ selectedRoomActionPlayer=member;
+ const own=String(readMafiaSession()?.record?.id||'')===String(member.playerId);
+ $('roomPlayerActionTitle').textContent=member.name||'بازیکن';
+ $('roomPlayerReportButton').style.display=own?'none':'block';
+ $('roomPlayerActionOverlay').classList.add('open');
+}
+function closeRoomPlayerActions(){$('roomPlayerActionOverlay').classList.remove('open')}
+async function roomPlayerFetchDetails(){
+ const id=String(selectedRoomActionPlayer?.playerId||'');
+ if(!id)return null;
+ return await getRoomUserRecord(id);
+}
+async function roomPlayerViewProfile(){
+ if(!selectedRoomActionPlayer)return;
+ const member=selectedRoomActionPlayer;
+ closeRoomPlayerActions();
+ const record=await roomPlayerFetchDetails();
+ const p={
+  name:record?.name||member.name||'بازیکن',
+  avatar:member.avatar||pocketBaseUserAvatar(record),
+  rank:record?.rank||'ثبت نشده',
+  group:record?.group_name||record?.group||'بدون گروه',
+  dis:record?.disconnected_count??record?.dis??0,
+  kick:record?.kick_count??record?.kick??0,
+  referral:record?.referral_code||record?.referral||'ثبت نشده',
+  games:record?.games??0,wins:record?.wins??0,losses:record?.losses??0,
+  citizenWins:record?.citizen_wins??record?.citizenWins??0,
+  mafiaWins:record?.mafia_wins??record?.mafiaWins??0,
+  independentWins:record?.independent_wins??record?.independentWins??0,
+  thirdWins:record?.third_wins??record?.thirdWins??0,
+  hours:record?.play_hours??record?.hours??0,
+  moderations:record?.moderations??0,moderationHours:record?.moderation_hours??record?.moderationHours??0,
+  league:record?.league||'ثبت نشده',joined:record?.created||'ثبت نشده',
+  kickReasons:Array.isArray(record?.kick_reasons)?record.kick_reasons:[]
+ };
+ openProfileModal(p);
+}
+function roomPlayerReport(){
+ if(!selectedRoomActionPlayer)return;
+ $('roomPlayerReportName').textContent='بازیکن: '+(selectedRoomActionPlayer.name||'بازیکن');
+ $('roomPlayerReportReason').value='';
+ closeRoomPlayerActions();
+ $('roomPlayerReportOverlay').classList.add('open');
+}
+function closeRoomPlayerReport(){$('roomPlayerReportOverlay').classList.remove('open')}
+function submitRoomPlayerReport(){
+ const reason=$('roomPlayerReportReason').value.trim();
+ if(!reason){alert('لطفاً دلیل گزارش را بنویسید.');return;}
+ alert('گزارش شما آماده شد، اما برای ثبت و ارسال آن باید کالکشن گزارش‌ها و مجوزهای آن در PocketBase ایجاد و متصل شود. در حال حاضر گزارشی به سرور ارسال نشده است.');
+}
+async function roomPlayerViewGroup(){
+ if(!selectedRoomActionPlayer)return;
+ const member=selectedRoomActionPlayer;
+ const record=await roomPlayerFetchDetails();
+ closeRoomPlayerActions();
+ const group=record?.group_name||record?.group||'بدون گروه';
+ $('roomPlayerGroupDetails').innerHTML=`<p><b>بازیکن:</b> ${safe(member.name||'بازیکن')}</p><p><b>گروه:</b> ${safe(typeof group==='object'?(group.name||group.id||'بدون گروه'):group)}</p>`;
+ $('roomPlayerGroupOverlay').classList.add('open');
+}
+function closeRoomPlayerGroup(){$('roomPlayerGroupOverlay').classList.remove('open')}
+const roomPlayerOriginalRender=renderAdultRoomMembers;
+renderAdultRoomMembers=function(){
+ const result=roomPlayerOriginalRender.apply(this,arguments);
+ const host=$('adultRoomPlayers');
+ if(host)host.querySelectorAll('.adult-room-player').forEach((node,index)=>{
+  const member=[...getAdultRoomMembers(activeAdultRoomId)].sort((a,b)=>Number(a.seatNumber||9999)-Number(b.seatNumber||9999))[index];
+  if(member?.playerId){node.setAttribute('role','button');node.setAttribute('tabindex','0');node.setAttribute('aria-label','گزینه‌های بازیکن '+(member.name||''));node.onclick=()=>openRoomPlayerActions(member.playerId);node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openRoomPlayerActions(member.playerId)}};}
+ });
+ return result;
+};
+</script>
+
 </body>
 </html>
 
