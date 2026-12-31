@@ -6971,9 +6971,18 @@ async function roomPlayerViewProfile(){
  const member=selectedRoomActionPlayer;
  closeRoomPlayerActions();
  const record=await roomPlayerFetchDetails();
+ // آواتار خریداری‌شده از رکورد حضور اتاق خوانده می‌شود؛ در صورت نبودن، آواتار حساب کاربری جایگزین است.
+ let participantAvatar='';
+ if(member.participantRecordId){
+  try{
+   const response=await fetch(PB_URL+'/api/collections/Participants/records/'+encodeURIComponent(member.participantRecordId),{headers:mafiaAuthHeaders({'Accept':'application/json'})});
+   if(response.ok){const participant=await response.json();participantAvatar=String(participant.avatar_url||'').trim()||(participant.avatar?pocketBaseFileUrl('Participants',participant,'avatar'):'');}
+  }catch(error){console.warn('Participant avatar could not be loaded for profile:',error);}
+ }
+ const profileAvatar=participantAvatar||String(member.avatar||'').trim()||pocketBaseUserAvatar(record)||'';
  const p={
-  name:record?.name||member.name||'بازیکن',
-  avatar:member.avatar||pocketBaseUserAvatar(record),
+  name:record?.player_name||member.name||record?.name||'بازیکن',
+  avatar:profileAvatar,
   rank:record?.rank||'ثبت نشده',
   group:record?.group_name||record?.group||'بدون گروه',
   dis:record?.disconnected_count??record?.dis??0,
