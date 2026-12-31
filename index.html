@@ -5096,17 +5096,22 @@ async function joinAdultRoom(silent=false){
  }
  session=readMafiaSession()||session;
  const ownAvatar=currentRoomAvatarUrl();
+ const displayName=String(session.record.player_name||data.profile?.name||session.record.name||'بازیکن').trim()||'بازیکن';
  if(existing?.participantRecordId){
   try{
-   if(ownAvatar)await saveParticipantAvatar(existing.participantRecordId,ownAvatar);
+   const patch={player_name:displayName};
+   if(ownAvatar)patch.avatar_url=ownAvatar;
+   const response=await fetch(PB_URL+'/api/collections/Participants/records/'+encodeURIComponent(existing.participantRecordId),{method:'PATCH',headers:mafiaAuthHeaders({'Content-Type':'application/json','Accept':'application/json'}),body:JSON.stringify(patch)});
+   let updated={};try{updated=await response.json();}catch(_){}
+   if(!response.ok)throw new Error(updated.message||'به‌روزرسانی نام نمایشی بازیکن در سرور ناموفق بود.');
    adultRoomJoined=true;
    await loadAdultRoomParticipants(roomId);
    renderAdultRoomMembers();updateRoomHeaderButtons();
-   if(!silent)alert('قبلاً در این اتاق ثبت شده‌ای؛ اطلاعات آواتارت به‌روزرسانی شد.');
+   if(!silent)alert('نام نمایشی و اطلاعات پروفایل شما در اتاق به‌روزرسانی شد.');
    return true;
   }catch(error){
-   console.error('Participant avatar update failed:',error);
-   alert('آواتار در رکورد Participants به‌روزرسانی نشد. مجوز Update و فیلد avatar_url را در PocketBase بررسی کن.\n'+error.message);
+   console.error('Participant profile update failed:',error);
+   alert('نام بازیکن در رکورد Participants به‌روزرسانی نشد. فیلد player_name و مجوز Update را در PocketBase بررسی کن.\n'+error.message);
    return false;
   }
  }
@@ -5114,7 +5119,7 @@ async function joinAdultRoom(silent=false){
  const occupied=new Set(members.map(m=>Number(m.seatNumber)).filter(n=>Number.isInteger(n)&&n>0));
  let seatNumber=1;while(occupied.has(seatNumber)&&seatNumber<=capacity)seatNumber++;
  if(seatNumber>capacity){alert('ظرفیت اتاق تکمیل شده است.');return false;}
- const payload={room:roomId,user:playerId,status:'waiting',seat_number:seatNumber,is_moderator:false,is_ready:false,...(ownAvatar?{avatar_url:ownAvatar}:{})};
+ const payload={room:roomId,user:playerId,player_name:displayName,status:'waiting',seat_number:seatNumber,is_moderator:false,is_ready:false,...(ownAvatar?{avatar_url:ownAvatar}:{})};
  try{
   const response=await fetch(PB_URL+'/api/collections/Participants/records',{method:'POST',headers:mafiaAuthHeaders({'Content-Type':'application/json','Accept':'application/json'}),body:JSON.stringify(payload)});
   let result={};try{result=await response.json();}catch(_){}
@@ -5122,7 +5127,6 @@ async function joinAdultRoom(silent=false){
    const details=result?.data?Object.entries(result.data).map(([field,info])=>field+': '+(info.message||JSON.stringify(info))).join('\n'):'';
    throw new Error((result?.message||'ثبت حضور بازیکن در سرور ناموفق بود.')+'\nکد پاسخ: '+response.status+(details?'\n'+details:''));
   }
-  const displayName=String(session.record.player_name||data.profile.name||session.record.name||'بازیکن').trim();
   adultRoomMembers[roomId]=[...members,{playerId,name:displayName,avatar:ownAvatar,seatNumber,participantRecordId:result.id||''}];
   adultRoomJoined=true;renderAdultRoomMembers();updateRoomHeaderButtons();
   await loadAdultRoomParticipants(roomId);
