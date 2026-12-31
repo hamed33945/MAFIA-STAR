@@ -4976,6 +4976,24 @@ function pocketBaseFileUrl(collection,record,field='avatar'){
  return `${PB_URL}/api/files/${collection}/${record.id}/${encodeURIComponent(filename)}`;
 }
 function pocketBaseUserAvatar(record){return pocketBaseFileUrl('users',record,'avatar');}
+// رکورد حساب را مستقیماً با نشست خود کاربر تازه می‌کند تا نام فایل آواتار قدیمی/خالی در localStorage باعث نمایش ندادن تصویر نشود.
+async function refreshOwnProfileAvatarFromServer(){
+ const session=readMafiaSession(),userId=String(session?.record?.id||'').trim();
+ if(!session?.token||!userId)return '';
+ try{
+  const response=await fetch(PB_URL+'/api/collections/users/records/'+encodeURIComponent(userId),{
+   headers:mafiaAuthHeaders({'Accept':'application/json'}),cache:'no-store'
+  });
+  if(!response.ok)return '';
+  const record=await response.json();
+  const latest=readMafiaSession()||session;
+  latest.record={...(latest.record||{}),...record};
+  localStorage.setItem(AUTH_KEY,JSON.stringify(latest));
+  const avatar=pocketBaseUserAvatar(record);
+  if(avatar){data.profile.avatar=avatar;save();}
+  return avatar;
+ }catch(error){console.warn('Could not refresh own profile avatar:',error);return '';}
+}
 function currentRoomAvatarUrl(){
  const session=readMafiaSession();
  const serverAvatar=pocketBaseUserAvatar(session?.record);
@@ -5622,6 +5640,8 @@ function importData(){
 
 async function init(){
  load();
+ // ابتدا آواتار واقعی حساب از PocketBase خوانده می‌شود؛ سپس پروفایل رندر می‌شود.
+ await refreshOwnProfileAvatarFromServer();
  const authRecord=readMafiaSession()?.record;
  const authenticatedDisplayName=String(authRecord?.player_name||authRecord?.name||'').trim();
  if(authenticatedDisplayName)data.profile.name=authenticatedDisplayName;
