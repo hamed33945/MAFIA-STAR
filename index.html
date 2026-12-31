@@ -5009,7 +5009,8 @@ async function loadAdultRoomParticipants(roomId=activeAdultRoomId){
    let avatar=String(record.avatar_url||'').trim();
    if(!avatar)avatar=pocketBaseUserAvatar(userRecord);
    if(!avatar&&record.avatar)avatar=pocketBaseFileUrl('Participants',record,'avatar')||String(record.avatar);
-   return {playerId:userId,name:userRecord?.name||record.player_name||record.name||'بازیکن',avatar,seatNumber:Number(record.seat_number)||9999,participantRecordId:record.id||'',created:record.created||''};
+   // نام نمایشی ثبت‌نام‌شده باید در اتاق برای همه نمایش داده شود.
+  return {playerId:userId,name:userRecord?.player_name||record.player_name||userRecord?.name||record.name||'بازیکن',avatar,seatNumber:Number(record.seat_number)||9999,participantRecordId:record.id||'',created:record.created||''};
   }));
   members.sort((a,b)=>a.seatNumber-b.seatNumber||String(a.created).localeCompare(String(b.created)));
   const unique=[],seen=new Set();
@@ -5112,7 +5113,8 @@ async function joinAdultRoom(silent=false){
    const details=result?.data?Object.entries(result.data).map(([field,info])=>field+': '+(info.message||JSON.stringify(info))).join('\n'):'';
    throw new Error((result?.message||'ثبت حضور بازیکن در سرور ناموفق بود.')+'\nکد پاسخ: '+response.status+(details?'\n'+details:''));
   }
-  adultRoomMembers[roomId]=[...members,{playerId,name:data.profile.name||session.record.name||'بازیکن',avatar:ownAvatar,seatNumber,participantRecordId:result.id||''}];
+  const displayName=String(session.record.player_name||data.profile.name||session.record.name||'بازیکن').trim();
+  adultRoomMembers[roomId]=[...members,{playerId,name:displayName,avatar:ownAvatar,seatNumber,participantRecordId:result.id||''}];
   adultRoomJoined=true;renderAdultRoomMembers();updateRoomHeaderButtons();
   await loadAdultRoomParticipants(roomId);
   if(!silent)alert('ورود به اتاق با موفقیت ثبت شد. بازیکنان دیگر نیز شما را خواهند دید.');
@@ -5602,7 +5604,8 @@ function importData(){
 async function init(){
  load();
  const authRecord=readMafiaSession()?.record;
- if(authRecord?.name&&!data.profile.name)data.profile.name=authRecord.name;
+ const authenticatedDisplayName=String(authRecord?.player_name||authRecord?.name||'').trim();
+ if(authenticatedDisplayName)data.profile.name=authenticatedDisplayName;
  if(!data.profile.avatar&&authRecord?.avatar){data.profile.avatar=pocketBaseUserAvatar(authRecord);save();}
  else if(data.profile.avatar){
   // اگر انتخاب آواتار قبلی فقط روی همین دستگاه ذخیره شده بود، آن را به حساب سرور منتقل کن.
@@ -5705,7 +5708,9 @@ function showMafiaAuth(which='login',message=''){
 async function startAuthenticatedGame(record){
  const panel=document.getElementById('mafiaAuth');
  if(panel)panel.hidden=true;
- if(record?.name){data.profile.name=record.name;}
+ // player_name همان نام کاربری انتخاب‌شده هنگام ثبت‌نام است؛ آن را به‌جای نام واقعی/مهمان نشان بده.
+ const displayName=String(record?.player_name||record?.name||'').trim();
+ if(displayName)data.profile.name=displayName;
  if(record?.avatar&&!data.profile.avatar)data.profile.avatar=pocketBaseUserAvatar(record);
  save();
  await init();
