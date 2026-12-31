@@ -3802,6 +3802,12 @@ function renderHome(){
 
 function renderProfile(){
  const p=data.profile;
+ // اولویت با فایل آواتار ذخیره‌شده در رکورد احراز هویت PocketBase است؛
+ // سپس آدرس محلی انتخاب‌شده استفاده می‌شود.
+ const ownSession=readMafiaSession();
+ const ownServerAvatar=pocketBaseUserAvatar(ownSession?.record);
+ const ownProfileAvatar=ownServerAvatar||String(p.avatar||'').trim();
+ if(ownServerAvatar && p.avatar!==ownServerAvatar){p.avatar=ownServerAvatar;}
 
  $('profileName').textContent=p.name||'بازیکن';
  $('profileRank').textContent=p.rank||'ثبت نشده';
@@ -3827,8 +3833,8 @@ function renderProfile(){
  $('profileModerationHours').textContent=p.moderationHours??0;
  const kickItems=(p.kickReasons||[]).map(x=>`<article class="profile-kick-item"><b>دلیل: ${safe(x.reason||'ثبت نشده')}</b><span>توسط: ${safe(x.by||'نامشخص')}</span><span>گروه: ${safe(x.group||'نامشخص')}</span></article>`).join('');
  $('profileKickReasons').innerHTML=kickItems||'<div class="profile-empty">هنوز سابقه کیک شدنی ثبت نشده است.</div>';
- $('profileAvatar').innerHTML=p.avatar
-  ?`<img src="${safe(p.avatar)}" alt="تصویر پروفایل">`
+ $('profileAvatar').innerHTML=ownProfileAvatar
+  ?`<img src="${safe(ownProfileAvatar)}" alt="تصویر پروفایل" onerror="this.replaceWith(document.createTextNode('👤'))">`
   :'👤';
 }
 
