@@ -4975,7 +4975,7 @@ function pocketBaseFileUrl(collection,record,field='avatar'){
  if(/^(https?:|data:|blob:)/i.test(filename))return filename;
  return `${PB_URL}/api/files/${collection}/${record.id}/${encodeURIComponent(filename)}`;
 }
-function pocketBaseUserAvatar(record){return pocketBaseFileUrl('users',record,'avatar');}
+function pocketBaseUserAvatar(record){return pocketBaseFileUrl('_pb_users_auth_',record,'avatar');}
 // رکورد حساب را مستقیماً با نشست خود کاربر تازه می‌کند تا نام فایل آواتار قدیمی/خالی در localStorage باعث نمایش ندادن تصویر نشود.
 async function refreshOwnProfileAvatarFromServer(){
  const session=readMafiaSession(),userId=String(session?.record?.id||'').trim();
