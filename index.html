@@ -3984,6 +3984,9 @@ const AVATAR_FOLDER='images/shop/avatars';
 
 function avatarOwnerKey(){
  const p=data.profile||{};
+ // شناسه ثابت حساب PocketBase مانع گم‌شدن مالکیت آواتار با تغییر نام یا خروج از اتاق می‌شود.
+ const accountId=String(readMafiaSession()?.record?.id||'').trim();
+ if(accountId)return 'user:'+accountId;
  const identity=String(p.referral||'').trim();
  const name=String(p.name||'').trim().toLocaleLowerCase('fa');
  return (identity && identity!=='MS-NEW' ? identity+'-' : '')+(name||'guest-browser');
@@ -3991,7 +3994,12 @@ function avatarOwnerKey(){
 function ownedAvatarKeys(){
  data.ownedAvatars=data.ownedAvatars||{};
  const key=avatarOwnerKey();
- if(!Array.isArray(data.ownedAvatars[key]))data.ownedAvatars[key]=[];
+ if(!Array.isArray(data.ownedAvatars[key])){
+  const p=data.profile||{},identity=String(p.referral||'').trim(),name=String(p.name||'').trim().toLocaleLowerCase('fa');
+  const legacyKey=(identity&&identity!=='MS-NEW'?identity+'-':'')+(name||'guest-browser');
+  data.ownedAvatars[key]=Array.isArray(data.ownedAvatars[legacyKey])?[...data.ownedAvatars[legacyKey]]:[];
+  save();
+ }
  return data.ownedAvatars[key];
 }
 function avatarItemKey(item){return `${item.gender}:${item.code}`;}
