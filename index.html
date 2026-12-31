@@ -6546,4 +6546,626 @@ input, textarea, select, button { font-size: max(12px, 1em); }
   box-shadow:none !important;filter:none !important;pointer-events:none !important;
 }
 /* کادر نام و رتبه در چیدمان افقی، در سمت چپ آواتار و جلوی پروفایل قرار بگیرد */
-#home .home-profile{position:absolute !important;display:flex !important;flex-direction:row !important;direction:rtl !important;align-items:center 
+#home .home-profile{position:absolute !important;display:flex !important;flex-direction:row !important;direction:rtl !important;align-items:center !important;overflow:visible !important}
+#home .home-profile .avatar-ring.home-avatar-frame{position:relative !important;z-index:3 !important;flex:none !important}
+#home .home-profile .profile-labels{
+  position:relative !important;
+  top:auto !important;right:auto !important;bottom:auto !important;left:auto !important;
+  transform:translateX(30%) !important;
+  z-index:4 !important;
+  flex:none !important;
+  margin:0 8px 0 0 !important;
+  pointer-events:none !important;
+}
+@media(max-width:600px){
+ #home nav.home-right > button.rules-image-button{width:150% !important}
+ #home .home-profile .profile-labels{transform:translateX(30%) !important}
+}
+</style>
+
+<script id="move-rules-button-under-training-final">
+(function(){
+ function placeRulesButton(){
+  const rules=document.querySelector('#home .rules-image-button');
+  const nav=document.querySelector('#home nav.home-right');
+  const training=nav && nav.querySelector('[data-home-button="training"]');
+  if(rules && nav && training && rules.parentElement!==nav){
+   training.insertAdjacentElement('afterend',rules);
+  }
+ }
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',placeRulesButton,{once:true});
+ else placeRulesButton();
+})();
+</script>
+
+
+<style id="final-profile-layer-and-rules-size-fix">
+/* جای هیچ‌کدام تغییر نکند؛ فقط قاب دور پروفایل روی پلاک نام و رتبه بیفتد */
+#home .home-profile .profile-labels{z-index:2 !important}
+#home .home-profile .avatar-ring.home-avatar-frame{z-index:5 !important}
+/* دکمه قوانین ۳۰ درصد کوچک‌تر، با حفظ نسبت تصویر و محل فعلی */
+#home nav.home-right > button.rules-image-button{
+  width:105% !important;
+  max-width:none !important;
+  flex:0 0 auto !important;
+  transform:none !important;
+}
+@media(max-width:600px){
+ #home nav.home-right > button.rules-image-button{width:105% !important}
+}
+</style>
+
+
+<style id="teen-category-image-final">
+/* کارت نوجوانان: تصویر جایگزین کامل، بدون قاب و نور قدیمی */
+#start .start-six-card.teen-image-card{
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  overflow:hidden !important;
+  position:relative !important;
+}
+#start .start-six-card.teen-image-card::before,
+#start .start-six-card.teen-image-card::after{
+  content:none !important;
+  display:none !important;
+  animation:none !important;
+  box-shadow:none !important;
+}
+#start .start-six-card.teen-image-card .teen-category-art{
+  position:absolute !important;
+  inset:0 !important;
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:none !important;
+  object-fit:fill !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+</style>
+
+
+<style id="adult-category-image-final">
+/* تصویر جدید بزرگسالان؛ شفافیت بیرون قاب و حفظ اندازه و عملکرد کارت */
+#start .adult-image-card{
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+  position:relative!important;
+}
+#start .adult-image-card::before,
+#start .adult-image-card::after{
+  content:none!important;
+  display:none!important;
+  animation:none!important;
+  box-shadow:none!important;
+}
+#start .adult-image-card .adult-category-art{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  object-fit:fill!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+</style>
+
+
+<style id="profile-frame-github-image-v1">
+/* قاب تصویری اصلی پروفایل؛ محتوا و اطلاعات بازیکن همچنان پویا هستند */
+#profile .profile-hero{
+  background-image:url('./images/profile/profile-frame.png') !important;
+  background-position:center !important;
+  background-size:100% 100% !important;
+  background-repeat:no-repeat !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  padding:clamp(18px,3vw,30px) !important;
+  overflow:visible !important;
+}
+#profile .profile-hero:after{display:none !important;content:none !important}
+#profile .profile-hero-avatar{
+  background:transparent !important;
+  border:0 !important;
+  padding:0 !important;
+  box-shadow:none !important;
+}
+#profile .profile-hero-avatar .avatar-core{
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+#profile .profile-hero-avatar img{
+  width:100% !important;height:100% !important;
+  object-fit:cover !important;border-radius:50% !important;
+}
+#profile .profile-identity{z-index:2 !important}
+#profile .profile-kicker{color:#f5cf73 !important;text-shadow:0 1px 5px #000 !important}
+#profile .profile-identity h2{color:#ffe09a !important;text-shadow:0 2px 6px #000,0 0 10px #d99c36 !important}
+#profile .profile-rank-line{
+  background:transparent !important;border:0 !important;border-radius:0 !important;
+  box-shadow:none !important;padding:10px 14px !important;color:#ffe4a3 !important;
+}
+#profile .profile-group-line{
+  background:transparent !important;border:0 !important;border-radius:0 !important;
+  box-shadow:none !important;color:#ffe3a0 !important;text-shadow:0 2px 5px #000 !important;
+}
+</style>
+
+<style id="profile-stats-box-github-image">
+/* یک تصویر مشترک برای ۱۲ کادر آمار؛ ابعاد، چیدمان و متن‌ها حفظ می‌شوند */
+#profile .profile-top-counters > div,
+#profile .profile-detailed-stats > div{
+  background-image:url('./images/profile/stats-box.png') !important;
+  background-position:center !important;
+  background-repeat:no-repeat !important;
+  background-size:100% 100% !important;
+  background-color:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+}
+</style>
+
+
+<style id="profile-kick-history-github-image">
+/* قاب تاریخچه کیک از GitHub؛ پس‌زمینه مشکی تصویر با screen محو می‌شود */
+#profile .profile-kick-history{
+  position:relative !important;
+  isolation:isolate !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  overflow:hidden !important;
+}
+#profile .profile-kick-history::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background-image:url('./images/profile/kick-history-box.png');
+  background-position:center;
+  background-repeat:no-repeat;
+  background-size:100% 100%;
+  mix-blend-mode:screen;
+  pointer-events:none;
+}
+#profile .profile-kick-history > *{position:relative;z-index:1}
+</style>
+
+
+<style id="transparent-image-categories-final">
+/* کارت‌های تصویری فروشگاه: فقط خود تصویر دیده شود؛ بدون قاب، زمینه، عنوان و افکت قبلی */
+#shopCategories .shop-category-tile.shop-image-category{
+  display:block!important;position:relative!important;min-width:0!important;min-height:0!important;
+  width:100%!important;aspect-ratio:3/4!important;height:auto!important;padding:0!important;
+  overflow:hidden!important;border:0!important;border-radius:0!important;
+  outline:0!important;background:transparent!important;box-shadow:none!important;
+  color:transparent!important;filter:none!important;animation:none!important;
+}
+#shopCategories .shop-category-tile.shop-image-category::before,
+#shopCategories .shop-category-tile.shop-image-category::after{
+  content:none!important;display:none!important;opacity:0!important;box-shadow:none!important;
+  background:none!important;animation:none!important;
+}
+#shopCategories .shop-category-tile.shop-image-category img{
+  display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;filter:none!important;mix-blend-mode:screen!important;
+  position:relative!important;z-index:1!important;pointer-events:none!important;
+}
+#shopCategories .shop-category-tile.shop-image-category:active{transform:scale(.98)!important;filter:none!important}
+
+/* شش کارت صفحه شروع: حذف کامل زمینه و قاب سیاه/افکت CSS بیرونی؛ مشکیِ حاشیه تصویر با ترکیب روشن محو می‌شود */
+#start .start-six-card{
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;outline:0!important;
+  overflow:hidden!important;filter:none!important;animation:none!important;
+}
+#start .start-six-card::before,#start .start-six-card::after{
+  content:none!important;display:none!important;opacity:0!important;
+  border:0!important;background:none!important;box-shadow:none!important;animation:none!important;
+}
+#start .start-six-card img{
+  display:block!important;width:100%!important;height:100%!important;max-width:100%!important;
+  object-fit:fill!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;filter:none!important;
+  mix-blend-mode:screen!important;position:relative!important;z-index:1!important;
+}
+#start .start-six-card:active{transform:scale(.985)!important;filter:none!important}
+
+/* دکمه‌های بازگشت تصویری: زمینه مشکی و هرگونه قاب یا افکت بیرونی شفاف باشد */
+button.back-btn{
+  border:0!important;outline:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  filter:none!important;text-shadow:none!important;
+}
+button.back-btn::before,button.back-btn::after{
+  content:none!important;display:none!important;background:none!important;
+  box-shadow:none!important;animation:none!important;
+}
+button.back-btn .back-button-art{
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;filter:none!important;mix-blend-mode:screen!important;
+}
+</style>
+
+
+<style id="shop-category-unified-header">
+#shopCategory .shop-category-topbar{direction:rtl;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:clamp(4px,1.5vw,12px);align-items:center;margin:2px 0 18px}
+#shopCategory .shop-category-topbar .shop-back{justify-self:start;white-space:nowrap;min-width:0;padding:10px clamp(8px,2.4vw,16px)}
+#shopCategory .shop-category-topbar .shop-title{justify-self:center;max-width:100%;min-width:0;text-align:center;white-space:normal;overflow-wrap:anywhere;font-size:clamp(18px,4.8vw,32px);padding:9px clamp(8px,2vw,24px)}
+#shopCategory .shop-category-topbar .shop-wallet{justify-self:end;min-width:0;max-width:100%;gap:3px;padding:8px clamp(5px,1.6vw,11px);font-size:clamp(9px,2.5vw,12px);text-align:center}
+#shopCategory .shop-category-topbar .shop-wallet strong{font-size:clamp(13px,3.8vw,18px)}
+#shopCategory>.card{min-width:0}
+@media(max-width:380px){#shopCategory .shop-category-topbar{grid-template-columns:auto minmax(0,1fr) auto;gap:4px}#shopCategory .shop-category-topbar .shop-back{font-size:11px;padding:8px 7px}#shopCategory .shop-category-topbar .shop-title{font-size:17px;padding:7px 5px}#shopCategory .shop-category-topbar .shop-wallet{font-size:8px;padding:6px 4px}#shopCategory .shop-category-topbar .shop-wallet strong{font-size:12px}}
+</style>
+
+<style id="room-clean-background-and-png-gallery">
+/* اتاق: نمایش فقط پس‌زمینه انتخابی، محتوا و دکمه‌ها؛ حذف پنل‌ها و قاب‌های تزئینی */
+#adultRoomDetail{position:relative!important;padding:12px!important;background-color:transparent!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:scroll!important}
+#adultRoomDetail .adult-room-detail-top{position:relative!important;z-index:25!important;min-height:48px}
+#adultRoomDetail .adult-room-detail-content{position:relative!important;min-height:calc(100dvh - 72px)!important;margin:0!important;padding:66px 12px 20px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#adultRoomDetail #adultRoomDetailName{position:absolute!important;top:8px!important;left:50%!important;transform:translateX(-50%)!important;width:max-content!important;max-width:70%!important;margin:0!important;text-align:center!important;color:#f4d58c!important;text-shadow:0 2px 8px #000!important}
+#adultRoomDetail .adult-room-players-title{background:transparent!important;border:0!important;box-shadow:none!important}
+#adultRoomDetail .adult-room-players{min-height:120px!important;padding:14px 4px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#adultRoomDetail .adult-room-player img,#adultRoomDetail .adult-room-player-placeholder{border-color:transparent!important;box-shadow:none!important}
+#adultRoomDetail .adult-room-prize{display:none!important}
+.room-background-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+.room-background-choice{min-width:0!important;padding:3px!important;border:1px solid #78613a!important;border-radius:9px!important;background:transparent!important}
+.room-background-choice img{width:100%!important;aspect-ratio:3/4!important;object-fit:cover!important}
+.room-background-choice.selected{border:2px solid #e5bd64!important;box-shadow:0 0 10px #e5bd6455!important}
+.room-background-loading{grid-column:1/-1!important}
+/* گالری پس‌زمینه فقط پس از لمس دکمه باز شود و اسکرول مستقل داشته باشد */
+.room-background-trigger{display:block!important;width:100%!important;margin:7px 0!important;padding:11px 14px!important;border:1px solid #a9874d!important;border-radius:10px!important;background:#15151a!important;color:#f4d58c!important;font-family:inherit!important;font-size:14px!important;font-weight:800!important}
+.room-background-grid{display:none!important;max-height: min(48vh,360px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:8px!important;border:1px solid #78613a!important;border-radius:12px!important;background:#090a0eee!important;}
+.room-background-grid.open{display:grid!important}
+.room-background-grid::-webkit-scrollbar{width:6px}
+.room-background-grid::-webkit-scrollbar-thumb{background:#a9874d;border-radius:8px}
+/* روشنایی تصویر اصلی بدون لایه تیره‌کننده */
+#adultRoomDetail{background-color:transparent!important;background-blend-mode:normal!important}
+/* فهرست بازیکنان در ستون چپ، زیر دکمه خروج */
+#adultRoomDetail .adult-room-detail-content{padding:66px 12px 20px!important}
+#adultRoomDetail .adult-room-players-title{position:absolute!important;top:66px!important;left:10px!important;width:116px!important;margin:0!important;text-align:center!important;font-size:13px!important}
+#adultRoomDetail .adult-room-players{position:absolute!important;top:96px!important;left:8px!important;width:124px!important;min-height:0!important;max-height:calc(100dvh - 150px)!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;padding:8px 4px!important}
+#adultRoomDetail .adult-room-player{width:100%!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important}
+#adultRoomDetail .adult-room-player img,#adultRoomDetail .adult-room-player-placeholder{width:48px!important;height:48px!important;object-fit:cover!important}
+#adultRoomDetail .adult-room-player b{max-width:100%!important;text-align:center!important;overflow-wrap:anywhere!important;font-size:12px!important}
+</style>
+
+<style id="room-microphone-ui-v1">
+#adultRoomDetail .room-mic-button{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:none;align-items:center;justify-content:center;gap:8px;min-width:154px;min-height:54px;padding:8px 18px;border:1px solid #ff7777;border-radius:999px;background:linear-gradient(145deg,#8e2020,#3b090d 72%);color:#fff;font:900 13px "Vazirmatn",sans-serif;box-shadow:0 6px 20px #000b,inset 0 1px 0 #ffffff35}
+#adultRoomDetail.room-joined .room-mic-button{display:flex}
+#adultRoomDetail .room-mic-button .room-mic-icon{font-size:23px;line-height:1}
+#adultRoomDetail .room-mic-button.is-on{border-color:#9affbb;background:linear-gradient(145deg,#20b85b,#075b2d 72%);box-shadow:0 6px 20px #000b,0 0 16px #27db7755,inset 0 1px 0 #ffffff40}
+#adultRoomDetail .room-mic-status{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 60px);transform:translateX(-50%);z-index:59;max-width:85%;padding:5px 10px;border-radius:8px;background:#080b10d9;color:#f5dfad;font:11px "Vazirmatn",sans-serif;text-align:center;pointer-events:none}
+#adultRoomDetail .room-mic-status:empty{display:none}
+</style>
+
+<script id="room-microphone-local-v1">
+let roomMicStream=null;
+let roomMicEnabled=false;
+function renderRoomMicState(){
+ const root=document.getElementById("adultRoomDetail"),button=document.getElementById("roomMicButton"),label=document.getElementById("roomMicLabel");
+ if(!root||!button||!label)return;
+ button.classList.toggle("is-on",roomMicEnabled);button.setAttribute("aria-pressed",String(roomMicEnabled));
+ button.title=roomMicEnabled?"میکروفون روشن":"میکروفون خاموش";
+ label.textContent=roomMicEnabled?"میکروفون روشن":"میکروفون خاموش";
+ root.classList.toggle("room-joined",!!adultRoomJoined&&!!activeAdultRoomId);
+}
+async function toggleRoomMicrophone(){
+ if(!activeAdultRoomId||!adultRoomJoined){alert("ابتدا وارد اتاق شو.");return;}
+ const status=document.getElementById("roomMicStatus");
+ if(roomMicEnabled){
+  if(roomMicStream)roomMicStream.getAudioTracks().forEach(track=>track.enabled=false);
+  roomMicEnabled=false;renderRoomMicState();if(status)status.textContent="میکروفون خاموش است.";return;
+ }
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("مرورگر یا اتصال فعلی دسترسی میکروفون را پشتیبانی نمی‌کند.");
+  if(!roomMicStream){roomMicStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});}
+  roomMicStream.getAudioTracks().forEach(track=>track.enabled=true);roomMicEnabled=true;renderRoomMicState();
+  if(status)status.textContent="میکروفون دستگاه فعال شد؛ اتصال صدای زنده بین بازیکنان هنوز راه‌اندازی نشده است.";
+ }catch(error){roomMicEnabled=false;renderRoomMicState();if(status)status.textContent="دسترسی میکروفون انجام نشد.";alert("فعال‌سازی میکروفون ناموفق بود. مجوز Microphone مرورگر را بررسی کن.\n"+error.message);}
+}
+function stopRoomMicrophone(){
+ if(roomMicStream){roomMicStream.getTracks().forEach(track=>track.stop());roomMicStream=null;}
+ roomMicEnabled=false;renderRoomMicState();const status=document.getElementById("roomMicStatus");if(status)status.textContent="";
+}
+const roomMicOriginalLeave=leaveAdultRoom;
+leaveAdultRoom=async function(){stopRoomMicrophone();return roomMicOriginalLeave.apply(this,arguments);};
+const roomMicOriginalOpen=openRoom;
+openRoom=function(){stopRoomMicrophone();const result=roomMicOriginalOpen.apply(this,arguments);renderRoomMicState();return result;};
+const roomMicOriginalJoin=joinAdultRoom;
+joinAdultRoom=async function(){const result=await roomMicOriginalJoin.apply(this,arguments);renderRoomMicState();return result;};
+const roomMicOriginalRender=renderAdultRoomMembers;
+renderAdultRoomMembers=function(){const result=roomMicOriginalRender.apply(this,arguments);renderRoomMicState();return result;};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&roomMicEnabled){if(roomMicStream)roomMicStream.getAudioTracks().forEach(track=>track.enabled=false);roomMicEnabled=false;renderRoomMicState();}});
+renderRoomMicState();
+</script>
+
+<style id="room-player-actions-style">
+#adultRoomPlayers .adult-room-player{cursor:pointer;touch-action:manipulation}
+#adultRoomPlayers .adult-room-player:active{transform:scale(.97)}
+.player-action-overlay{position:fixed;inset:0;z-index:12000;display:none;align-items:center;justify-content:center;padding:20px;background:#000c;backdrop-filter:blur(5px)}
+.player-action-overlay.open{display:flex}
+.player-action-box{width:min(390px,92vw);padding:22px;border:1px solid #d8b66e;border-radius:22px;background:radial-gradient(circle at top,#3a2b19,#101116 72%);box-shadow:0 18px 65px #000;color:#fff0c1;text-align:center}
+.player-action-box h3{margin:0 0 18px;color:#ffe2a0;font-size:21px}
+.player-action-box button{width:100%;min-height:49px;margin:6px 0;border:1px solid #b58a46;border-radius:12px;background:linear-gradient(145deg,#292117,#101116);color:#fff0c1;font:800 15px inherit}
+.player-action-box button.primary{background:linear-gradient(135deg,#a77a32,#493014);border-color:#ffe2a0}
+.player-action-close{margin-top:10px!important;background:#17191f!important}
+.player-action-box textarea{min-height:100px}
+#roomPlayerProfileModal .profile-modal-box{max-height:90vh}
+</style>
+<div class="player-action-overlay" id="roomPlayerActionOverlay" onclick="if(event.target===this)closeRoomPlayerActions()">
+ <div class="player-action-box">
+  <h3 id="roomPlayerActionTitle">بازیکن</h3>
+  <button class="primary" type="button" onclick="roomPlayerViewProfile()">۱. دیدن پروفایل بازیکن</button>
+  <button type="button" id="roomPlayerReportButton" onclick="roomPlayerReport()">۲. گزارش بازیکن</button>
+  <button type="button" onclick="roomPlayerViewGroup()">۳. دیدن گروه بازیکن</button>
+  <button class="player-action-close" type="button" onclick="closeRoomPlayerActions()">بستن</button>
+ </div>
+</div>
+<div class="player-action-overlay" id="roomPlayerReportOverlay" onclick="if(event.target===this)closeRoomPlayerReport()">
+ <div class="player-action-box">
+  <h3>گزارش بازیکن</h3>
+  <p id="roomPlayerReportName"></p>
+  <label for="roomPlayerReportReason">دلیل گزارش</label>
+  <textarea id="roomPlayerReportReason" placeholder="دلیل گزارش را بنویسید..."></textarea>
+  <button class="primary" type="button" onclick="submitRoomPlayerReport()">ثبت گزارش</button>
+  <button class="player-action-close" type="button" onclick="closeRoomPlayerReport()">انصراف</button>
+  <small>ثبت نهایی گزارش پس از اتصال کالکشن گزارش‌ها در سرور فعال می‌شود.</small>
+ </div>
+</div>
+<div class="player-action-overlay" id="roomPlayerGroupOverlay" onclick="if(event.target===this)closeRoomPlayerGroup()">
+ <div class="player-action-box">
+  <h3>گروه بازیکن</h3>
+  <div id="roomPlayerGroupDetails"></div>
+  <button class="player-action-close" type="button" onclick="closeRoomPlayerGroup()">بستن</button>
+ </div>
+</div>
+<script id="room-player-actions-script">
+let selectedRoomActionPlayer=null;
+function openRoomPlayerActions(playerId){
+ const member=getAdultRoomMembers(activeAdultRoomId).find(x=>String(x.playerId)===String(playerId));
+ if(!member)return;
+ selectedRoomActionPlayer=member;
+ const own=String(readMafiaSession()?.record?.id||'')===String(member.playerId);
+ $('roomPlayerActionTitle').textContent=member.name||'بازیکن';
+ $('roomPlayerReportButton').style.display=own?'none':'block';
+ $('roomPlayerActionOverlay').classList.add('open');
+}
+function closeRoomPlayerActions(){$('roomPlayerActionOverlay').classList.remove('open')}
+async function roomPlayerFetchDetails(){
+ const id=String(selectedRoomActionPlayer?.playerId||'');
+ if(!id)return null;
+ return await getRoomUserRecord(id);
+}
+async function roomPlayerViewProfile(){
+ if(!selectedRoomActionPlayer)return;
+ const member=selectedRoomActionPlayer;
+ closeRoomPlayerActions();
+ const record=await roomPlayerFetchDetails();
+ const p={
+  name:record?.name||member.name||'بازیکن',
+  avatar:member.avatar||pocketBaseUserAvatar(record),
+  rank:record?.rank||'ثبت نشده',
+  group:record?.group_name||record?.group||'بدون گروه',
+  dis:record?.disconnected_count??record?.dis??0,
+  kick:record?.kick_count??record?.kick??0,
+  referral:record?.referral_code||record?.referral||'ثبت نشده',
+  games:record?.games??0,wins:record?.wins??0,losses:record?.losses??0,
+  citizenWins:record?.citizen_wins??record?.citizenWins??0,
+  mafiaWins:record?.mafia_wins??record?.mafiaWins??0,
+  independentWins:record?.independent_wins??record?.independentWins??0,
+  thirdWins:record?.third_wins??record?.thirdWins??0,
+  hours:record?.play_hours??record?.hours??0,
+  moderations:record?.moderations??0,moderationHours:record?.moderation_hours??record?.moderationHours??0,
+  league:record?.league||'ثبت نشده',joined:record?.created||'ثبت نشده',
+  kickReasons:Array.isArray(record?.kick_reasons)?record.kick_reasons:[]
+ };
+ openProfileModal(p);
+}
+function roomPlayerReport(){
+ if(!selectedRoomActionPlayer)return;
+ $('roomPlayerReportName').textContent='بازیکن: '+(selectedRoomActionPlayer.name||'بازیکن');
+ $('roomPlayerReportReason').value='';
+ closeRoomPlayerActions();
+ $('roomPlayerReportOverlay').classList.add('open');
+}
+function closeRoomPlayerReport(){$('roomPlayerReportOverlay').classList.remove('open')}
+function submitRoomPlayerReport(){
+ const reason=$('roomPlayerReportReason').value.trim();
+ if(!reason){alert('لطفاً دلیل گزارش را بنویسید.');return;}
+ alert('گزارش شما آماده شد، اما برای ثبت و ارسال آن باید کالکشن گزارش‌ها و مجوزهای آن در PocketBase ایجاد و متصل شود. در حال حاضر گزارشی به سرور ارسال نشده است.');
+}
+async function roomPlayerViewGroup(){
+ if(!selectedRoomActionPlayer)return;
+ const member=selectedRoomActionPlayer;
+ const record=await roomPlayerFetchDetails();
+ closeRoomPlayerActions();
+ const group=record?.group_name||record?.group||'بدون گروه';
+ $('roomPlayerGroupDetails').innerHTML=`<p><b>بازیکن:</b> ${safe(member.name||'بازیکن')}</p><p><b>گروه:</b> ${safe(typeof group==='object'?(group.name||group.id||'بدون گروه'):group)}</p>`;
+ $('roomPlayerGroupOverlay').classList.add('open');
+}
+function closeRoomPlayerGroup(){$('roomPlayerGroupOverlay').classList.remove('open')}
+const roomPlayerOriginalRender=renderAdultRoomMembers;
+renderAdultRoomMembers=function(){
+ const result=roomPlayerOriginalRender.apply(this,arguments);
+ const host=$('adultRoomPlayers');
+ if(host)host.querySelectorAll('.adult-room-player').forEach((node,index)=>{
+  const member=[...getAdultRoomMembers(activeAdultRoomId)].sort((a,b)=>Number(a.seatNumber||9999)-Number(b.seatNumber||9999))[index];
+  if(member?.playerId){node.setAttribute('role','button');node.setAttribute('tabindex','0');node.setAttribute('aria-label','گزینه‌های بازیکن '+(member.name||''));node.onclick=()=>openRoomPlayerActions(member.playerId);node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openRoomPlayerActions(member.playerId)}};}
+ });
+ return result;
+};
+</script>
+
+</body>
+</html>
+
+
+
+<style id="profile-title-frame-final">
+/* قاب جدید عنوان پروفایل؛ حذف کامل قاب و افکت‌های CSS قبلی */
+#profile .profile-page-head .profile-heading-frame{
+  position:relative!important; isolation:isolate!important;
+  display:inline-flex!important; align-items:center!important; justify-content:center!important;
+  border:0!important; outline:0!important; background:transparent!important;
+  box-shadow:none!important; animation:none!important; filter:none!important;
+  text-shadow:none!important; overflow:visible!important;
+}
+#profile .profile-page-head .profile-heading-frame:before{
+  content:""!important; display:block!important; position:absolute!important;
+  inset:0!important; border:0!important; border-radius:0!important;
+  background:url("./images/profile/profile-title-updated.png") center/100% 100% no-repeat!important;
+  opacity:1!important; box-shadow:none!important; mix-blend-mode:screen!important;
+  z-index:-1!important; pointer-events:none!important;
+}
+#profile .profile-page-head .profile-heading-frame:after{
+  content:none!important; display:none!important; border:0!important;
+  box-shadow:none!important; animation:none!important;
+}
+</style>
+
+<style id="start-page-background-and-transparent-cards-final">
+/* پس‌زمینه تمام‌صفحه بخش شش کارت شروع بازی */
+#start.start-screen{
+  background-image:url("./images/start-page/start-page-bg.png") !important;
+  background-position:center center !important;
+  background-repeat:no-repeat !important;
+  background-size:cover !important;
+  background-color:#08090d !important;
+}
+/* حذف کامل قاب، زمینه، حاشیه و افکت CSS اطراف هر شش کارت */
+#start .start-six-card,
+#start .start-six-card.adult-image-card,
+#start .start-six-card.teen-image-card,
+#start .start-six-card.league-image-card,
+#start .start-six-card.support-image-card,
+#start .start-six-card.watch-image-card,
+#start .start-six-card.history-image-card{
+  padding:0 !important;
+  border:0 !important;
+  outline:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  filter:none !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  overflow:hidden !important;
+}
+#start .start-six-card::before,
+#start .start-six-card::after{
+  content:none !important;
+  display:none !important;
+  border:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  animation:none !important;
+  filter:none !important;
+}
+/* ترکیب Screen سیاهی بیرونی فایل کارت‌ها را با پس‌زمینه یکی می‌کند */
+#start .start-six-card > img{
+  display:block !important;
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  max-width:none !important;
+  object-fit:fill !important;
+  border:0 !important;
+  border-radius:0 !important;
+  outline:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  filter:none !important;
+  mix-blend-mode:screen !important;
+  pointer-events:none !important;
+}
+/* دکمه بازگشت نیز بدون کادر، زمینه یا سایه باقی می‌ماند */
+#start .start-back,
+#start .start-back::before,
+#start .start-back::after{
+  border:0 !important;
+  outline:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  filter:none !important;
+}
+</style>
+
+<style id="premium-avatar-store-v2">
+#shopCategory:has(.avatar-shop-shell){background:radial-gradient(ellipse at 50% 0%,#26395b 0%,#111d35 43%,#07101f 100%)!important}
+#shopCategory:has(.avatar-shop-shell) .view-head{display:none!important}
+#shopCategory:has(.avatar-shop-shell) .avatar-shop-heading{display:none!important}
+#shopCategory:has(.avatar-shop-shell)>.card{background:transparent!important;border:0!important;box-shadow:none!important;padding:10px!important}
+.avatar-shop-shell{color:#f5e6bf;padding:8px 2px 24px}
+.avatar-shop-heading{margin:0 auto 18px;max-width:520px;text-align:center;padding:15px 12px;border:1px solid #e8c879;border-radius:15px;background:linear-gradient(135deg,#182945,#0b1427 55%,#342513);color:#ffe7a7;font-size:23px;font-weight:900;letter-spacing:.3px;box-shadow:inset 0 0 18px #e6bd6430,0 8px 24px #0009;text-shadow:0 2px 12px #e7bd65aa}
+.avatar-gender-tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 18px}
+.avatar-gender-tabs button{min-height:48px;padding:12px 8px;border:1px solid #b58b45;border-radius:13px;background:linear-gradient(145deg,#172744,#0a1427);color:#f0d99f;font-weight:900;font-size:15px;box-shadow:inset 0 0 12px #d4a84a18,0 5px 15px #0008}
+.avatar-gender-tabs button.active{background:linear-gradient(145deg,#8b672e,#39270f);color:#fff3ca;border-color:#ffe3a0;box-shadow:0 0 18px #d5a64a66,inset 0 0 12px #ffe4a344}
+.avatar-shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.avatar-shop-card{position:relative;min-width:0;padding:9px 8px 11px;border:1px solid #98743c;border-radius:15px;background:linear-gradient(155deg,#1b2b47,#0b1528 72%);color:#f3dfae;box-shadow:inset 0 0 15px #d7ad5b18,0 8px 18px #0009;overflow:hidden;text-align:center}
+.avatar-shop-card.selected{border:2px solid #ffe4a0;box-shadow:0 0 18px #e9c56c88, inset 0 0 15px #d7ad5b2b}
+.avatar-image-wrap{display:block;position:relative;margin-bottom:8px}
+.avatar-shop-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid #d6b66e;background:#081225}
+.avatar-owned-check{position:absolute;top:7px;right:7px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#3bdf82,#087d43);color:#fff;font-size:18px;font-style:normal;font-weight:1000;border:2px solid #d9ffe8;box-shadow:0 2px 12px #000b}
+.avatar-active-mark{position:absolute;bottom:7px;left:5px;right:5px;padding:4px;border-radius:7px;background:#075c39e8;color:#fff;font-size:10px;font-style:normal;font-weight:900}
+.avatar-code-label,.avatar-price-label{display:block;color:#b9c6d9;font-size:10px;margin-top:5px}
+.avatar-code-box{display:block;margin:3px 0 6px;padding:6px 3px;border:1px solid #bd9857;border-radius:7px;background:#081326;color:#ffe4a1;font-size:13px;letter-spacing:.5px;overflow-wrap:anywhere}
+.avatar-price{display:block;margin-top:3px;color:#ffe08a;font-size:14px}
+.avatar-price i{font-style:normal;font-size:16px}
+.avatar-preview-panel{max-width:390px;margin:0 auto 18px;padding:14px;border:1px solid #e5c16e;border-radius:19px;background:linear-gradient(145deg,#1d304e,#091426 75%);text-align:center;box-shadow:inset 0 0 22px #d5a64a20,0 12px 30px #000b}
+.avatar-preview-panel>img{display:block;width:min(72vw,290px);height:min(72vw,290px);object-fit:cover;margin:0 auto 12px;border-radius:14px;border:2px solid #e7c77b;box-shadow:0 0 24px #d5a64a55}
+.avatar-preview-code,.avatar-preview-price{margin:8px auto;color:#f4dfae;font-weight:800}
+.avatar-preview-code b{display:inline-block;padding:5px 12px;border:1px solid #c9a45f;border-radius:7px;background:#071326;color:#ffe5a1}
+.avatar-preview-price{font-size:20px;color:#ffe09a}
+.avatar-preview-actions{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:12px}
+.avatar-preview-actions button{margin:0;min-height:46px}
+.avatar-shop-loading,.avatar-shop-empty{padding:24px 12px;text-align:center;border:1px solid #98743c;border-radius:14px;background:#0b172a;color:#e8d6ac;line-height:1.9}
+@media(min-width:650px){.avatar-shop-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* فروشگاه قبرها */
+#shopCategory:has(.grave-shop-shell){background:radial-gradient(ellipse at 50% 0%,#26395b 0%,#111d35 43%,#07101f 100%)!important}
+#shopCategory:has(.grave-shop-shell) .view-head{display:none!important}
+#shopCategory:has(.grave-shop-shell) .grave-shop-heading{display:none!important}
+#shopCategory:has(.grave-shop-shell)>.card{background:transparent!important;border:0!important;box-shadow:none!important;padding:10px!important}
+.grave-shop-shell{color:#f5e6bf;padding:8px 2px 24px}
+.grave-shop-heading{margin:0 auto 18px;max-width:520px;text-align:center;padding:15px 12px;border:1px solid #e8c879;border-radius:15px;background:linear-gradient(135deg,#182945,#0b1427 55%,#342513);color:#ffe7a7;font-size:23px;font-weight:900;box-shadow:inset 0 0 18px #e6bd6430,0 8px 24px #0009;text-shadow:0 2px 12px #e7bd65aa}
+.grave-shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grave-shop-card{position:relative;min-width:0;padding:8px;border:1px solid #98743c;border-radius:15px;background:linear-gradient(155deg,#1b2b47,#0b1528 72%);color:#f3dfae;box-shadow:inset 0 0 15px #d7ad5b18,0 8px 18px #0009;text-align:center}
+.grave-shop-card.selected{border:2px solid #ffe4a0;box-shadow:0 0 18px #e9c56c88}
+.grave-image-wrap{display:block;position:relative}.grave-shop-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid #d6b66e;background:#081225}
+.grave-code{display:block;margin:8px 0 4px;color:#ffe4a1;overflow-wrap:anywhere}.grave-price{display:block;color:#ffe09a;font-weight:900}
+.grave-preview-panel{max-width:390px;margin:0 auto 18px;padding:14px;border:1px solid #e5c16e;border-radius:19px;background:linear-gradient(145deg,#1d304e,#091426 75%);text-align:center;box-shadow:inset 0 0 22px #d5a64a20,0 12px 30px #000b}
+.grave-preview-panel>img{display:block;width:min(78vw,330px);max-height:420px;object-fit:contain;margin:0 auto 12px;border-radius:14px;border:2px solid #e7c77b;box-shadow:0 0 24px #d5a64a55}
+.grave-preview-code,.grave-preview-price{margin:8px auto;color:#f4dfae;font-weight:900}.grave-preview-price{font-size:21px;color:#ffe09a}.grave-preview-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.grave-preview-actions button{margin:0;min-height:46px}
+@media(min-width:650px){.grave-shop-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* انتخاب نام اتاق بزرگسالان */
+.room-name-trigger{display:block;width:100%;min-height:48px;margin:7px 0 14px;padding:11px 14px;border:1px solid #c9a45f;border-radius:12px;background:linear-gradient(135deg,#182943,#0a1425);color:#ffe5a1;text-align:right;font:800 16px "Vazirmatn",sans-serif}
+.room-name-picker{display:none;margin:0 0 16px;padding:12px;border:1px solid #c9a45f;border-radius:15px;background:linear-gradient(155deg,#172943,#080f1c);box-shadow:0 12px 30px #000b,inset 0 0 18px #d9b45a18}
+.room-name-picker.open{display:block}
+.room-name-picker-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #c9a45f66;color:#ffe5a1}
+.room-name-picker-head button{padding:8px 13px;border:1px solid #d56b6b;border-radius:9px;background:#501d27;color:#fff;font:800 13px "Vazirmatn",sans-serif}
+.room-name-options{display:grid;grid-template-columns:1fr;gap:9px}
+.room-name-option{width:100%;min-height:45px;padding:10px;border:1px solid #8e7547;border-radius:10px;background:#101d31;color:#f8e6bf;text-align:center;font:800 15px "Vazirmatn",sans-serif}
+.room-name-option:active,.room-name-option:focus{border-color:#ffe19a;background:#243957;outline:none}
+</style>
+
