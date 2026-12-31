@@ -2797,7 +2797,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
  const $id=id=>document.getElementById(id);
  const registerTab=$id('authRegisterTab'),loginTab=$id('authLoginTab');
  const registerForm=$id('authRegisterForm'),loginForm=$id('authLoginForm'),forgotForm=$id('authForgotForm');
- function status(id,msg){const el=$id(id);el.textContent=msg;el.classList.add('show')}
+ function status(id,msg){const el=$id(id);if(el){el.textContent=msg;el.classList.add('show')}}
  function show(which){
   registerForm.hidden=which!=='register';loginForm.hidden=which!=='login';forgotForm.hidden=which!=='forgot';
   registerTab.classList.toggle('active',which==='register');loginTab.classList.toggle('active',which==='login');
@@ -2806,21 +2806,46 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
  loginTab.addEventListener('click',()=>show('login'));
  $id('authForgotOpen').addEventListener('click',()=>show('forgot'));
  $id('authForgotBack').addEventListener('click',()=>show('login'));
- // The UI is intentionally not allowed to claim a successful account operation until the secure server-side registration and recovery endpoints are connected.
- registerForm.addEventListener('submit',e=>{
+ const normalizePhone=value=>String(value||'').replace(/[\s()-]/g,'');
+ registerForm.addEventListener('submit',async e=>{
   e.preventDefault();
-  const code=$id('authVerifyCode').value.trim();
-  if(code!=='123456'){status('authRegisterStatus','کد تأیید واردشده صحیح نیست.');return;}
-  status('authRegisterStatus','فرم کامل شد. برای ثبت امن حساب، اتصال نهایی به سرور ثبت‌نام و تولید کد رفرال باید انجام شود؛ هنوز حسابی ساخته نشده است.');
+  const name=$id('authName').value.trim(), username=$id('authUsername').value.trim();
+  const age=Number($id('authAge').value),gender=$id('authGender').value,language=$id('authLanguage').value;
+  const phone=normalizePhone($id('authPhone').value),password=$id('authPassword').value;
+  if($id('authVerifyCode').value.trim()!=='123456'){status('authRegisterStatus','کد موقت واردشده صحیح نیست.');return;}
+  if(!/^\+?[0-9]{8,15}$/.test(phone)){status('authRegisterStatus','شماره موبایل معتبر نیست.');return;}
+  if(password.length<8){status('authRegisterStatus','رمز عبور باید حداقل ۸ کاراکتر باشد.');return;}
+  const button=registerForm.querySelector('.auth-submit');button.disabled=true;
+  status('authRegisterStatus','در حال ساخت حساب در سرور...');
+  try{
+   const body={username:phone,phone,name,player_name:username,age,gender,language,password,passwordConfirm:password};
+   const response=await fetch(PB_URL+'/api/collections/users/records',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok){const details=result.data?Object.entries(result.data).map(([k,v])=>k+': '+(v.message||'نامعتبر')).join('، '):'';throw new Error((result.message||'ثبت‌نام ناموفق بود.')+(details?' '+details:''));}
+   status('authRegisterStatus','حساب ساخته شد؛ در حال ورود...');
+   const auth=await fetch(PB_URL+'/api/collections/users/auth-with-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identity:phone,password})});
+   const logged=await auth.json().catch(()=>({}));
+   if(!auth.ok||!logged.token||!logged.record)throw new Error(logged.message||'حساب ساخته شد، اما ورود خودکار انجام نشد. از بخش ورود استفاده کن.');
+   localStorage.setItem(AUTH_KEY,JSON.stringify({token:logged.token,record:logged.record}));
+   await startAuthenticatedGame(logged.record);
+  }catch(error){status('authRegisterStatus',error.message||'خطا در ثبت‌نام.');}
+  finally{button.disabled=false;}
  });
- loginForm.addEventListener('submit',e=>{
+ loginForm.addEventListener('submit',async e=>{
   e.preventDefault();
-  status('authLoginStatus','ورود حساب در مرحله اتصال نهایی به احراز هویت PocketBase است.');
+  const phone=normalizePhone($id('authLoginPhone').value),password=$id('authLoginPassword').value;
+  if(!phone||!password){status('authLoginStatus','شماره موبایل و رمز عبور را وارد کن.');return;}
+  const button=loginForm.querySelector('.auth-submit');button.disabled=true;status('authLoginStatus','در حال بررسی اطلاعات حساب...');
+  try{
+   const response=await fetch(PB_URL+'/api/collections/users/auth-with-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identity:phone,password})});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok||!result.token||!result.record)throw new Error(result.message||'شماره موبایل یا رمز عبور صحیح نیست.');
+   localStorage.setItem(AUTH_KEY,JSON.stringify({token:result.token,record:result.record}));
+   await startAuthenticatedGame(result.record);
+  }catch(error){status('authLoginStatus',error.message||'ورود ناموفق بود.');}
+  finally{button.disabled=false;}
  });
- forgotForm.addEventListener('submit',e=>{
-  e.preventDefault();
-  status('authForgotStatus','درخواست بازیابی ثبت نشد؛ ابتدا باید سرویس تأیید شماره موبایل و بازیابی رمز راه‌اندازی شود.');
- });
+ forgotForm.addEventListener('submit',e=>{e.preventDefault();status('authForgotStatus','بازیابی رمز هنوز به سرویس پیامک و درخواست تغییر رمز متصل نشده است.');});
 })();
 </script>
 
@@ -5660,464 +5685,57 @@ if ('serviceWorker' in navigator) {
 }
 
  /* ===== سیستم ثبت نام و ورود MAFIA STAR ===== */
-
-
 const AUTH_KEY = 'mafiaStarAuth';
-const GUEST_KEY = 'mafiaStarGuestCredentials';
 
-function readMafiaSession() {
-  try {
-    return JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
-  } catch (_) {
-    return null;
-  }
+function readMafiaSession(){
+ try{return JSON.parse(localStorage.getItem(AUTH_KEY)||'null');}catch(_){return null;}
 }
-
-function mafiaAuthHeaders(extra = {}) {
-  const session = readMafiaSession();
-  return {
-    ...extra,
-    ...(session && session.token ? { Authorization: session.token } : {})
-  };
+function mafiaAuthHeaders(extra={}){
+ const session=readMafiaSession();
+ return {...extra,...(session?.token?{Authorization:session.token}:{})};
 }
-
-async function ensureMafiaGuestSession() {
-  let session = readMafiaSession();
-
-  // First try to renew an existing guest or regular account session.
-  if (session && session.token) {
-    try {
-      const refreshed = await fetch(PB_URL + '/api/collections/users/auth-refresh', {
-        method: 'POST',
-        headers: mafiaAuthHeaders({ 'Content-Type': 'application/json' })
-      });
-      const body = await refreshed.json();
-      if (refreshed.ok && body.token && body.record) {
-        session = { token: body.token, record: body.record };
-        localStorage.setItem(AUTH_KEY, JSON.stringify(session));
-        data.profile.name = body.record.name || data.profile.name || 'بازیکن';
-        save();
-        return session;
-      }
-    } catch (error) {
-      console.warn('Auth refresh failed:', error);
-    }
-  }
-
-  // Re-authenticate the previously created guest if its token expired.
-  let credentials = null;
-  try {
-    credentials = JSON.parse(localStorage.getItem(GUEST_KEY) || 'null');
-  } catch (_) {}
-
-  if (credentials && credentials.username && credentials.password) {
-    try {
-      const loginResponse = await fetch(PB_URL + '/api/collections/users/auth-with-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          identity: credentials.username,
-          password: credentials.password
-        })
-      });
-      const loginBody = await loginResponse.json();
-      if (loginResponse.ok && loginBody.token && loginBody.record) {
-        session = { token: loginBody.token, record: loginBody.record };
-        localStorage.setItem(AUTH_KEY, JSON.stringify(session));
-        data.profile.name = loginBody.record.name || 'مهمان';
-        save();
-        return session;
-      }
-    } catch (error) {
-      console.warn('Guest re-login failed:', error);
-    }
-  }
-
-  // Create a unique guest auth record for this browser/device.
-  const randomPart = (window.crypto && crypto.randomUUID)
-    ? crypto.randomUUID().replace(/-/g, '').slice(0, 20)
-    : (Date.now().toString(36) + Math.random().toString(36).slice(2, 14));
-  const username = 'guest_' + randomPart;
-  const password = 'Gst!' + randomPart + 'a9Z#';
-  const guestName = (data && data.profile && data.profile.name)
-    ? data.profile.name
-    : 'مهمان';
-
-  const createResponse = await fetch(PB_URL + '/api/collections/users/records', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      username,
-      phone: 'guest_' + randomPart,
-      name: guestName,
-      // The PocketBase users collection requires age and gender.
-      // Guest accounts receive safe placeholder profile values until the
-      // player chooses to complete their profile later.
-      age: 18,
-      gender: 'مرد',
-      operating_system: /Android/i.test(navigator.userAgent) ? 'android' :
-        (/iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'ios' : 'pc'),
-      language: 'fa',
-      password,
-      passwordConfirm: password
-    })
-  });
-  const createBody = await createResponse.json();
-
-  if (!createResponse.ok) {
-    const details = createBody.data
-      ? Object.entries(createBody.data).map(([field, info]) =>
-          field + ': ' + (info.message || JSON.stringify(info))
-        ).join(' | ')
-      : '';
-    throw new Error(
-      'ساخت حساب مهمان در سرور انجام نشد: ' +
-      (createBody.message || createResponse.status) +
-      (details ? ' — ' + details : '') +
-      '. قوانین ساخت کالکشن users و فیلدهای اجباری آن باید بررسی شود.'
-    );
-  }
-
-  localStorage.setItem(GUEST_KEY, JSON.stringify({ username, password }));
-
-  const loginResponse = await fetch(PB_URL + '/api/collections/users/auth-with-password', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ identity: username, password })
-  });
-  const loginBody = await loginResponse.json();
-
-  if (!loginResponse.ok || !loginBody.token || !loginBody.record) {
-    throw new Error(loginBody.message || 'حساب مهمان ساخته شد اما ورود خودکار ناموفق بود.');
-  }
-
-  session = { token: loginBody.token, record: loginBody.record };
-  localStorage.setItem(AUTH_KEY, JSON.stringify(session));
-  data.profile.name = loginBody.record.name || guestName || 'مهمان';
-  save();
-  return session;
+function showMafiaAuth(which='login',message=''){
+ const panel=document.getElementById('mafiaAuth');
+ if(!panel)return;
+ panel.hidden=false;
+ const tab=document.getElementById(which==='register'?'authRegisterTab':'authLoginTab');
+ if(tab)tab.click();
+ if(message){const id=which==='register'?'authRegisterStatus':'authLoginStatus';const el=document.getElementById(id);if(el){el.textContent=message;el.classList.add('show');}}
 }
-
-
-function authRequest(path, options = {}) {
-  return fetch(PB_URL + path, {
-    ...options,
-    headers: {
-      ...(options.headers || {})
-    }
-  }).then(async response => {
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        result.message || 'خطا در ارتباط با سرور'
-      );
-    }
-
-    return result;
-  });
+async function startAuthenticatedGame(record){
+ const panel=document.getElementById('mafiaAuth');
+ if(panel)panel.hidden=true;
+ if(record?.name){data.profile.name=record.name;}
+ if(record?.avatar&&!data.profile.avatar)data.profile.avatar=pocketBaseUserAvatar(record);
+ save();
+ await init();
 }
-
-function authPanel() {
-  if (document.getElementById('mafiaAuthPanel')) return;
-
-  const box = document.createElement('div');
-  box.id = 'mafiaAuthPanel';
-
-  box.style.cssText = `
-    position:fixed;
-    inset:0;
-    z-index:99999;
-    background:#08090d;
-    overflow:auto;
-    padding:20px;
-    direction:rtl;
-    font-family:Tahoma;
-    color:white;
-  `;
-
-  box.innerHTML = `
-    <div style="
-      max-width:450px;
-      margin:20px auto;
-      padding:22px;
-      border:1px solid #e7c77b;
-      border-radius:20px;
-      background:#15151b;
-      box-shadow:0 0 30px #000;
-    ">
-
-      <h2 style="text-align:center;color:#ffe8ad">
-        MAFIA STAR
-      </h2>
-
-      <div style="display:flex;gap:8px">
-        <button onclick="authMode('register')" style="flex:1;padding:12px">
-          ثبت نام
-        </button>
-        <button onclick="authMode('login')" style="flex:1;padding:12px">
-          ورود
-        </button>
-      </div>
-
-      <div id="authRegister">
-
-        <label>نام بازیکن</label>
-        <input id="authName" placeholder="نام نمایشی">
-
-        <label>شماره موبایل</label>
-        <input id="authPhone" type="tel" placeholder="شماره موبایل">
-
-        <label>رمز عبور</label>
-        <input id="authPassword" type="password" placeholder="رمز عبور">
-
-        <label>تکرار رمز عبور</label>
-        <input id="authPassword2" type="password">
-
-        <label>سن</label>
-        <input id="authAge" type="number" min="1">
-
-        <label>جنسیت</label>
-        <select id="authGender">
-          <option value="مرد">مرد</option>
-          <option value="زن">زن</option>
-        </select>
-
-        <label>سیستم عامل</label>
-        <select id="authOS">
-          <option value="android">Android</option>
-          <option value="ios">iOS</option>
-          <option value="pc">PC</option>
-        </select>
-
-        <label>زبان</label>
-        <select id="authLanguage">
-          <option value="fa">فارسی</option>
-          <option value="ar">عربی</option>
-          <option value="en">English</option>
-        </select>
-
-        <label>تصویر پروفایل (اختیاری)</label>
-        <input id="authAvatar" type="file" accept="image/*">
-
-        <button onclick="authRegister()" style="
-          width:100%;
-          margin-top:18px;
-          padding:14px;
-          background:#b8893d;
-          color:#111;
-          font-weight:bold;
-          border:0;
-          border-radius:12px;
-        ">ساخت حساب کاربری</button>
-      </div>
-
-      <div id="authLogin" style="display:none">
-
-        <label>شماره موبایل</label>
-        <input id="loginPhone" type="tel">
-
-        <label>رمز عبور</label>
-        <input id="loginPassword" type="password">
-
-        <button onclick="authLogin()" style="
-          width:100%;
-          margin-top:18px;
-          padding:14px;
-          background:#b8893d;
-          color:#111;
-          font-weight:bold;
-          border:0;
-          border-radius:12px;
-        ">ورود به بازی</button>
-      </div>
-
-      <p id="authMessage" style="
-        text-align:center;
-        line-height:2;
-        color:#ffe8ad;
-      "></p>
-
-    </div>
-  `;
-
-  document.body.appendChild(box);
-}
-
-function authMode(mode) {
-  document.getElementById('authRegister').style.display =
-    mode === 'register' ? 'block' : 'none';
-
-  document.getElementById('authLogin').style.display =
-    mode === 'login' ? 'block' : 'none';
-
-  document.getElementById('authMessage').textContent = '';
-}
-
-async function authRegister() {
-  const name = document.getElementById('authName').value.trim();
-  const phone = document.getElementById('authPhone').value.trim();
-  const password = document.getElementById('authPassword').value;
-  const password2 = document.getElementById('authPassword2').value;
-  const age = Number(document.getElementById('authAge').value);
-  const gender = document.getElementById('authGender').value;
-  const os = document.getElementById('authOS').value;
-  const language = document.getElementById('authLanguage').value;
-  const avatar = document.getElementById('authAvatar').files[0];
-
-  const message = document.getElementById('authMessage');
-
-  if (!name || !phone || !password || !age) {
-    message.textContent = 'تمام فیلدهای ضروری را تکمیل کن.';
-    return;
-  }
-
-  if (password.length < 8) {
-    message.textContent = 'رمز عبور باید حداقل ۸ کاراکتر باشد.';
-    return;
-  }
-
-  if (password !== password2) {
-    message.textContent = 'رمزهای عبور یکسان نیستند.';
-    return;
-  }
-
-  if (!/^[0-9+]{8,15}$/.test(phone)) {
-    message.textContent = 'شماره موبایل معتبر نیست.';
-    return;
-  }
-
-  message.textContent = 'در حال ساخت حساب...';
-
-  try {
-    const form = new FormData();
-
-    form.append('username', phone);
-    form.append('phone', phone);
-    form.append('name', name);
-    form.append('age', age);
-    form.append('gender', gender);
-    form.append('operating_system', os);
-    form.append('language', language);
-    form.append('password', password);
-    form.append('passwordConfirm', password2);
-
-    if (avatar) {
-      form.append('avatar', avatar);
-    }
-
-    await authRequest('/api/collections/users/records', {
-      method: 'POST',
-      body: form
-    });
-
-    message.textContent = 'حساب ساخته شد؛ در حال ورود...';
-
-    document.getElementById('loginPhone').value = phone;
-    document.getElementById('loginPassword').value = password;
-
-    authMode('login');
-    await authLogin();
-
-  } catch (error) {
-    message.textContent = error.message;
-  }
-}
-
-async function authLogin() {
-  const phone = document.getElementById('loginPhone').value.trim();
-  const password = document.getElementById('loginPassword').value;
-  const message = document.getElementById('authMessage');
-
-  if (!phone || !password) {
-    message.textContent = 'شماره موبایل و رمز عبور را وارد کن.';
-    return;
-  }
-
-  message.textContent = 'در حال ورود...';
-
-  try {
-    const result = await authRequest(
-      '/api/collections/users/auth-with-password',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          identity: phone,
-          password: password
-        })
-      }
-    );
-
-    localStorage.setItem(AUTH_KEY, JSON.stringify({
-      token: result.token,
-      record: result.record
-    }));
-
-    data.profile.name = result.record.name || 'بازیکن';
-    if(result.record.avatar&&!data.profile.avatar)data.profile.avatar=pocketBaseUserAvatar(result.record);
-    save();
-    renderHome();
-    renderProfile();
-
-    document.getElementById('mafiaAuthPanel').remove();
-
-  } catch (error) {
-    message.textContent = error.message;
-  }
-}
-
-function authLogout() {
+async function validateMafiaSession(){
+ const session=readMafiaSession();
+ if(!session?.token||!session?.record){localStorage.removeItem(AUTH_KEY);showMafiaAuth('login');return null;}
+ try{
+  const response=await fetch(PB_URL+'/api/collections/users/auth-refresh',{method:'POST',headers:mafiaAuthHeaders({'Content-Type':'application/json'})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.token||!result.record)throw new Error(result.message||'نشست کاربری معتبر نیست.');
+  const renewed={token:result.token,record:result.record};
+  localStorage.setItem(AUTH_KEY,JSON.stringify(renewed));
+  return renewed;
+ }catch(error){
   localStorage.removeItem(AUTH_KEY);
-  location.reload();
+  showMafiaAuth('login','نشست قبلی منقضی شده است؛ دوباره وارد حساب شو.');
+  return null;
+ }
 }
-
-function checkMafiaAuth() {
-  const saved = localStorage.getItem(AUTH_KEY);
-
-  if (!saved) {
-    authPanel();
-    return;
-  }
-
-  try {
-    const session = JSON.parse(saved);
-
-    if (!session.token || !session.record) {
-      localStorage.removeItem(AUTH_KEY);
-      authPanel();
-    } else {
-      data.profile.name =
-        session.record.name || data.profile.name;
-
-      save();
-      renderHome();
-      renderProfile();
-    }
-
-  } catch (error) {
-    localStorage.removeItem(AUTH_KEY);
-    authPanel();
-  }
+async function authLogout(){
+ localStorage.removeItem(AUTH_KEY);
+ location.reload();
 }
-
 /* ===== پایان سیستم ثبت نام و ورود ===== */
-async function initMafiaStarWithGuest() {
-  try {
-    await ensureMafiaGuestSession();
-    console.info('MAFIA STAR guest session is ready.');
-  } catch (error) {
-    console.error('Guest account setup failed:', error);
-    setTimeout(() => {
-      alert('ورود خودکار مهمان به سرور ناموفق بود.\\n' + error.message);
-    }, 700);
-  }
-  await init();
+async function initMafiaStarWithAuth(){
+ const session=await validateMafiaSession();
+ if(session){await startAuthenticatedGame(session.record);}
 }
-
-initMafiaStarWithGuest();
+initMafiaStarWithAuth();
 </script>
 
 <style>
