@@ -1741,6 +1741,13 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 
 
 
+/* تیم ارتش نازی در سناریوی ارتش نازی */
+.team-nazi .role-front,.role-flip.team-nazi .role-back{border-color:#d5a900!important;box-shadow:0 0 4px #ffd21f,0 0 12px #d5a90099,0 0 20px #a8790080,0 8px 22px #000b!important;animation:naziYellowFrame 2.4s ease-in-out infinite alternate!important}
+@keyframes naziYellowFrame{from{box-shadow:0 0 3px #b88a00,0 0 8px #d5a90066,0 8px 22px #000b}to{box-shadow:0 0 6px #ffe45c,0 0 15px #ffd21fbb,0 0 22px #d5a90088,0 8px 22px #000b}}
+.team-title-mafia{border-right-color:#d51f32!important;color:#ff6470!important;background:linear-gradient(90deg,transparent,#65151c88)!important}
+.team-title-nazi{border-right-color:#e0b500!important;color:#ffe36a!important;background:linear-gradient(90deg,transparent,#66500088)!important}
+.team-title-citizen,.team-title-citizen-support{border-right-color:#13b875!important;color:#70efb2!important;background:linear-gradient(90deg,transparent,#075b3a88)!important}
+
 /* فروشگاه MAFIA STAR */
 .shop-topbar{display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:center;gap:9px;margin:2px 0 22px;position:relative}
 .shop-back{justify-self:start;border:1px solid #b58a45;border-radius:12px;padding:11px 14px;background:linear-gradient(145deg,#24201a,#090a0f);color:#fff;font-weight:900;font-size:14px;box-shadow:0 0 12px #d5a64a33}
@@ -3182,15 +3189,18 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   <button class="rules-button" id="scenarioRulesButton" onclick="toggleScenarioRules()">📜 قوانین سناریو</button>
   <div class="rules-box" id="scenarioRules"></div>
 
-  <div class="roles-section">
-   <h3 class="roles-section-title">🔴 تیم مافیا</h3>
+  <div class="roles-section" id="scenarioRoleSections">
+   <h3 class="roles-section-title team-title-mafia">🔴 تیم مافیا</h3>
    <div class="roles-grid" id="mafiaScenarioRoles"></div>
 
-   <h3 class="roles-section-title">🟢 تیم شهروند</h3>
+   <h3 class="roles-section-title team-title-nazi" id="otherTeamTitle">🟡 تیم ارتش نازی</h3>
+   <div class="roles-grid" id="otherScenarioRoles"></div>
+
+   <h3 class="roles-section-title team-title-citizen">🟢 تیم شهروندان</h3>
    <div class="roles-grid" id="citizenScenarioRoles"></div>
 
-   <h3 class="roles-section-title" id="otherTeamTitle">🟣 سایر نقش‌ها</h3>
-   <div class="roles-grid" id="otherScenarioRoles"></div>
+   <h3 class="roles-section-title team-title-citizen-support" id="naziSupportTitle">🟢 بخش نقش مکمل شهروندی</h3>
+   <div class="roles-grid" id="naziSupportRoles"></div>
   </div>
  </div>
 </section>
@@ -3298,12 +3308,15 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 
 <section class="view" id="settings">
  <div class="view-head"><h2>تنظیمات</h2><button class="back-btn" onclick="showPage('home')"><img class="back-button-art" src="./images/icons/back.png" alt="بازگشت"></button></div>
- <div class="card">
-  <h3>تنظیمات حساب</h3>
-  <button class="gold-btn" onclick="showPage('profile')">پروفایل من</button>
-  <button class="back-btn" onclick="showPage('history')">تاریخچه بازی‌ها</button>
-  <div class="music-state" id="musicStatus">موسیقی پس‌زمینه در صورت اجازه مرورگر پخش می‌شود.</div>
-  <button class="back-btn" onclick="adminLogin()">ورود مدیر</button>
+ <div class="card settings-card">
+  <div class="setting-row setting-volume"><div class="setting-name">۱. صدای بازیکن</div><div class="setting-control"><input id="playerVolume" class="volume-slider" type="range" min="0" max="100" value="70" aria-label="صدای بازیکن"><span id="playerVolumeValue">۷۰٪</span></div></div>
+  <div class="setting-row"><div class="setting-name">۲. گرافیک</div><div class="setting-options"><button type="button" data-setting="graphicsMode" data-value="normal" onclick="chooseGameSetting('graphicsMode','normal')">عادی <span class="setting-check">✓</span></button><button type="button" data-setting="graphicsMode" data-value="advanced" onclick="chooseGameSetting('graphicsMode','advanced')">پیشرفته <span class="setting-check">✓</span></button></div></div>
+  <div class="setting-row"><div class="setting-name">۳. موسیقی پس‌زمینه</div><div class="setting-options"><button type="button" data-setting="music" data-value="on" onclick="chooseGameSetting('music','on')">روشن <span class="setting-check">✓</span></button><button type="button" data-setting="music" data-value="off" onclick="chooseGameSetting('music','off')">خاموش <span class="setting-check">✓</span></button></div></div>
+  <div class="setting-row"><div class="setting-name">۴. لرزش گوشی زمان اتفاقات مهم</div><div class="setting-options"><button type="button" data-setting="vibration" data-value="on" onclick="chooseGameSetting('vibration','on')">روشن <span class="setting-check">✓</span></button><button type="button" data-setting="vibration" data-value="off" onclick="chooseGameSetting('vibration','off')">خاموش <span class="setting-check">✓</span></button></div></div>
+  <div class="setting-row"><div class="setting-name">۵. کیفیت گرافیک</div><div class="setting-options"><button type="button" data-setting="graphicsQuality" data-value="low" onclick="chooseGameSetting('graphicsQuality','low')">کم <span class="setting-check">✓</span></button><button type="button" data-setting="graphicsQuality" data-value="medium" onclick="chooseGameSetting('graphicsQuality','medium')">متوسط <span class="setting-check">✓</span></button><button type="button" data-setting="graphicsQuality" data-value="high" onclick="chooseGameSetting('graphicsQuality','high')">زیاد <span class="setting-check">✓</span></button></div></div>
+  <div class="setting-row"><div class="setting-name">۶. نمایش آنلاین بودن</div><div class="setting-options"><button type="button" data-setting="onlineVisibility" data-value="on" onclick="chooseGameSetting('onlineVisibility','on')">روشن <span class="setting-check">✓</span></button><button type="button" data-setting="onlineVisibility" data-value="off" onclick="chooseGameSetting('onlineVisibility','off')">خاموش <span class="setting-check">✓</span></button></div></div>
+  <button type="button" class="settings-save-btn" onclick="saveGameSettings()">ثبت تغییرات</button>
+  <div class="music-state" id="musicStatus" aria-live="polite"></div>
  </div>
 </section>
 
@@ -4349,6 +4362,9 @@ function teamType(team){
  if(t.includes('شهروند')||t.includes('citizen')||t.includes('town')){
   return 'citizen';
  }
+ if(t.includes('نازی')||t.includes('ارتش')||t.includes('nazi')){
+  return 'nazi';
+ }
 
  return 'other';
 }
@@ -4361,7 +4377,7 @@ function makeRoleCard(role){
  const team=role.team||'مشخص نشده';
 
  return `
-  <div class="role-flip ${teamType(team)=='mafia'?'team-mafia':teamType(team)=='citizen'?'team-citizen':'team-other'}" role="button" tabindex="0" onclick="flipRoleCard(this)">
+  <div class="role-flip ${teamType(team)=='mafia'?'team-mafia':teamType(team)=='citizen'?'team-citizen':teamType(team)=='nazi'?'team-nazi':'team-other'}" role="button" tabindex="0" onclick="flipRoleCard(this)">
    <div class="role-flip-inner">
 
     <div class="role-face role-front ${image?'has-image':'no-image'}">
@@ -4478,11 +4494,11 @@ function openScenario(id){
  if(!s)return;
 
  currentScenario=id;
-
- $('scenarioDetailTitle').textContent=s.name||s.title||'جزئیات سناریو';
+ const scenarioName=s.name||s.title||'جزئیات سناریو';
+ const isNaziScenario=String(scenarioName).includes('ارتش نازی');
+ $('scenarioDetailTitle').textContent=scenarioName;
 
  const scenarioImage=$('scenarioDetailImage');
-
  if(s.image){
   scenarioImage.src=s.image;
   scenarioImage.style.display='block';
@@ -4491,62 +4507,47 @@ function openScenario(id){
   scenarioImage.removeAttribute('src');
   scenarioImage.style.display='none';
  }
-
  $('scenarioDetailDesc').textContent=s.desc||s.description||'';
  $('scenarioPlayers').textContent=s.players||'مشخص نشده';
-
- $('scenarioRulesButton').textContent='📜 قوانین سناریو '+(s.name||s.title||'');
+ $('scenarioRulesButton').textContent='📜 قوانین سناریو '+scenarioName;
  $('scenarioRules').textContent=s.rules||'قوانینی برای این سناریو ثبت نشده است.';
  $('scenarioRules').classList.remove('open');
 
- const roles=s.roles||[];
-
- const mafiaOrder=[
-  'رئیس مافیا',
-  'ناتو',
-  'گروگان گیر',
-  'مافیا ساده'
- ];
-
- const citizenOrder=[
-  'تفنگدار',
-  'تکاور',
-  'نگهبان',
-  'کاراگاه',
-  'دکتر',
-  'شهروند ساده'
- ];
-
- const mafia=roles
-  .filter(r=>teamType(r.team)==='mafia')
-  .sort((a,b)=>{
-   const ai=mafiaOrder.indexOf(a.name);
-   const bi=mafiaOrder.indexOf(b.name);
-   return (ai<0?999:ai)-(bi<0?999:bi);
-  });
-
- const citizen=roles
-  .filter(r=>teamType(r.team)==='citizen')
-  .sort((a,b)=>{
-   const ai=citizenOrder.indexOf(a.name);
-   const bi=citizenOrder.indexOf(b.name);
-   return (ai<0?999:ai)-(bi<0?999:bi);
-  });
-
- const other=roles.filter(r=>teamType(r.team)==='other');
-
- $('mafiaScenarioRoles').innerHTML=mafia.map(makeRoleCard).join('')||
-  '<div class="no-roles">نقشی برای تیم مافیا ثبت نشده است.</div>';
-
- $('citizenScenarioRoles').innerHTML=citizen.map(makeRoleCard).join('')||
-  '<div class="no-roles">نقشی برای تیم شهروند ثبت نشده است.</div>';
-
- $('otherScenarioRoles').innerHTML=other.map(makeRoleCard).join('')||
-  '<div class="no-roles">نقش دیگری ثبت نشده است.</div>';
-
- $('otherTeamTitle').style.display=other.length?'flex':'none';
- $('otherScenarioRoles').style.display=other.length?'grid':'none';
-
+ const roles=Array.isArray(s.roles)?s.roles:[];
+ const findRole=(name,team)=>{
+  const found=roles.find(r=>String(r.name||'').trim()===name);
+  return {...(found||{}),name,team,image:found?.image||'',desc:found?.desc||found?.description||'توضیحات این نقش هنوز ثبت نشده است.'};
+ };
+ if(isNaziScenario){
+  const mafiaNames=['رئیس مافیا','کاراگاه مورفی','تریور','سایلنسر','تروریست','مافیا ساده'];
+  const naziNames=['هیتلر','آگاه','عنکبوت','زندان بان','دکتر گریس','سرباز'];
+  const citizenNames=['اسنایپر','روئین تن','دکتر','کاراگاه','کابوی','کلانتر','تفنگدار','محافظ','فرشته','فراماسون','قلی','تقی','جعفر'];
+  const supportNames=['قاضی'];
+  $('mafiaScenarioRoles').innerHTML=mafiaNames.map(n=>makeRoleCard(findRole(n,'تیم مافیا'))).join('');
+  $('otherTeamTitle').textContent='🟡 تیم ارتش نازی';
+  $('otherTeamTitle').style.display='flex';
+  $('otherScenarioRoles').style.display='grid';
+  $('otherScenarioRoles').innerHTML=naziNames.map(n=>makeRoleCard(findRole(n,'تیم ارتش نازی'))).join('');
+  $('citizenScenarioRoles').innerHTML=citizenNames.map(n=>makeRoleCard(findRole(n,'تیم شهروندان'))).join('');
+  $('naziSupportTitle').style.display='flex';
+  $('naziSupportRoles').style.display='grid';
+  $('naziSupportRoles').innerHTML=supportNames.map(n=>makeRoleCard(findRole(n,'بخش نقش مکمل شهروندی'))).join('');
+ }else{
+  const mafiaOrder=['رئیس مافیا','ناتو','گروگان گیر','مافیا ساده'];
+  const citizenOrder=['تفنگدار','تکاور','نگهبان','کاراگاه','دکتر','شهروند ساده'];
+  const mafia=roles.filter(r=>teamType(r.team)==='mafia').sort((a,b)=>{const ai=mafiaOrder.indexOf(a.name),bi=mafiaOrder.indexOf(b.name);return (ai<0?999:ai)-(bi<0?999:bi)});
+  const citizen=roles.filter(r=>teamType(r.team)==='citizen').sort((a,b)=>{const ai=citizenOrder.indexOf(a.name),bi=citizenOrder.indexOf(b.name);return (ai<0?999:ai)-(bi<0?999:bi)});
+  const other=roles.filter(r=>teamType(r.team)==='other');
+  $('mafiaScenarioRoles').innerHTML=mafia.map(makeRoleCard).join('')||'<div class="no-roles">نقشی برای تیم مافیا ثبت نشده است.</div>';
+  $('citizenScenarioRoles').innerHTML=citizen.map(makeRoleCard).join('')||'<div class="no-roles">نقشی برای تیم شهروند ثبت نشده است.</div>';
+  $('otherTeamTitle').textContent='🟣 سایر نقش‌ها';
+  $('otherScenarioRoles').innerHTML=other.map(makeRoleCard).join('')||'<div class="no-roles">نقش دیگری ثبت نشده است.</div>';
+  $('otherTeamTitle').style.display=other.length?'flex':'none';
+  $('otherScenarioRoles').style.display=other.length?'grid':'none';
+  $('naziSupportTitle').style.display='none';
+  $('naziSupportRoles').style.display='none';
+  $('naziSupportRoles').innerHTML='';
+ }
  showPage('scenarioDetail');
 }
 
@@ -5726,9 +5727,10 @@ function startMusicAttempt(){
  const m=$('bgMusic');
 
  if(!m||musicStarted||musicPending)return;
-
+ const savedMusic=readGameSettings();
+ if(savedMusic.music==='off')return;
  musicPending=true;
- m.volume=.35;
+ m.volume=Math.max(0,Math.min(1,Number(savedMusic.playerVolume)/100));
 
  const p=m.play();
 
@@ -5758,6 +5760,39 @@ function startMusicAttempt(){
 document.addEventListener('pointerdown',()=>{
  if(!musicStarted)startMusicAttempt();
 });
+
+
+// تنظیمات کاربر: ذخیره محلی و اعمال فوری گزینه‌های قابل اجرا
+const GAME_SETTINGS_KEY='mafiaStarGameSettings';
+const DEFAULT_GAME_SETTINGS={playerVolume:70,graphicsMode:'normal',music:'on',vibration:'on',graphicsQuality:'medium',onlineVisibility:'on'};
+let pendingGameSettings={...DEFAULT_GAME_SETTINGS};
+function readGameSettings(){try{return {...DEFAULT_GAME_SETTINGS,...JSON.parse(localStorage.getItem(GAME_SETTINGS_KEY)||'{}')}}catch(_){return {...DEFAULT_GAME_SETTINGS}}}
+function renderGameSettings(){
+ pendingGameSettings=readGameSettings();
+ const slider=$('playerVolume'),value=$('playerVolumeValue');
+ if(slider)slider.value=pendingGameSettings.playerVolume;
+ if(value)value.textContent=Number(pendingGameSettings.playerVolume)+'٪';
+ document.querySelectorAll('#settings [data-setting]').forEach(btn=>btn.classList.toggle('selected',pendingGameSettings[btn.dataset.setting]===btn.dataset.value));
+}
+function chooseGameSetting(key,value){pendingGameSettings[key]=value;document.querySelectorAll('#settings [data-setting="'+key+'"]').forEach(btn=>btn.classList.toggle('selected',btn.dataset.value===value));}
+function saveGameSettings(){
+ const slider=$('playerVolume');if(slider)pendingGameSettings.playerVolume=Number(slider.value);
+ try{localStorage.setItem(GAME_SETTINGS_KEY,JSON.stringify(pendingGameSettings));}catch(e){console.error('Saving game settings failed',e)}
+ applyGameSettings();
+ const status=$('musicStatus');if(status)status.textContent='تغییرات با موفقیت ثبت شد.';
+}
+function applyGameSettings(){
+ const cfg=readGameSettings(),music=$('bgMusic');
+ if(music){music.volume=Math.max(0,Math.min(1,Number(cfg.playerVolume)/100));if(cfg.music==='off'){music.pause();musicStarted=false;musicPending=false}else if(!music.paused){musicStarted=true}}
+ document.documentElement.dataset.graphicsMode=cfg.graphicsMode;
+ document.documentElement.dataset.graphicsQuality=cfg.graphicsQuality;
+ window.mafiaStarSettings=cfg;
+}
+document.addEventListener('DOMContentLoaded',()=>{
+ renderGameSettings();applyGameSettings();
+ const slider=$('playerVolume');if(slider)slider.addEventListener('input',()=>{pendingGameSettings.playerVolume=Number(slider.value);const v=$('playerVolumeValue');if(v)v.textContent=slider.value+'٪';const m=$('bgMusic');if(m)m.volume=Number(slider.value)/100;});
+});
+
 // ثبت Service Worker فقط یک‌بار؛ ثبت تکراری هیچ مزیت کشی ندارد.
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -7259,4 +7294,17 @@ renderAdultRoomMembers=function(){
 <style id="shop-three-columns-only">
 /* چیدمان فروشگاه: سه تصویر در هر ردیف برای آواتار و قبر */
 .avatar-shop-grid,.grave-shop-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+
+/* تنظیمات بازی */
+.settings-card{max-width:850px;padding:clamp(13px,3vw,22px)}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 4px;border-bottom:1px solid #ffffff18}
+.setting-name{color:#f0d9a5;font-weight:850;line-height:1.8;flex:1}
+.setting-options{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.setting-options button{display:inline-flex;align-items:center;gap:7px;border:1px solid #66552f;border-radius:10px;padding:9px 12px;background:#101116;color:#e8dfcd;font-weight:800;cursor:pointer}
+.setting-options button.selected{background:linear-gradient(135deg,#20c878,#07864b);border-color:#50efa4;color:#fff;box-shadow:0 4px 13px #00a85b35}
+.setting-check{display:none;font-weight:1000}.setting-options button.selected .setting-check{display:inline}
+.setting-control{display:flex;align-items:center;gap:12px;min-width:min(55%,280px);color:#f5dca5;font-weight:800}
+.volume-slider{width:100%;accent-color:#19bd70;direction:ltr;cursor:pointer}
+.settings-save-btn{display:block;width:100%;margin-top:22px;padding:14px;border:1px solid #4de69b;border-radius:12px;background:linear-gradient(135deg,#20c878,#07864b);color:white;font-size:16px;font-weight:900;box-shadow:0 7px 20px #00a85b30}
+@media(max-width:560px){.setting-row{align-items:flex-start;flex-direction:column;gap:10px}.setting-options{justify-content:flex-start;width:100%}.setting-control{width:100%;min-width:0}.setting-options button{padding:8px 10px}}
 </style>
