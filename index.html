@@ -1727,6 +1727,11 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 .role-front{animation:roleRedFrame 2.4s ease-in-out infinite alternate!important}
 .role-back{border-color:#b51f2b!important;animation:roleRedFrame 2.4s ease-in-out infinite alternate!important}
 @keyframes roleRedFrame{from{box-shadow:0 0 3px #a80f20,0 0 7px #d7192d66,0 8px 22px #000b}to{box-shadow:0 0 5px #ff3348,0 0 13px #ef263b99,0 0 20px #b5122477,0 8px 22px #000b}}
+/* قاب زرد اختصاصی تمام نقش‌های تیم مستقل در همه سناریوها */
+.role-flip.team-independent .role-face{border-color:#e0b500!important;box-shadow:0 0 3px #e0b500,0 0 9px #e0b50088,0 0 16px #c99a0077,0 8px 22px #000b!important}
+.role-flip.team-independent .role-front{animation:roleIndependentYellowFrame 2.4s ease-in-out infinite alternate!important}
+.role-flip.team-independent .role-back{border-color:#e0b500!important;animation:roleIndependentYellowFrame 2.4s ease-in-out infinite alternate!important}
+@keyframes roleIndependentYellowFrame{from{box-shadow:0 0 3px #b58b00,0 0 7px #e0b50066,0 8px 22px #000b}to{box-shadow:0 0 5px #ffe36a,0 0 13px #e0b50099,0 0 20px #b58b0077,0 8px 22px #000b}}
 .role-back-content{display:block;flex:1 1 0;height:0;min-height:0;max-height:none;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important;padding:2px 8px 14px}
 .role-confirm{position:relative;isolation:isolate;overflow:hidden}
 .role-confirm::after{content:'✦';position:absolute;inset:0;display:grid;place-items:center;color:#f4d477;font-size:32px;opacity:0;pointer-events:none;text-shadow:0 0 8px #ffd75e,0 0 18px #ffb700;transform:scale(.35) rotate(-35deg)}
@@ -4377,7 +4382,7 @@ function makeRoleCard(role){
  const team=role.team||'مشخص نشده';
 
  return `
-  <div class="role-flip ${teamType(team)=='mafia'?'team-mafia':teamType(team)=='citizen'?'team-citizen':teamType(team)=='nazi'?'team-nazi':'team-other'}" role="button" tabindex="0" onclick="flipRoleCard(this)">
+  <div class="role-flip ${String(team).includes('مستقل')?'team-independent':teamType(team)=='mafia'?'team-mafia':teamType(team)=='citizen'?'team-citizen':teamType(team)=='nazi'?'team-nazi':'team-other'}" role="button" tabindex="0" onclick="flipRoleCard(this)">
    <div class="role-flip-inner">
 
     <div class="role-face role-front ${image?'has-image':'no-image'}">
@@ -4550,7 +4555,7 @@ function openScenario(id){
   $('naziSupportRoles').innerHTML=supportNames.map(n=>makeRoleCard(findRole(n,'نقش مکمل تیم شهروندان'))).join('');
  }else if(isMayorScenario){
   const mafiaNames=['پدرخوانده','تریدر','ناتو ماتادور','افسونگر','مافیا ساده'];
-  const citizenNames=['شهردار','حرفه ای','دکتر واتسون','کنستانتین','ژورنالیست','شهروند ساده'];
+  const citizenNames=['شهردار','حرفه ای','دکتر واتسون','کنستانتین','شهروند ساده'];
   const independentNames=['نوستراداموس'];
   const supportNames=['کابوی'];
   $('mafiaScenarioRoles').innerHTML=mafiaNames.map(n=>makeRoleCard(findRole(n,'تیم مافیا'))).join('');
@@ -4589,6 +4594,28 @@ function openScenario(id){
   $('naziSupportTitle').style.display='flex';
   $('naziSupportRoles').style.display='grid';
   $('naziSupportRoles').innerHTML=supportNames.map(n=>makeRoleCard(findRole(n,'نقش مکمل تیم شهروندان'))).join('');
+ }else if(String(scenarioName).includes('بازپرس')){
+  const mafiaNames=['رئیس مافیا','ناتو','شیاد','مافیا ساده'];
+  const citizenNames=['بازپرس','پزشک','کاراگاه','روئین تن','محقق','تک تیرانداز','شهروند ساده'];
+  $('mafiaScenarioRoles').innerHTML=mafiaNames.map(n=>makeRoleCard(findRole(n,'تیم مافیا'))).join('');
+  $('citizenScenarioRoles').innerHTML=citizenNames.map(n=>makeRoleCard(findRole(n,'تیم شهروندان'))).join('');
+  $('otherTeamTitle').style.display='none';
+  $('otherScenarioRoles').style.display='none';
+  $('otherScenarioRoles').innerHTML='';
+  $('naziSupportTitle').style.display='none';
+  $('naziSupportRoles').style.display='none';
+  $('naziSupportRoles').innerHTML='';
+ }else if(String(scenarioName).includes('گنگستر')){
+  const mafiaNames=['رئیس مافیا','ناتو','قاتل','مافیا ساده'];
+  const citizenNames=['گنگستر','پزشک','کاراگاه','روئین تن','محافظ','شهروند ساده'];
+  $('mafiaScenarioRoles').innerHTML=mafiaNames.map(n=>makeRoleCard(findRole(n,'تیم مافیا'))).join('');
+  $('citizenScenarioRoles').innerHTML=citizenNames.map(n=>makeRoleCard(findRole(n,'تیم شهروندان'))).join('');
+  $('otherTeamTitle').style.display='none';
+  $('otherScenarioRoles').style.display='none';
+  $('otherScenarioRoles').innerHTML='';
+  $('naziSupportTitle').style.display='none';
+  $('naziSupportRoles').style.display='none';
+  $('naziSupportRoles').innerHTML='';
  }else if(String(scenarioName).includes('خبرنگار قاتل')){
   const mafiaNames=['رئیس مافیا','مذاکره کننده','جوکر','ناتاشا','مافیا ساده'];
   const citizenNames=['خبرنگار','تک تیرانداز','مرد قوی','کاراگاه','دکتر','شهروند ساده'];
