@@ -4523,7 +4523,28 @@ function openScenario(id){
  const roles=Array.isArray(s.roles)?s.roles:[];
  const findRole=(name,team)=>{
   const found=roles.find(r=>String(r.name||'').trim()===name);
-  return {...(found||{}),name,team,image:found?.image||'',desc:found?.desc||found?.description||'توضیحات این نقش هنوز ثبت نشده است.'};
+  // تصاویر اختصاصی سناریوی فراماسون از پوشه گیت‌هاب خوانده می‌شوند.
+  const freemasonImageFiles={
+   'رییس مافیا':'boss.png',
+   'رئیس مافیا':'boss.png',
+   'معشوقه':'lover.png',
+   'ناتو':'nato.png',
+   'گرگانگیر':'werewolf.png',
+   'هزارچهره':'thousandface.png',
+   'فراماسون':'freemason.png',
+   'تفنگدار':'gunner.png',
+   'جانی':'killer.png',
+   'کاراگاه':'detective.png',
+   'دکتر':'doctor.png',
+   'نگهبان':'guard.png',
+   'شهروند ساده':'citizen.png',
+   'کابوی':'cowboy.png',
+   'قاضی':'judge.png'
+  };
+  const freemasonImageBase='https://raw.githubusercontent.com/hamed33945/MAFIA-STAR/main/images/roles/imag/roles/feramason/';
+  const scenarioImage=String(scenarioName).includes('فراماسون')&&freemasonImageFiles[name]
+   ?freemasonImageBase+freemasonImageFiles[name]:'';
+  return {...(found||{}),name,team,image:scenarioImage||found?.image||'',desc:found?.desc||found?.description||'توضیحات این نقش هنوز ثبت نشده است.'};
  };
  if(isNaziScenario){
   const mafiaNames=['رئیس مافیا','کاراگاه مورفی','تریور','سایلنسر','تروریست','مافیا ساده'];
