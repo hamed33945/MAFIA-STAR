@@ -4563,6 +4563,32 @@ function openScenario(id){
   $('naziSupportTitle').style.display='flex';
   $('naziSupportRoles').style.display='grid';
   $('naziSupportRoles').innerHTML=supportNames.map(n=>makeRoleCard(findRole(n,'نقش مکمل تیم شهروندان'))).join('');
+ }else if(String(scenarioName).includes('فراماسون')){
+  const mafiaNames=['رییس مافیا','معشوقه','ناتو','گرگانگیر','هزارچهره'];
+  const citizenNames=['فراماسون','تفنگدار','جانی','کاراگاه','دکتر','نگهبان'];
+  const supportNames=['کابوی','قاضی'];
+  $('mafiaScenarioRoles').innerHTML=mafiaNames.map(n=>makeRoleCard(findRole(n,'تیم مافیا'))).join('');
+  $('citizenScenarioRoles').innerHTML=citizenNames.map(n=>makeRoleCard(findRole(n,'تیم شهروندان'))).join('');
+  $('otherTeamTitle').style.display='none';
+  $('otherScenarioRoles').style.display='none';
+  $('otherScenarioRoles').innerHTML='';
+  $('naziSupportTitle').textContent='🟢 نقش‌های مکمل شهروندان';
+  $('naziSupportTitle').style.display='flex';
+  $('naziSupportRoles').style.display='grid';
+  $('naziSupportRoles').innerHTML=supportNames.map(n=>makeRoleCard(findRole(n,'نقش مکمل شهروندان'))).join('');
+ }else if(String(scenarioName).includes('تکاور پیشرفته')){
+  const mafiaNames=['رییس مافیا','ناتو','گروگانگیر','ناتومن','مافیا ساده'];
+  const citizenNames=['تفنگدار','تکاور','پزشک','کاراگاه','نگهبان','شهروند ساده'];
+  const supportNames=['کاراگاه جوان'];
+  $('mafiaScenarioRoles').innerHTML=mafiaNames.map(n=>makeRoleCard(findRole(n,'تیم مافیا'))).join('');
+  $('citizenScenarioRoles').innerHTML=citizenNames.map(n=>makeRoleCard(findRole(n,'تیم شهروندان'))).join('');
+  $('otherTeamTitle').style.display='none';
+  $('otherScenarioRoles').style.display='none';
+  $('otherScenarioRoles').innerHTML='';
+  $('naziSupportTitle').textContent='🟢 نقش مکمل تیم شهروندان';
+  $('naziSupportTitle').style.display='flex';
+  $('naziSupportRoles').style.display='grid';
+  $('naziSupportRoles').innerHTML=supportNames.map(n=>makeRoleCard(findRole(n,'نقش مکمل تیم شهروندان'))).join('');
  }else{
   const mafiaOrder=['رئیس مافیا','ناتو','گروگان گیر','مافیا ساده'];
   const citizenOrder=['تفنگدار','تکاور','نگهبان','کاراگاه','دکتر','شهروند ساده'];
