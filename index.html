@@ -2769,7 +2769,10 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
     <div><label for="authPhone">شماره تلفن</label><input id="authPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="شماره تلفن" required></div>
     <div><label for="authGender">جنسیت</label><select id="authGender" name="gender" required><option value="">انتخاب جنسیت</option><option value="مرد">مرد</option><option value="زن">زن</option></select></div>
    </div>
-   <div><label for="authLanguage">انتخاب زبان</label><select id="authLanguage" name="language" required><option value="">انتخاب زبان</option><option value="فارسی">فارسی</option><option value="عربی">عربی</option><option value="انگلیسی">انگلیسی</option></select></div>
+   <div class="auth-grid">
+    <div><label for="authLanguage">انتخاب زبان</label><select id="authLanguage" name="language" required><option value="">انتخاب زبان</option><option value="فارسی">فارسی</option><option value="عربی">عربی</option><option value="انگلیسی">انگلیسی</option></select></div>
+    <div><label for="authAge">سن</label><input id="authAge" name="age" type="number" inputmode="numeric" min="1" max="120" placeholder="سن شما" required></div>
+   </div>
    <div class="auth-grid">
     <div><label for="authPassword">رمز شخصی</label><input id="authPassword" name="password" type="password" autocomplete="new-password" placeholder="رمز شخصی" minlength="8" required></div>
     <div><label for="authVerifyCode">کد تأیید بازی</label><input id="authVerifyCode" name="verificationCode" inputmode="numeric" maxlength="6" placeholder="123456" required></div>
@@ -2816,8 +2819,9 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
  registerForm.addEventListener('submit',async e=>{
   e.preventDefault();
   const name=$id('authName').value.trim(), username=$id('authUsername').value.trim();
-  const gender=$id('authGender').value,language=$id('authLanguage').value;
+  const gender=$id('authGender').value,language=$id('authLanguage').value,age=Number($id('authAge').value);
   const phone=normalizePhone($id('authPhone').value),password=$id('authPassword').value;
+  if(!Number.isInteger(age)||age<1||age>120){status('authRegisterStatus','سن را به‌صورت عددی بین ۱ تا ۱۲۰ وارد کن.');return;}
   if($id('authVerifyCode').value.trim()!=='123456'){status('authRegisterStatus','کد موقت واردشده صحیح نیست.');return;}
   if(!/^\+?[0-9]{8,15}$/.test(phone)){status('authRegisterStatus','شماره موبایل معتبر نیست.');return;}
   if(password.length<8){status('authRegisterStatus','رمز عبور باید حداقل ۸ کاراکتر باشد.');return;}
@@ -2825,7 +2829,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   status('authRegisterStatus','در حال ساخت حساب در سرور...');
   try{
    const referralCode='MS-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
-   const body={username:phone,phone,name,player_name:username,referral_code:referralCode,gender,language,password,passwordConfirm:password};
+   const body={username:phone,phone,name,player_name:username,age,referral_code:referralCode,gender,language,password,passwordConfirm:password};
    const response=await fetch(PB_URL+'/api/collections/users/records',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
    const result=await response.json().catch(()=>({}));
    if(!response.ok){const details=result.data?Object.entries(result.data).map(([k,v])=>k+': '+(v.message||'نامعتبر')).join('، '):'';throw new Error((result.message||'ثبت‌نام ناموفق بود.')+(details?' '+details:''));}
@@ -2834,6 +2838,8 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
    const logged=await auth.json().catch(()=>({}));
    if(!auth.ok||!logged.token||!logged.record)throw new Error(logged.message||'حساب ساخته شد، اما ورود خودکار انجام نشد. از بخش ورود استفاده کن.');
    localStorage.setItem(AUTH_KEY,JSON.stringify({token:logged.token,record:logged.record}));
+   localStorage.setItem(REGISTERED_FLAG,'1');
+   registerTab.hidden=true;registerTab.style.display='none';
    await startAuthenticatedGame(logged.record);
   }catch(error){status('authRegisterStatus',error.message||'خطا در ثبت‌نام.');}
   finally{button.disabled=false;}
