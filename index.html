@@ -3864,8 +3864,8 @@ function renderProfile(){
  // سپس آدرس محلی انتخاب‌شده استفاده می‌شود.
  const ownSession=readMafiaSession();
  const ownServerAvatar=pocketBaseUserAvatar(ownSession?.record);
- const ownProfileAvatar=ownServerAvatar||String(p.avatar||'').trim();
- if(ownServerAvatar && p.avatar!==ownServerAvatar){p.avatar=ownServerAvatar;}
+ // همان آواتار انتخاب‌شده در صفحه اصلی نمایش داده شود؛ سرور فقط جایگزینِ نبودن آن است.
+ const ownProfileAvatar=String(p.avatar||'').trim()||ownServerAvatar;
 
  $('profileName').textContent=p.name||'بازیکن';
  $('profileRank').textContent=p.rank||'ثبت نشده';
@@ -4112,6 +4112,43 @@ async function syncSelectedAvatarToServer({quiet=false,force=false}={}){
  }
 }
 
+// مالکیت آواتارها در PocketBase و در حافظه همین دستگاه نگهداری می‌شود.
+// در کالکشن users باید یک فیلد JSON با نام دقیق owned_avatars ساخته شود.
+async function syncOwnedAvatarsToServer({quiet=false}={}){
+ const session=readMafiaSession(),userId=String(session?.record?.id||'').trim();
+ if(!session?.token||!userId)return false;
+ const keys=[...new Set(ownedAvatarKeys().map(String))];
+ try{
+  const response=await fetch(PB_URL+'/api/collections/users/records/'+encodeURIComponent(userId),{
+   method:'PATCH',
+   headers:mafiaAuthHeaders({'Content-Type':'application/json','Accept':'application/json'}),
+   body:JSON.stringify({owned_avatars:keys})
+  });
+  const updated=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(updated.message||'ثبت دارایی‌های آواتار در سرور ناموفق بود.');
+  if(!Array.isArray(updated.owned_avatars))throw new Error('فیلد JSON با نام owned_avatars در کالکشن users وجود ندارد یا قابل ویرایش نیست.');
+  const latest=readMafiaSession()||session;
+  latest.record={...(latest.record||{}),...updated};
+  localStorage.setItem(AUTH_KEY,JSON.stringify(latest));
+  data.ownedAvatars=data.ownedAvatars||{};
+  data.ownedAvatars['user:'+userId]=[...new Set(updated.owned_avatars.map(String))];
+  save();
+  return true;
+ }catch(error){
+  console.error('Avatar inventory sync failed:',error);
+  if(!quiet)alert('مالکیت آواتار روی همین دستگاه ذخیره شد، اما ثبت روی سرور انجام نشد: '+error.message);
+  return false;
+ }
+}
+async function loadOwnedAvatarsFromServer(record){
+ const userId=String(record?.id||'').trim();
+ if(!userId||!Array.isArray(record?.owned_avatars))return;
+ data.ownedAvatars=data.ownedAvatars||{};
+ const key='user:'+userId;
+ // فهرست سرور مرجع اصلی است؛ خریدها با ورود مجدد و روی دستگاه دیگر نیز برمی‌گردند.
+ data.ownedAvatars[key]=[...new Set(record.owned_avatars.map(String))];
+ save();
+}
 async function selectOwnedAvatar(key){
  const item=[...(avatarCatalog.men||[]),...(avatarCatalog.women||[])].find(x=>avatarItemKey(x)===key);
  if(!item)return;
@@ -4119,7 +4156,7 @@ async function selectOwnedAvatar(key){
  data.profile.avatar=item.src;data.profile.avatarCode=item.code;data.profile.avatarGender=item.gender;
  save();renderHome();renderProfile();
  const synced=await syncSelectedAvatarToServer({quiet:true,force:true});
- alert(synced?'آواتار خریداری‌شده انتخاب و روی حساب شما ذخیره شد.':'آواتار روی این دستگاه انتخاب شد، اما ذخیره آن روی سرور انجام نشد. برای نمایش آن به دیگران، دسترسی فیلد avatar در حساب کاربری باید فعال باشد.');
+ alert(synced?'آواتار انتخابی روی حساب شما ذخیره شد.':'آواتار روی این دستگاه انتخاب شد، اما ذخیره تصویر روی سرور انجام نشد. فیلد avatar حساب کاربری را بررسی کن.');
  expandedAvatar=null;renderShopItems();
 }
 function buyAvatar(key){
@@ -4131,11 +4168,14 @@ function buyAvatar(key){
  if(Number(data.coins||0)<price){alert('موجودی الماس شما برای خرید این آواتار کافی نیست.');return;}
  const img=new Image();
  img.onload=async()=>{
-  data.coins=Number(data.coins||0)-price;owned.push(key);
-  data.profile.avatar=item.src;data.profile.avatarCode=item.code;data.profile.avatarGender=item.gender;
-  save();$('shopDiamonds').textContent=Number(data.coins||0).toLocaleString('fa-IR');renderHome();renderProfile();
-  const synced=await syncSelectedAvatarToServer({quiet:true,force:true});
-  alert(synced?'آواتار با موفقیت خریداری شد و روی حساب شما ذخیره شد.':'آواتار خریداری شد، اما ذخیره آن روی سرور انجام نشد؛ برای نمایش به سایر بازیکنان، فیلد avatar حساب کاربری باید قابل ویرایش باشد.');
+  data.coins=Number(data.coins||0)-price;
+  owned.push(key);
+  save();
+  $('shopDiamonds').textContent=Number(data.coins||0).toLocaleString('fa-IR');
+  const synced=await syncOwnedAvatarsToServer({quiet:true});
+  alert(synced
+   ?'آواتار خریداری شد و به مجموعه آواتارهای شما اضافه شد. برای استفاده، آن را جداگانه انتخاب کنید.'
+   :'آواتار روی همین دستگاه خریداری و ذخیره شد؛ اما ثبت دائمی روی حساب سرور انجام نشد. فیلد owned_avatars در کالکشن users را بررسی کن.');
   expandedAvatar=null;renderShopItems();
  };
  img.onerror=()=>alert('بارگذاری تصویر آواتار ناموفق بود. لطفاً اتصال اینترنت را بررسی کنید.');
@@ -5174,7 +5214,9 @@ async function refreshOwnProfileAvatarFromServer(){
   latest.record={...(latest.record||{}),...record};
   localStorage.setItem(AUTH_KEY,JSON.stringify(latest));
   const avatar=pocketBaseUserAvatar(record);
-  if(avatar){data.profile.avatar=avatar;save();}
+  // آواتار انتخاب‌شده از فروشگاه روی همین دستگاه اولویت دارد؛
+  // آواتار قدیمی سرور نباید انتخاب جدید بازیکن را بازنویسی کند.
+  if(avatar&&!String(data.profile?.avatar||'').trim()){data.profile.avatar=avatar;save();}
   return avatar;
  }catch(error){console.warn('Could not refresh own profile avatar:',error);return '';}
 }
@@ -5969,6 +6011,8 @@ async function startAuthenticatedGame(record){
  const displayName=String(record?.player_name||record?.name||'').trim();
  if(displayName)data.profile.name=displayName;
  if(record?.avatar&&!data.profile.avatar)data.profile.avatar=pocketBaseUserAvatar(record);
+ // مالکیت تمام آواتارهای خریداری‌شده از حساب PocketBase بازیابی می‌شود.
+ await loadOwnedAvatarsFromServer(record);
  save();
  await init();
 }
