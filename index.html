@@ -4589,6 +4589,44 @@ function openScenario(id){
   $('naziSupportTitle').style.display='flex';
   $('naziSupportRoles').style.display='grid';
   $('naziSupportRoles').innerHTML=supportNames.map(n=>makeRoleCard(findRole(n,'نقش مکمل تیم شهروندان'))).join('');
+ }else if(String(scenarioName).includes('خبرنگار قاتل')){
+  const mafiaNames=['رئیس مافیا','مذاکره کننده','جوکر','ناتاشا','مافیا ساده'];
+  const citizenNames=['خبرنگار','تک تیرانداز','مرد قوی','کاراگاه','دکتر','شهروند ساده'];
+  const supportNames=['کابوی','کلانتر'];
+  $('mafiaScenarioRoles').innerHTML=mafiaNames.map(n=>makeRoleCard(findRole(n,'تیم مافیا'))).join('');
+  $('citizenScenarioRoles').innerHTML=citizenNames.map(n=>makeRoleCard(findRole(n,'تیم شهروندان'))).join('');
+  $('otherTeamTitle').style.display='none';
+  $('otherScenarioRoles').style.display='none';
+  $('otherScenarioRoles').innerHTML='';
+  $('naziSupportTitle').textContent='🟢 نقش‌های مکمل شهروندان';
+  $('naziSupportTitle').style.display='flex';
+  $('naziSupportRoles').style.display='grid';
+  $('naziSupportRoles').innerHTML=supportNames.map(n=>makeRoleCard(findRole(n,'نقش‌های مکمل شهروندان'))).join('');
+ }else if(String(scenarioName).includes('مذاکره')){
+  const mafiaNames=['رئیس مافیا','مذاکره کننده','مافیا ساده'];
+  const citizenNames=['خبرنگار','زره پوش','کاراگاه','دکتر','تک تیرانداز','شهروند ساده'];
+  $('mafiaScenarioRoles').innerHTML=mafiaNames.map(n=>makeRoleCard(findRole(n,'تیم مافیا'))).join('');
+  $('citizenScenarioRoles').innerHTML=citizenNames.map(n=>makeRoleCard(findRole(n,'تیم شهروندان'))).join('');
+  $('otherTeamTitle').style.display='none';
+  $('otherScenarioRoles').style.display='none';
+  $('otherScenarioRoles').innerHTML='';
+  $('naziSupportTitle').style.display='none';
+  $('naziSupportRoles').style.display='none';
+  $('naziSupportRoles').innerHTML='';
+ }else if(String(scenarioName).includes('الکلاسیکو')){
+  const mafiaNames=['پابلو اسکوبار','بلانکو','خوان','مافیا ساده'];
+  const citizenNames=['ژنرال بناپارت','افسر مارتینز','مورنو','دکتر بریجت','چارلی چاپلین','شهروند ساده'];
+  const independentNames=['چرچیل'];
+  $('mafiaScenarioRoles').innerHTML=mafiaNames.map(n=>makeRoleCard(findRole(n,'تیم مافیا'))).join('');
+  $('citizenScenarioRoles').innerHTML=citizenNames.map(n=>makeRoleCard(findRole(n,'تیم شهروندان'))).join('');
+  $('otherTeamTitle').textContent='🟡 مستقل';
+  $('otherTeamTitle').className='roles-section-title team-title-nazi';
+  $('otherTeamTitle').style.display='flex';
+  $('otherScenarioRoles').style.display='grid';
+  $('otherScenarioRoles').innerHTML=independentNames.map(n=>makeRoleCard(findRole(n,'مستقل'))).join('');
+  $('naziSupportTitle').style.display='none';
+  $('naziSupportRoles').style.display='none';
+  $('naziSupportRoles').innerHTML='';
  }else{
   const mafiaOrder=['رئیس مافیا','ناتو','گروگان گیر','مافیا ساده'];
   const citizenOrder=['تفنگدار','تکاور','نگهبان','کاراگاه','دکتر','شهروند ساده'];
