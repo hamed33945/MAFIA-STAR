@@ -4570,7 +4570,7 @@ function openScenario(id){
   $('naziSupportRoles').innerHTML=supportNames.map(n=>makeRoleCard(findRole(n,'نقش مکمل تیم شهروندان'))).join('');
  }else if(String(scenarioName).includes('فراماسون')){
   const mafiaNames=['رییس مافیا','معشوقه','ناتو','گرگانگیر','هزارچهره'];
-  const citizenNames=['فراماسون','تفنگدار','جانی','کاراگاه','دکتر','نگهبان'];
+  const citizenNames=['فراماسون','تفنگدار','جانی','کاراگاه','دکتر','نگهبان','شهروند ساده'];
   const supportNames=['کابوی','قاضی'];
   $('mafiaScenarioRoles').innerHTML=mafiaNames.map(n=>makeRoleCard(findRole(n,'تیم مافیا'))).join('');
   $('citizenScenarioRoles').innerHTML=citizenNames.map(n=>makeRoleCard(findRole(n,'تیم شهروندان'))).join('');
