@@ -5973,7 +5973,24 @@ document.addEventListener('DOMContentLoaded',()=>{
  const slider=$('playerVolume');if(slider)slider.addEventListener('input',()=>{pendingGameSettings.playerVolume=Number(slider.value);const v=$('playerVolumeValue');if(v)v.textContent=slider.value+'٪';const m=$('bgMusic');if(m)m.volume=Number(slider.value)/100;});
 });
 
-// ثبت Service Worker فقط یک‌بار؛ ثبت تکراری هیچ مزیت کشی ندارد.
+// جلوگیری از نمایش نسخه قدیمی فرم احراز هویت که ممکن است در Service Worker کش شده باشد.
+// فقط یک‌بار کش قدیمی پاک می‌شود تا نسخه فعلی صفحه با فرم جدید بارگذاری شود.
+(async function refreshOldAuthCacheOnce(){
+ try{
+  if(sessionStorage.getItem('mafiaStarAuthUiCacheRefreshed')==='1')return;
+  const registrations=await navigator.serviceWorker?.getRegistrations?.()||[];
+  if(!registrations.length)return;
+  sessionStorage.setItem('mafiaStarAuthUiCacheRefreshed','1');
+  await Promise.all(registrations.map(reg=>reg.unregister().catch(()=>false)));
+  if('caches' in window){
+   const keys=await caches.keys();
+   await Promise.all(keys.map(key=>caches.delete(key)));
+  }
+  location.reload();
+ }catch(error){console.warn('Old auth cache refresh skipped:',error);}
+})();
+
+// ثبت Service Worker فقط پس از اطمینان از بارگذاری نسخه جدید صفحه.
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./service-worker.js')
@@ -6033,15 +6050,16 @@ async function authLogout(){
 }
 /* ===== پایان سیستم ثبت نام و ورود ===== */
 async function initMafiaStarWithAuth(){
- // نشست معتبر قبلی را پاک نکن؛ ابتدا آن را با PocketBase بررسی و تمدید کن.
+ // فرم جدید تنها صفحه احراز هویت است؛ تا قبل از تأیید نشست معتبر، هرگز مخفی نشود.
  const panel=document.getElementById('mafiaAuth');
  if(panel)panel.hidden=false;
  const session=await validateMafiaSession();
  if(session){
   localStorage.setItem('mafiaStarRegistrationCompleted','1');
   await startAuthenticatedGame(session.record);
- }else if(localStorage.getItem('mafiaStarRegistrationCompleted')==='1'){
-  showMafiaAuth('login','برای ادامه، با شماره تلفن و رمز شخصی قبلی وارد حساب شو.');
+ }else{
+  localStorage.removeItem('mafiaStarRegistrationCompleted');
+  showMafiaAuth('register');
  }
 }
 initMafiaStarWithAuth();
