@@ -2841,7 +2841,19 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
    localStorage.setItem(REGISTERED_FLAG,'1');
    registerTab.hidden=true;registerTab.style.display='none';
    await startAuthenticatedGame(logged.record);
-  }catch(error){status('authRegisterStatus',error.message||'خطا در ثبت‌نام.');}
+  }catch(error){
+   const message=error.message||'خطا در ثبت‌نام.';
+   // اگر شماره قبلاً در PocketBase ثبت شده باشد، ثبت‌نام تکراری انجام نده؛ کاربر را به ورود هدایت کن.
+   if(/phone.*(unique|already|exist)|unique.*phone|phone.*(taken|duplicate)|must be unique/i.test(message)){
+    localStorage.setItem(REGISTERED_FLAG,'1');
+    registerTab.hidden=true;registerTab.style.display='none';
+    $id('authLoginPhone').value=phone;
+    show('login');
+    status('authLoginStatus','این شماره تلفن قبلاً ثبت‌نام شده است. با رمز شخصی قبلی وارد حساب شو.');
+   }else{
+    status('authRegisterStatus',message);
+   }
+  }
   finally{button.disabled=false;}
  });
  loginForm.addEventListener('submit',async e=>{
@@ -5790,17 +5802,16 @@ async function authLogout(){
 }
 /* ===== پایان سیستم ثبت نام و ورود ===== */
 async function initMafiaStarWithAuth(){
- // نشست‌های ذخیره‌شده از نسخه‌های قبلی ممکن است باعث عبور ناخواسته از صفحه ورود شوند.
- // فقط یک‌بار پس از نصب این نسخه، نشست قدیمی پاک می‌شود؛ پس از ورود موفق نشست جدید حفظ خواهد شد.
- const AUTH_GATE_VERSION='mafia-auth-gate-v2';
- if(localStorage.getItem(AUTH_GATE_VERSION)!=='1'){
-  localStorage.removeItem(AUTH_KEY);
-  localStorage.setItem(AUTH_GATE_VERSION,'1');
- }
+ // نشست معتبر قبلی را پاک نکن؛ ابتدا آن را با PocketBase بررسی و تمدید کن.
  const panel=document.getElementById('mafiaAuth');
  if(panel)panel.hidden=false;
  const session=await validateMafiaSession();
- if(session){await startAuthenticatedGame(session.record);}
+ if(session){
+  localStorage.setItem('mafiaStarRegistrationCompleted','1');
+  await startAuthenticatedGame(session.record);
+ }else if(localStorage.getItem('mafiaStarRegistrationCompleted')==='1'){
+  showMafiaAuth('login','برای ادامه، با شماره تلفن و رمز شخصی قبلی وارد حساب شو.');
+ }
 }
 initMafiaStarWithAuth();
 </script>
