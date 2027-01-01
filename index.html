@@ -2777,13 +2777,18 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   </div>
   <form class="auth-form" id="authRegisterForm">
    <div class="auth-grid">
-    <div><label for="authUsername">نام کاربری</label><input id="authUsername" name="username" autocomplete="username" placeholder="نام کاربری" required></div>
+    <div><label for="authUsername">نام نمایشی</label><input id="authUsername" name="username" autocomplete="username" placeholder="نام نمایشی در بازی" required></div>
     <div><label for="authName">نام</label><input id="authName" name="name" autocomplete="name" placeholder="نام شما" required></div>
-    <div><label for="authAge">سن</label><input id="authAge" name="age" type="number" inputmode="numeric" min="1" max="120" placeholder="سن شما" required></div>
     <div><label for="authPhone">شماره تلفن</label><input id="authPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="شماره تلفن" required></div>
+    <div><label for="authGender">جنسیت</label><select id="authGender" name="gender" required><option value="">انتخاب جنسیت</option><option value="مرد">مرد</option><option value="زن">زن</option></select></div>
+   </div>
+   <div class="auth-grid">
     <div><label for="authLanguage">انتخاب زبان</label><select id="authLanguage" name="language" required><option value="">انتخاب زبان</option><option value="فارسی">فارسی</option><option value="عربی">عربی</option><option value="انگلیسی">انگلیسی</option></select></div>
+    <div><label for="authAge">سن</label><input id="authAge" name="age" type="number" inputmode="numeric" min="1" max="120" placeholder="سن شما" required></div>
+   </div>
+   <div class="auth-grid">
     <div><label for="authPassword">رمز شخصی</label><input id="authPassword" name="password" type="password" autocomplete="new-password" placeholder="رمز شخصی" minlength="8" required></div>
-    <div><label for="authVerifyCode">رمز کاربری</label><input id="authVerifyCode" name="verificationCode" inputmode="numeric" maxlength="6" value="123456" readonly required></div>
+    <div><label for="authVerifyCode">کد تأیید بازی</label><input id="authVerifyCode" name="verificationCode" inputmode="numeric" maxlength="6" placeholder="123456" required></div>
    </div>
    <div class="auth-status" id="authRegisterStatus" role="status"></div>
    <button class="auth-submit" type="submit">ثبت‌نام</button>
@@ -2828,7 +2833,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
  registerForm.addEventListener('submit',async e=>{
   e.preventDefault();
   const name=$id('authName').value.trim(), username=$id('authUsername').value.trim();
-  const language=$id('authLanguage').value,age=Number($id('authAge').value);
+  const gender=$id('authGender').value,language=$id('authLanguage').value,age=Number($id('authAge').value);
   const phone=normalizePhone($id('authPhone').value),password=$id('authPassword').value;
   if(!Number.isInteger(age)||age<1||age>120){status('authRegisterStatus','سن را به‌صورت عددی بین ۱ تا ۱۲۰ وارد کن.');return;}
   if($id('authVerifyCode').value.trim()!=='123456'){status('authRegisterStatus','کد موقت واردشده صحیح نیست.');return;}
@@ -2850,7 +2855,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
     await startAuthenticatedGame(existingAuth.record);return;
    }
    const referralCode='MS-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
-   const body={username:phone,phone,name,player_name:username,age,referral_code:referralCode,language,password,passwordConfirm:password};
+   const body={username:phone,phone,name,player_name:username,age,referral_code:referralCode,gender,language,password,passwordConfirm:password};
    const response=await authFetch(PB_URL+'/api/collections/users/records',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
    const result=await response.json().catch(()=>({}));
    if(!response.ok){const details=result.data?Object.entries(result.data).map(([k,v])=>k+': '+(v.message||'نامعتبر')).join('، '):'';throw new Error((result.message||'ثبت‌نام ناموفق بود.')+(details?' '+details:''));}
@@ -4107,43 +4112,6 @@ async function syncSelectedAvatarToServer({quiet=false,force=false}={}){
  }
 }
 
-// مالکیت آواتارها در PocketBase و در حافظه همین دستگاه نگهداری می‌شود.
-// در کالکشن users باید یک فیلد JSON با نام دقیق owned_avatars ساخته شود.
-async function syncOwnedAvatarsToServer({quiet=false}={}){
- const session=readMafiaSession(),userId=String(session?.record?.id||'').trim();
- if(!session?.token||!userId)return false;
- const keys=[...new Set(ownedAvatarKeys().map(String))];
- try{
-  const response=await fetch(PB_URL+'/api/collections/users/records/'+encodeURIComponent(userId),{
-   method:'PATCH',
-   headers:mafiaAuthHeaders({'Content-Type':'application/json','Accept':'application/json'}),
-   body:JSON.stringify({owned_avatars:keys})
-  });
-  const updated=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(updated.message||'ثبت دارایی‌های آواتار در سرور ناموفق بود.');
-  if(!Array.isArray(updated.owned_avatars))throw new Error('فیلد JSON با نام owned_avatars در کالکشن users وجود ندارد یا قابل ویرایش نیست.');
-  const latest=readMafiaSession()||session;
-  latest.record={...(latest.record||{}),...updated};
-  localStorage.setItem(AUTH_KEY,JSON.stringify(latest));
-  data.ownedAvatars=data.ownedAvatars||{};
-  data.ownedAvatars['user:'+userId]=[...new Set(updated.owned_avatars.map(String))];
-  save();
-  return true;
- }catch(error){
-  console.error('Avatar inventory sync failed:',error);
-  if(!quiet)alert('مالکیت آواتار روی همین دستگاه ذخیره شد، اما ثبت روی سرور انجام نشد: '+error.message);
-  return false;
- }
-}
-async function loadOwnedAvatarsFromServer(record){
- const userId=String(record?.id||'').trim();
- if(!userId||!Array.isArray(record?.owned_avatars))return;
- data.ownedAvatars=data.ownedAvatars||{};
- const key='user:'+userId;
- // فهرست سرور مرجع اصلی است؛ خریدها با ورود مجدد و روی دستگاه دیگر نیز برمی‌گردند.
- data.ownedAvatars[key]=[...new Set(record.owned_avatars.map(String))];
- save();
-}
 async function selectOwnedAvatar(key){
  const item=[...(avatarCatalog.men||[]),...(avatarCatalog.women||[])].find(x=>avatarItemKey(x)===key);
  if(!item)return;
@@ -4151,7 +4119,7 @@ async function selectOwnedAvatar(key){
  data.profile.avatar=item.src;data.profile.avatarCode=item.code;data.profile.avatarGender=item.gender;
  save();renderHome();renderProfile();
  const synced=await syncSelectedAvatarToServer({quiet:true,force:true});
- alert(synced?'آواتار انتخابی روی حساب شما ذخیره شد.':'آواتار روی این دستگاه انتخاب شد، اما ذخیره تصویر روی سرور انجام نشد. فیلد avatar حساب کاربری را بررسی کن.');
+ alert(synced?'آواتار خریداری‌شده انتخاب و روی حساب شما ذخیره شد.':'آواتار روی این دستگاه انتخاب شد، اما ذخیره آن روی سرور انجام نشد. برای نمایش آن به دیگران، دسترسی فیلد avatar در حساب کاربری باید فعال باشد.');
  expandedAvatar=null;renderShopItems();
 }
 function buyAvatar(key){
@@ -4163,14 +4131,11 @@ function buyAvatar(key){
  if(Number(data.coins||0)<price){alert('موجودی الماس شما برای خرید این آواتار کافی نیست.');return;}
  const img=new Image();
  img.onload=async()=>{
-  data.coins=Number(data.coins||0)-price;
-  owned.push(key);
-  save();
-  $('shopDiamonds').textContent=Number(data.coins||0).toLocaleString('fa-IR');
-  const synced=await syncOwnedAvatarsToServer({quiet:true});
-  alert(synced
-   ?'آواتار خریداری شد و به مجموعه آواتارهای شما اضافه شد. برای استفاده، آن را جداگانه انتخاب کنید.'
-   :'آواتار روی همین دستگاه خریداری و ذخیره شد؛ اما ثبت دائمی روی حساب سرور انجام نشد. فیلد owned_avatars در کالکشن users را بررسی کن.');
+  data.coins=Number(data.coins||0)-price;owned.push(key);
+  data.profile.avatar=item.src;data.profile.avatarCode=item.code;data.profile.avatarGender=item.gender;
+  save();$('shopDiamonds').textContent=Number(data.coins||0).toLocaleString('fa-IR');renderHome();renderProfile();
+  const synced=await syncSelectedAvatarToServer({quiet:true,force:true});
+  alert(synced?'آواتار با موفقیت خریداری شد و روی حساب شما ذخیره شد.':'آواتار خریداری شد، اما ذخیره آن روی سرور انجام نشد؛ برای نمایش به سایر بازیکنان، فیلد avatar حساب کاربری باید قابل ویرایش باشد.');
   expandedAvatar=null;renderShopItems();
  };
  img.onerror=()=>alert('بارگذاری تصویر آواتار ناموفق بود. لطفاً اتصال اینترنت را بررسی کنید.');
@@ -5973,24 +5938,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const slider=$('playerVolume');if(slider)slider.addEventListener('input',()=>{pendingGameSettings.playerVolume=Number(slider.value);const v=$('playerVolumeValue');if(v)v.textContent=slider.value+'٪';const m=$('bgMusic');if(m)m.volume=Number(slider.value)/100;});
 });
 
-// جلوگیری از نمایش نسخه قدیمی فرم احراز هویت که ممکن است در Service Worker کش شده باشد.
-// فقط یک‌بار کش قدیمی پاک می‌شود تا نسخه فعلی صفحه با فرم جدید بارگذاری شود.
-(async function refreshOldAuthCacheOnce(){
- try{
-  if(sessionStorage.getItem('mafiaStarAuthUiCacheRefreshed')==='1')return;
-  const registrations=await navigator.serviceWorker?.getRegistrations?.()||[];
-  if(!registrations.length)return;
-  sessionStorage.setItem('mafiaStarAuthUiCacheRefreshed','1');
-  await Promise.all(registrations.map(reg=>reg.unregister().catch(()=>false)));
-  if('caches' in window){
-   const keys=await caches.keys();
-   await Promise.all(keys.map(key=>caches.delete(key)));
-  }
-  location.reload();
- }catch(error){console.warn('Old auth cache refresh skipped:',error);}
-})();
-
-// ثبت Service Worker فقط پس از اطمینان از بارگذاری نسخه جدید صفحه.
+// ثبت Service Worker فقط یک‌بار؛ ثبت تکراری هیچ مزیت کشی ندارد.
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./service-worker.js')
@@ -6023,8 +5971,6 @@ async function startAuthenticatedGame(record){
  const displayName=String(record?.player_name||record?.name||'').trim();
  if(displayName)data.profile.name=displayName;
  if(record?.avatar&&!data.profile.avatar)data.profile.avatar=pocketBaseUserAvatar(record);
- // مالکیت تمام آواتارهای خریداری‌شده از حساب PocketBase بازیابی می‌شود.
- await loadOwnedAvatarsFromServer(record);
  save();
  await init();
 }
@@ -6050,16 +5996,15 @@ async function authLogout(){
 }
 /* ===== پایان سیستم ثبت نام و ورود ===== */
 async function initMafiaStarWithAuth(){
- // فرم جدید تنها صفحه احراز هویت است؛ تا قبل از تأیید نشست معتبر، هرگز مخفی نشود.
+ // نشست معتبر قبلی را پاک نکن؛ ابتدا آن را با PocketBase بررسی و تمدید کن.
  const panel=document.getElementById('mafiaAuth');
  if(panel)panel.hidden=false;
  const session=await validateMafiaSession();
  if(session){
   localStorage.setItem('mafiaStarRegistrationCompleted','1');
   await startAuthenticatedGame(session.record);
- }else{
-  localStorage.removeItem('mafiaStarRegistrationCompleted');
-  showMafiaAuth('register');
+ }else if(localStorage.getItem('mafiaStarRegistrationCompleted')==='1'){
+  showMafiaAuth('login','برای ادامه، با شماره تلفن و رمز شخصی قبلی وارد حساب شو.');
  }
 }
 initMafiaStarWithAuth();
