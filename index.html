@@ -2739,6 +2739,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
 #mafiaAuth .auth-tab{border:0;border-radius:10px;padding:12px 8px;background:transparent;color:#bcb7ad;font-weight:800}
 #mafiaAuth .auth-tab.active{background:linear-gradient(135deg,#d9b66d,#8c642c);color:#17120a;box-shadow:0 5px 18px #c69b4b33}
 #mafiaAuth .auth-form{display:grid;gap:12px}
+#mafiaAuth [hidden]{display:none!important}
 #mafiaAuth .auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #mafiaAuth label{display:block;color:#e8d8b3;font-size:12px;font-weight:700;margin:0 2px 5px}
 #mafiaAuth input,#mafiaAuth select{width:100%;min-width:0;border:1px solid #b99a5b55;border-radius:11px;padding:12px 13px;background:#080a10;color:#fff;font-size:14px;outline:none}
@@ -2816,6 +2817,7 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
  $id('authForgotOpen').addEventListener('click',()=>show('forgot'));
  $id('authForgotBack').addEventListener('click',()=>show('login'));
  const normalizePhone=value=>String(value||'').replace(/[\s()-]/g,'');
+ const authFetch=(url,options={})=>{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);return fetch(url,{...options,signal:controller.signal}).finally(()=>clearTimeout(timer));};
  registerForm.addEventListener('submit',async e=>{
   e.preventDefault();
   const name=$id('authName').value.trim(), username=$id('authUsername').value.trim();
@@ -2828,13 +2830,25 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   const button=registerForm.querySelector('.auth-submit');button.disabled=true;
   status('authRegisterStatus','در حال ساخت حساب در سرور...');
   try{
+   // اگر حساب قبلاً با همین شماره و رمز ساخته شده، به‌جای ساخت رکورد تکراری وارد همان حساب شو.
+   let existingAuth=null;
+   try{
+    const check=await authFetch(PB_URL+'/api/collections/users/auth-with-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identity:phone,password})});
+    const checked=await check.json().catch(()=>({}));
+    if(check.ok&&checked.token&&checked.record)existingAuth=checked;
+   }catch(_){/* اگر بررسی ورود پاسخ نداد، تلاش ثبت‌نام با خطای روشن ادامه می‌یابد. */}
+   if(existingAuth){
+    localStorage.setItem(AUTH_KEY,JSON.stringify({token:existingAuth.token,record:existingAuth.record}));
+    localStorage.setItem(REGISTERED_FLAG,'1');registerTab.hidden=true;registerTab.style.display='none';
+    await startAuthenticatedGame(existingAuth.record);return;
+   }
    const referralCode='MS-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
    const body={username:phone,phone,name,player_name:username,age,referral_code:referralCode,gender,language,password,passwordConfirm:password};
-   const response=await fetch(PB_URL+'/api/collections/users/records',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+   const response=await authFetch(PB_URL+'/api/collections/users/records',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
    const result=await response.json().catch(()=>({}));
    if(!response.ok){const details=result.data?Object.entries(result.data).map(([k,v])=>k+': '+(v.message||'نامعتبر')).join('، '):'';throw new Error((result.message||'ثبت‌نام ناموفق بود.')+(details?' '+details:''));}
    status('authRegisterStatus','حساب ساخته شد؛ در حال ورود...');
-   const auth=await fetch(PB_URL+'/api/collections/users/auth-with-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identity:phone,password})});
+   const auth=await authFetch(PB_URL+'/api/collections/users/auth-with-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identity:phone,password})});
    const logged=await auth.json().catch(()=>({}));
    if(!auth.ok||!logged.token||!logged.record)throw new Error(logged.message||'حساب ساخته شد، اما ورود خودکار انجام نشد. از بخش ورود استفاده کن.');
    localStorage.setItem(AUTH_KEY,JSON.stringify({token:logged.token,record:logged.record}));
@@ -2844,14 +2858,14 @@ html.role-card-open .role-back-content{touch-action:pan-y;overflow-y:auto!import
   }catch(error){
    const message=error.message||'خطا در ثبت‌نام.';
    // اگر شماره قبلاً در PocketBase ثبت شده باشد، ثبت‌نام تکراری انجام نده؛ کاربر را به ورود هدایت کن.
-   if(/phone.*(unique|already|exist)|unique.*phone|phone.*(taken|duplicate)|must be unique/i.test(message)){
+   if(/phone.*(unique|uinq|already|exist|duplicate|taken)|unique.*phone|must be unique|value must be unique/i.test(message)){
     localStorage.setItem(REGISTERED_FLAG,'1');
     registerTab.hidden=true;registerTab.style.display='none';
     $id('authLoginPhone').value=phone;
     show('login');
     status('authLoginStatus','این شماره تلفن قبلاً ثبت‌نام شده است. با رمز شخصی قبلی وارد حساب شو.');
    }else{
-    status('authRegisterStatus',message);
+    status('authRegisterStatus',error.name==='AbortError'?'ارتباط با سرور پاسخ نداد. اینترنت را بررسی کن و دوباره تلاش کن.':message);
    }
   }
   finally{button.disabled=false;}
