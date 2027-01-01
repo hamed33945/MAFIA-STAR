@@ -4496,7 +4496,8 @@ function openScenario(id){
  currentScenario=id;
  const scenarioName=s.name||s.title||'جزئیات سناریو';
  const isNaziScenario=String(scenarioName).includes('ارتش نازی');
- const isMayorScenario=String(scenarioName).includes('شهردار خاموش');
+ const isSilentMayorScenario=String(scenarioName).includes('شهردار خاموش');
+ const isMayorScenario=String(scenarioName).includes('شهردار')&&!isSilentMayorScenario;
  $('scenarioDetailTitle').textContent=scenarioName;
 
  const scenarioImage=$('scenarioDetailImage');
@@ -4534,11 +4535,24 @@ function openScenario(id){
   $('naziSupportRoles').style.display='grid';
   $('naziSupportTitle').textContent='🟢 بخش نقش مکمل شهروندی';
   $('naziSupportRoles').innerHTML=supportNames.map(n=>makeRoleCard(findRole(n,'بخش نقش مکمل شهروندی'))).join('');
+ }else if(isSilentMayorScenario){
+  const mafiaNames=['پدرخوانده','تریدر','ناتو ماتادور','افسونگر','مافیا ساده'];
+  const citizenNames=['شهردار','حرفه ای','دکتر واتسون','کنستانتین','ژورنالیست','شهروند ساده'];
+  const supportNames=['کلانتر'];
+  $('mafiaScenarioRoles').innerHTML=mafiaNames.map(n=>makeRoleCard(findRole(n,'تیم مافیا'))).join('');
+  $('citizenScenarioRoles').innerHTML=citizenNames.map(n=>makeRoleCard(findRole(n,'تیم شهروندان'))).join('');
+  $('otherTeamTitle').style.display='none';
+  $('otherScenarioRoles').style.display='none';
+  $('otherScenarioRoles').innerHTML='';
+  $('naziSupportTitle').textContent='🟢 نقش مکمل تیم شهروندان';
+  $('naziSupportTitle').style.display='flex';
+  $('naziSupportRoles').style.display='grid';
+  $('naziSupportRoles').innerHTML=supportNames.map(n=>makeRoleCard(findRole(n,'نقش مکمل تیم شهروندان'))).join('');
  }else if(isMayorScenario){
   const mafiaNames=['پدرخوانده','تریدر','ناتو ماتادور','افسونگر','مافیا ساده'];
-  const citizenNames=['شهردار','حرفه ای','دکتر واتسون','کنستانتین','شهروند ساده'];
+  const citizenNames=['شهردار','حرفه ای','دکتر واتسون','کنستانتین','ژورنالیست','شهروند ساده'];
   const independentNames=['نوستراداموس'];
-  const supportNames=['کلانتر'];
+  const supportNames=['کابوی'];
   $('mafiaScenarioRoles').innerHTML=mafiaNames.map(n=>makeRoleCard(findRole(n,'تیم مافیا'))).join('');
   $('citizenScenarioRoles').innerHTML=citizenNames.map(n=>makeRoleCard(findRole(n,'تیم شهروندان'))).join('');
   $('otherTeamTitle').textContent='🟡 مستقل';
